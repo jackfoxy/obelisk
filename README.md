@@ -17,8 +17,8 @@
 Obelisk employs a dialect of SQL called "urQL" that provides for these properties.
 
 For more information see
-[Reference/Preliminaries](/desk/doc/usr/reference/preliminaries.md), the
-[Users Guide](/desk/doc/usr/users-guide.md), and the USTJ article
+[Reference/Preliminaries](/desk/doc/reference/preliminaries.md), the
+[Users Guide](/desk/doc/users-guide.md), and the USTJ article
 [Obelisk: Reinventing SQL for Modern Computing](https://urbitsystems.tech/article/v03-i01/obelisk-reinventing-sql-for-modern-computing).
 
 ### Native web interface
@@ -28,7 +28,7 @@ visit `/apps/obelisk` on your ship. No external UI app is required.
 
 The workbench supports Run, Parse, schema browsing, multiple editor tabs,
 Clay-backed script and result files, result paging, copying, and delimited
-exports. See the [Users Guide](/desk/doc/usr/users-guide.md) for the interface
+exports. See the [Users Guide](/desk/doc/users-guide.md) for the interface
 and dojo workflows.
 
 ### Beta release

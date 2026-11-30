@@ -95,7 +95,7 @@ Creates a `<view>`.
   AS [ WITH <common-table-expression> [ ,...n ] ] <query>
 ```
 
-`<query>` is a `<query>` as defined in [Select](../select.md), with or without set operations.
+`<query>` is a `<query>` as defined in [Select](/docs/d/obelisk/reference/select), with or without set operations.
 
 ### Examples
 

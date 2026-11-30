@@ -8,7 +8,7 @@
     "desk/lib/urui-css.hoon": "051d35a15652349dd59f6427f3fac432745045c369123460f497fa23179a63e3",
     "desk/lib/urui-files.hoon": "3861f2cbf5757838af431e91a4a1504bd7e33711d4af2e0e811fffb3557e8ace",
     "desk/lib/urui-http.hoon": "cf0852088a7ebd97b53f7861a55a3fcf824fbe98a43b3816d20951b83b29c9e4",
-    "desk/lib/urui-js.hoon": "881120b9d227b37a4d2fe1fa8656617932cd03c762d6481189286aa96e00f802",
+    "desk/lib/urui-js.hoon": "1f8724b7dc96bbf7a43c5b6b96c958b4bfe7e693f04b3c5ab4ab2fd0a071c2f6",
     "desk/lib/urui-shell.hoon": "2491ffd2f4f367d32a91652a33eff56118aa3cf179c70234560c1d0adf1fcf22",
     "desk/sur/urui.hoon": "712c396ff8e96a8ecccc06aa9feb7e5e1d9f648a38daa2c4565bcf7f26f688d8",
     "desk/tests/lib/urui-ace.hoon": "5e51998d174f649354b0bb40e9ea45bddfb43a78319e622a4d922713dcae63db",

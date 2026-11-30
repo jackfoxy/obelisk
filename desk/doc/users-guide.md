@@ -2,7 +2,7 @@
 
 If you have worked with SQL, Obelisk should seem very familiar. If you have no experience with relational databases don't worry, this guide is your friend. If you are unfamiliar with relational database design we recommend a quick guide to [database design/normalization](https://www.splunk.com/en_us/blog/learn/data-normalization.html).
 
-It is recommended to read the [Preliminaries](/docs/usr/reference/preliminaries.md) chapter of the Reference document before proceeding.
+It is recommended to read the [Preliminaries](/docs/d/obelisk/reference/preliminaries) chapter of the Reference document before proceeding.
 
 Examples in this article rely on the Urbit `%obelisk` agent, which prints
 results to the dojo.
@@ -37,7 +37,7 @@ The selected format's mark is appended to the result path when absent. The inter
 requires an authenticated ship session for database and file operations.
 
 
-# Commands
+## Commands
 
 Obelisk urQL provides for DDL (Data Definition Language) commands, data manipulation commands, and Query/crud-txn. Commands not available in the current release are marked in the Reference. You can string commands together by delimiting with semicolons to create scripts. Script commands execute sequentially, but all *happen at the same time* in that timestamps recorded in the system are all the same (assuming no times have been overridden). Scripts are atomic in that all commands succeed or the entire script fails. Once a query returning results appears in a script, all following commands must also be queries; no further schema or data changes are allowed in that script.
 
@@ -74,6 +74,42 @@ DDL commands define databases, their data tables and other components, data mani
 
 ### Query
 SELECT
+
+## Commenting urQL
+
+```
+CREATE DATABASE db3; :: this is a line comment
+:: they can start anywhere on a line 
+:: and comment out the remainder of the line
+/* this is a block comment
+
+everything within /* and */
+(begin and end symbols must be in columns 1 and 2)
+is a comment
+
+CREATE TABLE db3..my-table-1
+  (col1 @t, col2 @da) PRIMARY KEY (col1)
+
+*/
+```
+
+```
+%obelisk-result:
+  %results
+    [ %message 'created database %db3' ]
+    [ %server-time ~2024.12.10..20.18.34..3c25 ]
+    [ %schema-time ~2024.12.10..20.18.34..3c25 ]
+```
+
+## Sample Database
+
+The Obelisk distribution comes with a sample "animal-shelter" database adapted from Ami Levin's [Animal Shelter](https://github.com/ami-levin/Animal_Shelter) database for learning SQL. Ami is a SQL educator and you can find his [advanced SQL courses here](https://www.linkedin.com/learning/instructors/ami-levin).
+
+Execute the following in the dojo to load the database. It will take a little over a minute to load.
+
+```
+:obelisk &obelisk-action [%script %animal-shelter %vector (reel .^(wain %cx /=obelisk=/gen/animal-shelter/all-animal-shelter/txt) |=([a=cord b=tape] (weld (trip a) b)))]
+```
 
 # Database Schema
 
@@ -188,6 +224,161 @@ The table's columns are defined by pairs of name/aura separated by comma, and fi
 ```
 Two commands and two %results blocks, all recorded at the same time.
 
+## Altering the Schema
+
+Schema changes are ordinary Obelisk commands. They are recorded in the same
+history model as `CREATE TABLE` and `DROP TABLE`, so current queries see the new
+shape of the database while `AS OF` queries can still read older schema states.
+
+The most common schema changes are renaming a database, moving a table to a
+different namespace, and changing the columns or name of a table.
+
+## ALTER DATABASE
+
+`ALTER DATABASE` renames a user database.
+
+```
+CREATE DATABASE schema-lab;
+ALTER DATABASE schema-lab RENAME TO schema-work;
+```
+
+After the rename, use the new database name in later commands:
+
+```
+FROM sys.sys.databases
+SELECT database, sys-tmsp, data-tmsp;
+```
+
+The `sys` database cannot be renamed, and a database cannot be renamed over an
+existing database. Database renames are visible in `sys.sys.databases` and are
+also recorded in `sys.sys-log` with the target database populated.
+
+## ALTER NAMESPACE
+
+`ALTER NAMESPACE` moves a table into another namespace. It does not rename the
+table. Use `ALTER TABLE ... RENAME TO ...` when you want to change the table
+name.
+
+First create the target namespace:
+
+```
+CREATE NAMESPACE schema-work.archive;
+```
+
+Then transfer a table:
+
+```
+ALTER NAMESPACE schema-work.archive
+TRANSFER TABLE schema-work..tasks;
+```
+
+The table is now addressed through its new namespace:
+
+```
+FROM schema-work.archive.tasks
+SELECT *;
+```
+
+Transfers can also cross user databases when both databases and namespaces
+exist, but tables participating in foreign keys can only move between
+namespaces in the same database. Tables cannot be moved into or out of the
+`sys` database or `sys` namespace.
+
+## ALTER TABLE
+
+`ALTER TABLE` changes one table. It can rename the table, reorder columns,
+change the primary key, add columns, drop columns, rename columns, and change a
+column aura. Foreign-key behavior is covered in the `Relational Integrity`
+section; alteration syntax is in the `ALTER TABLE` reference.
+
+Foreign-key participation constrains some table alterations. A primary key
+cannot be changed while another table references it; drop the foreign keys first
+if you need to redefine the key. Columns that participate in a foreign key,
+either as child/source columns or referenced primary-key columns, cannot be
+dropped or aura-altered. Renaming a foreign-key column is allowed; Obelisk
+rewrites the affected foreign-key metadata to the new column name.
+
+Start with a small table:
+
+```
+CREATE TABLE schema-work..tasks
+  (id @ud, title @t, status-code @t)
+PRIMARY KEY (id);
+
+INSERT INTO schema-work..tasks
+VALUES
+  (1, 'water plants', 'open')
+  (2, 'file receipts', 'done');
+```
+
+Add columns, rename a column, and set the canonical column order:
+
+```
+ALTER TABLE schema-work..tasks
+  ADD COLUMN (status @t, priority @ud),
+  RENAME COLUMN (title TO task),
+  COLUMNS (id, task, status-code, status, priority);
+```
+
+Existing rows receive the aura's default value for newly added columns. New
+inserts must use the current table shape:
+
+```
+INSERT INTO schema-work..tasks
+VALUES (3, 'write notes', 'open', 'started', 1);
+```
+
+Querying the current table shows the altered schema:
+
+```
+FROM schema-work..tasks
+SELECT *;
+```
+
+An `AS OF` query can still read the old table definition:
+
+```
+FROM schema-work..tasks AS OF <timestamp-before-the-alter>
+SELECT *;
+```
+
+Use the concrete schema or data timestamp returned by the earlier command in
+place of `<timestamp-before-the-alter>`.
+
+Change the primary key only when the proposed key is unique over the existing
+rows and the table is not referenced by a foreign key:
+
+```
+ALTER TABLE schema-work..tasks
+PRIMARY KEY (status-code, id);
+```
+
+Rename the table with `RENAME TO`:
+
+```
+ALTER TABLE schema-work..tasks
+RENAME TO active-tasks;
+```
+
+The old name is no longer valid for current queries, but remains available for
+historical `AS OF` reads before the rename.
+
+Multiple table clauses can be combined in one statement:
+
+```
+ALTER TABLE schema-work..active-tasks
+  ADD COLUMN (owner @t),
+  DROP COLUMN (priority),
+  RENAME COLUMN (task TO description),
+  COLUMNS (status-code, id, description, status, owner);
+```
+
+`sys.sys-log` records `ALTER TABLE` events with action `alter-table`. Rename
+events populate `target-database`, `target-namespace`, and `target-relation`.
+Other table alterations populate `message` with the clause names, such as
+`ADD COLUMN; RENAME COLUMN; COLUMNS`.
+
+
 # Data Manipulation
 ## INSERT
 
@@ -237,7 +428,7 @@ SELECT col2, col1;
 ```
 
 The query may be a set operation or read a `WITH` CTE. See the
-[INSERT reference](/docs/usr/reference/dml/insert.md).
+[INSERT reference](/docs/d/obelisk/reference/dml/insert).
 
 Text-like literals may be written as single-quoted `@t` cords, `%`-prefixed
 `@tas` terms, or `~.`-prefixed `@ta` knots:
@@ -334,7 +525,7 @@ SET col3=DEFAULT;
 
 **Advanced features**
 
-`UPDATE`, like `DELETE`, supports `WITH` CTEs, `SCALARS`, and `AS OF` time-travel clauses. `INSERT`, `UPSERT`, and `TRUNCATE TABLE` have separate syntax. See the [UPDATE reference](/docs/usr/reference/dml/update.md) for full syntax and examples.
+`UPDATE`, like `DELETE`, supports `WITH` CTEs, `SCALARS`, and `AS OF` time-travel clauses. `INSERT`, `UPSERT`, and `TRUNCATE TABLE` have separate syntax. See the [UPDATE reference](/docs/d/obelisk/reference/dml/update) for full syntax and examples.
 
 ## TRUNCATE TABLE
 
@@ -481,15 +672,7 @@ SELECT parent-table, child-table, ordinal,
 |%books|%reviews|1|%id|%book-id|%cascade|%restrict|
 
 
-# Sample Database
 
-Before we get into queries, let's load some more interesting data to work with. The Obelisk distribution comes with a sample "animal-shelter" database adapted from Ami Levin's [Animal Shelter](https://github.com/ami-levin/Animal_Shelter) database for learning SQL. Ami is a SQL educator and you can find his [advanced SQL courses here](https://www.linkedin.com/learning/instructors/ami-levin).
-
-Execute the following in the dojo to load the database. It will take a little over a minute to load.
-
-```
-:obelisk &obelisk-action [%script %animal-shelter %vector (reel .^(wain %cx /=obelisk=/gen/animal-shelter/all-animal-shelter/txt) |=([a=cord b=tape] (weld (trip a) b)))]
-```
 
 # Query
 The simplest possible query is selecting a single literal
@@ -510,7 +693,7 @@ SELECT 0;
 ```
 Obelisk supports most hoon aura-formatted literals, including text literals
 written as `'cord'`, `%term`, and `~.knot`. (See the Reference document
-[Preliminaries](/docs/usr/reference/preliminaries.md)).
+[Preliminaries](/docs/d/obelisk/reference/preliminaries)).
 
 The system inserted a default name for the literal column. We could have specified an alias:
 
@@ -678,7 +861,7 @@ Scalar function categories:
 - **System**
   - `VERSION()` — the Obelisk version from `desk.docket-0`, e.g. `'0.9.4'`
 
-A scalar can also reference a CTE column, provided the CTE returns exactly one row (a singleton). See the [SCALARS reference](/docs/usr/reference/scalars.md) for full documentation.
+A scalar can also reference a CTE column, provided the CTE returns exactly one row (a singleton). See the [SCALARS reference](/docs/d/obelisk/reference/scalars) for full documentation.
 
 ### Inline scalar functions
 
@@ -721,7 +904,7 @@ SELECT count + offset, count * .~1.5, MAX(count, offset);
 
 With `count` an `@ud` and `offset` an `@sd`, `count + offset` and `MAX(count, offset)` are `@sd` and `count * .~1.5` is `@rd`.
 
-`INSERT`, `UPSERT`, and `UPDATE` values are not converted: a value must have the column's type or its sized or unsized base. Set operations, foreign keys, and natural joins also require identical types. See [Mixed Numeric Types](/docs/usr/reference/scalars.md#mixed-numeric-types) for the full rules.
+`INSERT`, `UPSERT`, and `UPDATE` values are not converted: a value must have the column's type or its sized or unsized base. Set operations, foreign keys, and natural joins also require identical types. See [Mixed Numeric Types](/docs/d/obelisk/reference/scalars#mixed-numeric-types) for the full rules.
 
 ## WHERE clause
 
@@ -771,7 +954,7 @@ SELECT *;
 ```
 As would be expected the *AND* conjunction operator take precedence over *OR*.
 
-Complex `WHERE` clauses may be defined by nesting parentheses. See the [Reference document Select](/docs/usr/reference/select.md) for the full syntax available for predicates.
+Complex `WHERE` clauses may be defined by nesting parentheses. See the [Reference document Select](/docs/d/obelisk/reference/select) for the full syntax available for predicates.
 ```
 FROM reference.calendar
 WHERE day-name = 'nonsense'
@@ -1008,11 +1191,11 @@ Aggregates are allowed only in `SELECT` and `HAVING`, where they may be argument
 
 Obelisk has no nulls. A row of an outer join that matched nothing lacks the columns of the relation it did not match: aggregates skip it, except `COUNT(*)`, and rows lacking a `GROUP BY` column form a group of their own. An aggregate of no values does not exist, so it is omitted from the row, except `COUNT`, which is `0`.
 
-`BOOL-AND` and `BOOL-OR` aggregate loobeans (`@f`): `%.y` when every, or any, value is `%.y`. `AVG` and the statistics compute in `@rd`, or `@rq` for `@rq` values. `SUM` keeps the type of its values. `MIN` and `MAX` take any type, ordered as `ORDER BY` orders it. See [Aggregate Functions](/docs/usr/reference/aggregates.md) for the full reference.
+`BOOL-AND` and `BOOL-OR` aggregate loobeans (`@f`): `%.y` when every, or any, value is `%.y`. `AVG` and the statistics compute in `@rd`, or `@rq` for `@rq` values. `SUM` keeps the type of its values. `MIN` and `MAX` take any type, ordered as `ORDER BY` orders it. See [Aggregate Functions](/docs/d/obelisk/reference/aggregates) for the full reference.
 
 # Time Travel
 
-Obelisk's ability to create and reference schema and data objects outside of the current server state is called time traveling. (See the *Time* section in the [Preliminaries](/docs/usr/reference/preliminaries.md) reference document.)
+Obelisk's ability to create and reference schema and data objects outside of the current server state is called time traveling. (See the *Time* section in the [Preliminaries](/docs/d/obelisk/reference/preliminaries) reference document.)
 
 Most schema and data commands support an `AS OF` clause which determines the working timestamp (the default being the current server time, *NOW*). Notable exceptions include `ALTER DATABASE` and `DROP DATABASE`; security commands use separate timing semantics.
 
@@ -1205,7 +1388,7 @@ We did not need to specify the exact time of the content state, only a time equa
     [ %vector-count 3 ]
 ```
 
-As well as specifying a time, `AS OF` can also be an offset from the current server time. See the `<as-of>` documentation in [Preliminaries](/docs/usr/reference/preliminaries.md).
+As well as specifying a time, `AS OF` can also be an offset from the current server time. See the `<as-of>` documentation in [Preliminaries](/docs/d/obelisk/reference/preliminaries).
 
 # Joins
 
@@ -1693,195 +1876,12 @@ SELECT email;
 
 The metadata returned with a set operation includes the underlying real source tables used by all operands. Internal CTE names are not reported as source relations.
 
-
-
-# Commenting urQL
-
-```
-CREATE DATABASE db3; :: this is a line comment
-:: they can start anywhere on a line 
-:: and comment out the remainder of the line
-/* this is a block comment
-
-everything within /* and */
-(begin and end symbols must be in columns 1 and 2)
-is a comment
-
-CREATE TABLE db3..my-table-1
-  (col1 @t, col2 @da) PRIMARY KEY (col1)
-
-*/
-```
-
-```
-%obelisk-result:
-  %results
-    [ %message 'created database %db3' ]
-    [ %server-time ~2024.12.10..20.18.34..3c25 ]
-    [ %schema-time ~2024.12.10..20.18.34..3c25 ]
-```
-
-# Altering the Schema
-
-Schema changes are ordinary Obelisk commands. They are recorded in the same
-history model as `CREATE TABLE` and `DROP TABLE`, so current queries see the new
-shape of the database while `AS OF` queries can still read older schema states.
-
-The most common schema changes are renaming a database, moving a table to a
-different namespace, and changing the columns or name of a table.
-
-## ALTER DATABASE
-
-`ALTER DATABASE` renames a user database.
-
-```
-CREATE DATABASE schema-lab;
-ALTER DATABASE schema-lab RENAME TO schema-work;
-```
-
-After the rename, use the new database name in later commands:
-
-```
-FROM sys.sys.databases
-SELECT database, sys-tmsp, data-tmsp;
-```
-
-The `sys` database cannot be renamed, and a database cannot be renamed over an
-existing database. Database renames are visible in `sys.sys.databases` and are
-also recorded in `sys.sys-log` with the target database populated.
-
-## ALTER NAMESPACE
-
-`ALTER NAMESPACE` moves a table into another namespace. It does not rename the
-table. Use `ALTER TABLE ... RENAME TO ...` when you want to change the table
-name.
-
-First create the target namespace:
-
-```
-CREATE NAMESPACE schema-work.archive;
-```
-
-Then transfer a table:
-
-```
-ALTER NAMESPACE schema-work.archive
-TRANSFER TABLE schema-work..tasks;
-```
-
-The table is now addressed through its new namespace:
-
-```
-FROM schema-work.archive.tasks
-SELECT *;
-```
-
-Transfers can also cross user databases when both databases and namespaces
-exist, but tables participating in foreign keys can only move between
-namespaces in the same database. Tables cannot be moved into or out of the
-`sys` database or `sys` namespace.
-
-## ALTER TABLE
-
-`ALTER TABLE` changes one table. It can rename the table, reorder columns,
-change the primary key, add columns, drop columns, rename columns, and change a
-column aura. Foreign-key behavior is covered in the `Relational Integrity`
-section; alteration syntax is in the `ALTER TABLE` reference.
-
-Foreign-key participation constrains some table alterations. A primary key
-cannot be changed while another table references it; drop the foreign keys first
-if you need to redefine the key. Columns that participate in a foreign key,
-either as child/source columns or referenced primary-key columns, cannot be
-dropped or aura-altered. Renaming a foreign-key column is allowed; Obelisk
-rewrites the affected foreign-key metadata to the new column name.
-
-Start with a small table:
-
-```
-CREATE TABLE schema-work..tasks
-  (id @ud, title @t, status-code @t)
-PRIMARY KEY (id);
-
-INSERT INTO schema-work..tasks
-VALUES
-  (1, 'water plants', 'open')
-  (2, 'file receipts', 'done');
-```
-
-Add columns, rename a column, and set the canonical column order:
-
-```
-ALTER TABLE schema-work..tasks
-  ADD COLUMN (status @t, priority @ud),
-  RENAME COLUMN (title TO task),
-  COLUMNS (id, task, status-code, status, priority);
-```
-
-Existing rows receive the aura's default value for newly added columns. New
-inserts must use the current table shape:
-
-```
-INSERT INTO schema-work..tasks
-VALUES (3, 'write notes', 'open', 'started', 1);
-```
-
-Querying the current table shows the altered schema:
-
-```
-FROM schema-work..tasks
-SELECT *;
-```
-
-An `AS OF` query can still read the old table definition:
-
-```
-FROM schema-work..tasks AS OF <timestamp-before-the-alter>
-SELECT *;
-```
-
-Use the concrete schema or data timestamp returned by the earlier command in
-place of `<timestamp-before-the-alter>`.
-
-Change the primary key only when the proposed key is unique over the existing
-rows and the table is not referenced by a foreign key:
-
-```
-ALTER TABLE schema-work..tasks
-PRIMARY KEY (status-code, id);
-```
-
-Rename the table with `RENAME TO`:
-
-```
-ALTER TABLE schema-work..tasks
-RENAME TO active-tasks;
-```
-
-The old name is no longer valid for current queries, but remains available for
-historical `AS OF` reads before the rename.
-
-Multiple table clauses can be combined in one statement:
-
-```
-ALTER TABLE schema-work..active-tasks
-  ADD COLUMN (owner @t),
-  DROP COLUMN (priority),
-  RENAME COLUMN (task TO description),
-  COLUMNS (status-code, id, description, status, owner);
-```
-
-`sys.sys-log` records `ALTER TABLE` events with action `alter-table`. Rename
-events populate `target-database`, `target-namespace`, and `target-relation`.
-Other table alterations populate `message` with the clause names, such as
-`ADD COLUMN; RENAME COLUMN; COLUMNS`.
-
-
 # Views
 
 A view is a named, read-only query. Query it like a table: name it in `FROM`
 or `JOIN`, with or without `AS OF`. Each time a query reads a view, the view
 produces the rows of its stored query. The complete rules are in the
-[View](/docs/usr/reference/ddl/view.md) reference.
+[View](/docs/d/obelisk/reference/ddl/view) reference.
 
 Views are not updateable. `INSERT`, `UPDATE`, `UPSERT`, `DELETE`, and
 `TRUNCATE TABLE` always act on tables.

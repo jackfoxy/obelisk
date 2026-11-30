@@ -165,7 +165,7 @@ Any valid `<relation>`.
 
 **`SCALARS { <name> <scalar-function> } [ ...n ]`**
 
-Defines named computed expressions evaluated per row. Scalar names may be used in `SELECT` and `WHERE`. Appears after `FROM` and before `WHERE`. Scalar functions may also be invoked inline in `SELECT` and `WHERE` without a definition. See [SCALARS reference](scalars.md).
+Defines named computed expressions evaluated per row. Scalar names may be used in `SELECT` and `WHERE`. Appears after `FROM` and before `WHERE`. Scalar functions may also be invoked inline in `SELECT` and `WHERE` without a definition. See [SCALARS reference](/docs/d/obelisk/reference/scalars).
 
 **`{ <qualified-column> | <column-alias> | <column-ordinal> }`**
 
@@ -220,7 +220,7 @@ A query with `GROUP BY`, `HAVING`, or an aggregate function is grouped. Without 
 
 Groups are of equal values, so `.~0` and `.~-0`, or `5` and `--5` of different numeric types, group together. Rows lacking a `GROUP BY` column (from an outer join) form a group of their own, which lacks that column.
 
-See [Aggregate Functions](aggregates.md).
+See [Aggregate Functions](/docs/d/obelisk/reference/aggregates).
 
 **`HAVING`**
 `HAVING <predicate>` filters the groups of a grouped query, as `WHERE` filters rows. Its column references must be `GROUP BY` columns or within an aggregate function, and it may use aggregates not selected.
@@ -261,7 +261,7 @@ When the `ORDER BY` columns do not order the returned rows totally (two returned
 
 `[ NOT ] BETWEEN ... [ AND ]`
 
-tests for in the range defined by the beginning expression and the ending expression. The test expression, beginning and ending expression must all be the same data type, or all numeric types, which compare by exact value (see Mixed Numeric Types in [Scalars](scalars.md#mixed-numeric-types)). Ending expression must be greater than beginning expression.
+tests for in the range defined by the beginning expression and the ending expression. The test expression, beginning and ending expression must all be the same data type, or all numeric types, which compare by exact value (see Mixed Numeric Types in [Scalars](/docs/d/obelisk/reference/scalars#mixed-numeric-types)). Ending expression must be greater than beginning expression.
 
 `BETWEEN` returns TRUE if the value of the test expression is greater than or equal to the value of beginning expression and less than or equal to the value of ending expression.
 

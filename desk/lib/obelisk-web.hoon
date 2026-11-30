@@ -410,7 +410,7 @@
           ;a
             =href
               "https://github.com/jackfoxy/obelisk/tree/master/".
-              "desk/doc/usr/reference/"
+              "desk/doc/reference/"
             =target  "_blank"
             =rel     "noopener noreferrer"
             urQL Reference
@@ -418,7 +418,7 @@
           ;a
             =href
               "https://github.com/jackfoxy/obelisk/blob/master/".
-              "desk/doc/usr/users-guide.md"
+              "desk/doc/users-guide.md"
             =target  "_blank"
             =rel     "noopener noreferrer"
             Users Guide

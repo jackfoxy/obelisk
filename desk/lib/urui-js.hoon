@@ -1857,6 +1857,18 @@
     return docsTabLabel(title) !== 'Docs';
   }
 
+  //  %docs strips a link's target, and most sites refuse to be framed,
+  //  so a link leaving the ship opens in a new browser tab.
+  function externalDocsLinks(frame) {
+    const links = frame.contentDocument?.querySelectorAll('a[href]') || [];
+    for (const link of links) {
+      if (!/^https?:$/.test(link.protocol)) continue;
+      if (link.origin === window.location.origin) continue;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+  }
+
   function syncDocsTab(tab, control, close, frame) {
     const relabel = (title) => {
       tab.title = title;
@@ -1868,6 +1880,7 @@
       const title = frame.contentDocument?.title?.trim();
       const pathname = frame.contentWindow?.location?.pathname || '';
       if (usefulDocsTitle(title)) relabel(title);
+      externalDocsLinks(frame);
       if (pathname.startsWith(docsRoot)) {
         tab.path = pathname.slice(docsRoot.length);
         control.dataset.docPath = tab.path;
