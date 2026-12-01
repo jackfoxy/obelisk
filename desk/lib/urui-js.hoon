@@ -1733,6 +1733,12 @@
   let explorerOrder = [...permanentViews];
   const docsTabs = [];
   let nextDocs = 1;
+  //  A closed docs tab keeps its panel, hidden in place, so reopening
+  //  the same page skips the reload.  Removing or moving an iframe
+  //  discards its page, so the panel never leaves the DOM; the tab's
+  //  button is detached and kept with it.  Keyed by path, oldest first.
+  const closedDocs = new Map();
+  const closedDocsLimit = 5;
   const refTabs = [];
   let nextRef = 1;
   let docsAvailable = null;
@@ -1981,6 +1987,7 @@
     for (const node of explorerPanelHost().querySelectorAll(panels)) {
       node.remove();
     }
+    if (docs) closedDocs.clear();
     for (const tab of docs ? docsTabs : refTabs) {
       createExplorerTab(tab, variant);
     }
@@ -1994,10 +2001,16 @@
     const tab = list[index];
     const wasActive = explorerView === id;
     const orderIndex = explorerOrder.indexOf(id);
-    document.querySelector(
+    const wrapper = document.querySelector(
       `[data-${variant === 'docs' ? 'docs' : 'ref'}-tab="${id}"]`
-    )?.remove();
-    document.querySelector(`#${id}-panel`)?.remove();
+    );
+    wrapper?.remove();
+    const panel = document.querySelector(`#${id}-panel`);
+    if (variant === 'docs' && wrapper && panel) {
+      keepClosedDocs(tab, wrapper, panel);
+    } else {
+      panel?.remove();
+    }
     list.splice(index, 1);
     explorerOrder = explorerOrder.filter((tabId) => tabId !== id);
     if (wasActive) {
@@ -2007,6 +2020,19 @@
       setExplorerView(neighbor || '', true);
     }
     return {tab, wasActive};
+  }
+
+  function keepClosedDocs(tab, wrapper, panel) {
+    panel.hidden = true;
+    const prior = closedDocs.get(tab.path);
+    if (prior && prior.panel !== panel) prior.panel.remove();
+    closedDocs.delete(tab.path);
+    closedDocs.set(tab.path, {tab, wrapper, panel});
+    while (closedDocs.size > closedDocsLimit) {
+      const [oldest, kept] = closedDocs.entries().next().value;
+      kept.panel.remove();
+      closedDocs.delete(oldest);
+    }
   }
 
   function closeDocsTab(id) {
@@ -2021,6 +2047,17 @@
     if (existing) {
       setHelpOpen(false);
       setExplorerView(existing.id, true);
+      return;
+    }
+    const kept = closedDocs.get(path);
+    if (kept) {
+      closedDocs.delete(path);
+      docsTabs.push(kept.tab);
+      explorerOrder.push(kept.tab.id);
+      elements.explorerTabs.append(kept.wrapper);
+      syncExplorerTabOrder();
+      setHelpOpen(false);
+      setExplorerView(kept.tab.id, true);
       return;
     }
     const tab = {id: `docs-${nextDocs++}`, title, path};
