@@ -373,6 +373,7 @@
         "docs-help-link"
         "doc.toc"
         "text/plain"
+        "x-docs-version"
     ==
   =/  tree-needles=(list tape)
     :~  "explorer-file-row"

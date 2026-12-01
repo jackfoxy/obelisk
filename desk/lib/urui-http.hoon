@@ -35,6 +35,26 @@
   ?:  authenticated  payload
   refused
 ::
+++  docs-versioned
+  ::  Stamp a `doc.toc` payload with `x-docs-version`, the hash of the
+  ::  consumer's /doc subtree; urui-js puts it on every Help page address,
+  ::  so changed docs miss every cache. ~ leaves the payload bare.
+  ::
+  ::  Scry the hash in the agent, never under a test bowl: a %cz scry at
+  ::  another ship or a future case blocks, escapes `mole`, and kills the
+  ::  `-test` thread.
+  ::
+  ::  Example:
+  ::    =/  hash  (mole |.(.^(@uvI %cz (en-beam byk.bowl /doc))))
+  ::    (docs-versioned (respond 200 asset) hash)
+  |=  [payload=simple-payload:http hash=(unit @uvI)]
+  ^-  simple-payload:http
+  ?~  hash  payload
+  =.  headers.response-header.payload
+    :-  ['x-docs-version' (scot %uv u.hash)]
+    headers.response-header.payload
+  payload
+::
 ++  give
   ::  The three cards that answer one eyre request: header, data, kick.
   ::

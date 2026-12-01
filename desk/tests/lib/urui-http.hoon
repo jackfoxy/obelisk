@@ -110,6 +110,17 @@
     !>(`['text/plain' [1 'a']])
   !>((asset-route:uhttp '/other' '/other/x' duplicate))
 ::
+++  test-docs-versioned
+  =/  sent=simple-payload:http  payload
+  =/  stamped  (docs-versioned:uhttp sent `0v1f)
+  =/  heads=header-list:http
+    [['x-docs-version' '0v1f'] headers.response-header.sent]
+  ;:  weld
+    (expect-eq !>(sent) !>((docs-versioned:uhttp sent ~)))
+    (expect-eq !>(heads) !>(headers.response-header.stamped))
+    (expect-eq !>(data.sent) !>(data.stamped))
+  ==
+::
 ++  test-give-sends-header-data-and-kick
   =/  sent=simple-payload:http  payload
   =/  cards=(list card:agent:gall)  (give:uhttp ~.req sent)

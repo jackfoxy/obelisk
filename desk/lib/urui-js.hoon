@@ -1744,6 +1744,7 @@
   let docsAvailable = null;
   let docsCheckPending = false;
   let docsTreeLoaded = false;
+  let docsVersion = '';
   let contextTarget = {};
 
   //  the permanent views come from the page; the strip's reorder keys
@@ -1796,7 +1797,7 @@
     if (selectedDocs && docsAvailable === true) {
       const frame = document.querySelector(`#${selectedDocs.id}-panel iframe`);
       if (frame && !frame.getAttribute('src')) {
-        frame.src = `${docsRoot}${selectedDocs.path}`;
+        frame.src = docsHref(selectedDocs.path);
       }
     }
     if (focus) {
@@ -1869,7 +1870,12 @@
     const links = frame.contentDocument?.querySelectorAll('a[href]') || [];
     for (const link of links) {
       if (!/^https?:$/.test(link.protocol)) continue;
-      if (link.origin === window.location.origin) continue;
+      if (link.origin === window.location.origin) {
+        //  links the page itself renders, its own navigation included
+        const page = docsRoot && link.pathname.startsWith(docsRoot);
+        if (docsVersion && page && !link.search) link.search = docsQuery();
+        continue;
+      }
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
     }
@@ -2177,6 +2183,20 @@
   // spaces per level, one nesting deep), and rendered as the collapsible
   // nav the help panel's docs tab shows.  Only the iframe a leaf opens
   // uses `config.docsRoot`.
+  //
+  // An `x-docs-version` header on `doc.toc` names the documentation's
+  // current revision.  Every page address under `docsRoot` then carries
+  // it as `?v=`, so a new revision is a new address: a plain reload
+  // misses every browser and server cache.  Without the header,
+  // addresses stay bare.
+
+  function docsQuery() {
+    return docsVersion ? `?v=${encodeURIComponent(docsVersion)}` : '';
+  }
+
+  function docsHref(path) {
+    return `${docsRoot}${path}${docsQuery()}`;
+  }
 
   function parseDocsToc(source) {
     const root = [];
@@ -2227,7 +2247,7 @@
       const docPath = path.join('/');
       const link = document.createElement('a');
       link.className = 'docs-help-link';
-      link.href = `${docsRoot}${docPath}`;
+      link.href = docsHref(docPath);
       link.dataset.docPath = docPath;
       link.textContent = entry.title;
       link.addEventListener('click', (event) => {
@@ -2248,6 +2268,7 @@
       });
       const contentType = response.headers.get('content-type') || '';
       if (!response.ok || !contentType.includes('text/plain')) return false;
+      docsVersion = response.headers.get('x-docs-version') || '';
       const entries = parseDocsToc(await response.text());
       if (!entries.length) return false;
       const tree = document.createDocumentFragment();
