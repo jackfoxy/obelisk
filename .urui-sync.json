@@ -7,7 +7,7 @@
     "desk/lib/urui-ace.hoon": "cccc2a156342eb4beeb276169230baa80f9c681db917e16f2d97840682166ce0",
     "desk/lib/urui-config.hoon": "df3bc7ecec6ee3302d37def5f01fbf0541543a6a136f8d516b5e0dda398cf7c7",
     "desk/lib/urui-css.hoon": "424807d6914ce7cfc2cb920fe3c2ef4e563820e709ce5e79d9071798c71ae64c",
-    "desk/lib/urui-files.hoon": "e6727c83bc0513c28ac495688427ed2aefb2e9e5ad8c4d7a9337e501267fb65c",
+    "desk/lib/urui-files.hoon": "641ca4df2330cccca9c740e2065b72218237228883e07331eecfb21ca4a6e923",
     "desk/lib/urui-http.hoon": "d98e307695a65d0759a9d7d130fb8d0e14f590a84061728b198dc6c07c9d724a",
     "desk/lib/urui-js.hoon": "827e8004512f1134d63b0cf488788596dbef7507d3d3edc3073ab620b7b9ae4a",
     "desk/lib/urui-markdown.hoon": "74118c55527b6490cb167845edf0f190f500baa71220a231e64bf64b70b0f99f",
@@ -17,7 +17,7 @@
     "desk/tests/lib/urui-ace.hoon": "5e51998d174f649354b0bb40e9ea45bddfb43a78319e622a4d922713dcae63db",
     "desk/tests/lib/urui-config.hoon": "de70ea8aa88d53ccfe126583eb306adce565bda0b4f44ea8b425342da5cd9788",
     "desk/tests/lib/urui-css.hoon": "4c68bde3235f5f7a1df3620b6f7bc5c54755b07a60942ad73823914bb3f3d5cc",
-    "desk/tests/lib/urui-files.hoon": "f9165f28c2ca19da416a364b326014cbf5d3168cd2884cb85e2d3219dd6bd030",
+    "desk/tests/lib/urui-files.hoon": "d25787f5f7f0780c3ebd615e8eebf475b148472dc39b05b3ab1c2b73fc8d50ac",
     "desk/tests/lib/urui-http.hoon": "8177040438cb5610da76c298a5937036500553949c0c522efe70763d6a2bfff0",
     "desk/tests/lib/urui-js.hoon": "b6effea36669583e6ace87fbd36490c399dd575b1eb6d5569039fa9eaa3a09e3",
     "desk/tests/lib/urui-markdown.hoon": "a4c60412a92b9b61c48ec342e54a1e1f65254ef7a4a86dc8711fdf7656fb876e",
@@ -44,5 +44,5 @@
     "tests/browser/shortcut-conflicts.test.js": "890623550c9df3ebf5a1e6d867083bb6d69a5ea5c400e627dca7caa579e5bf34",
     "tests/browser/vim-chords.json": "c652ae579296039bba73ea4702fb0ea3a4895ed38de7edfcc92b6d4a4fb5ba3a"
   },
-  "revision": "aec817f8a50cd76f299c526020271608b3ffea62"
+  "revision": "3701f3dff766e4cb7f43ae819711effc9d2cb03f"
 }
