@@ -5612,7 +5612,14 @@
     markdown: docMarkdown,
     previews: {
       register: docRegisterPreviewer,
-      get: (mark) => docPreviewers.get(String(mark))
+      get: (mark) => docPreviewers.get(String(mark)),
+      //  draws the store's previews of its active tab again, for what
+      //  urui does not see change: the app's own state
+      refresh: (name) => {
+        if (!docStores.has(name)) return;
+        if (docActive(name)) docApplyDisplay(name);
+        docApplyLive(name);
+      }
     },
     trees: {
       refresh: (view) => view

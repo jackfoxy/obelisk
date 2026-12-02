@@ -472,11 +472,15 @@
 
   .store-preview[hidden] { display: none; }
 
-  /* a live preview takes the result pane's panel over the app's content */
+  /* a live preview takes the result pane's panel over the app's content,
+     laid out as the .pane-body it covers */
   .live-preview {
     background: var(--surface);
+    display: flex;
     flex: 1 1 auto;
+    flex-direction: column;
     min-height: 0;
+    min-width: 0;
     overflow: auto;
     padding: 1rem;
   }
