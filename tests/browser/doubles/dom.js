@@ -64,6 +64,10 @@ const selectors = [
   '#page-browse', '#page-display',
   '#page-files-tab', '#page-files-panel', '#page-files-tree',
   '#memo-editor', '#memo-editor-load-error', '#memo-preview', '#memo-display',
+  //  urui-fixture-live: one live store, `note`, and the result pane's
+  //  live host, panel band, and own content
+  '#note-editor', '#note-editor-load-error', '#live-preview',
+  '#result-pane-body', '#live-app-content',
   //  urui-fixture-web: the result pane's fullscreen toggle
   '#result-fullscreen',
   '#urui-file-dialog', '#urui-file-dialog-title', '#urui-file-dialog-help',

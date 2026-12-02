@@ -393,7 +393,9 @@
   ::  marl.  Deeper tab strips are generated into this element by the
   ::  runtime, so its id is the one a consumer addresses a panel by.
   ::  A store's panel also carries its editor's load-error notice and,
-  ::  when the store previews, its preview host.
+  ::  when the store previews, its preview host.  The result pane's
+  ::  carries `#live-preview` when some store is `live`: shown, it hides
+  ::  the band's other children.
   ::
   ::  Each part is cast before ++weld sees it: weld casts its product to
   ::  its second argument, so a bare Sail literal there would be the type
@@ -413,7 +415,18 @@
   =/  store=(unit store:urui)  (pane-store pane config)
   =/  extras=marl  ?~(store ~ (store-hosts u.store host))
   =/  hosted=marl  (editor-host host)
-  :(weld hosted extras panel)
+  =/  live=marl
+    ?.  =(%result role.pane)  ~
+    ?~  files.config  ~
+    ?.  (lien stores.u.files.config |=(=store:urui live.store))  ~
+    :~  ;div#live-preview.live-preview
+          =hidden      ""
+          =aria-live   "polite"
+          =aria-label  "Preview"
+          ;span(hidden "");
+        ==
+    ==
+  :(weld hosted extras live panel)
 ::
 ++  editor-host
   ::  An Ace host is an empty `.editor-host` carrying the mode; the

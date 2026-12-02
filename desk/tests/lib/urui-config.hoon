@@ -273,6 +273,7 @@
               share=~
               kinds=~[[%md 'Markdown' '# New'] [%txt 'Text' '']]
               modes=~[[%txt 'ace/mode/text']]
+              live=|
       ==  ==
       ~[[view=%page-files store=%page scopes=~]]
   ==
@@ -304,6 +305,7 @@
     (expect !>((holds "\"label\":\"Markdown\"")))
     (expect !>((holds "\"starter\":\"\"")))
     (expect !>((holds "\"modes\":\{\"txt\":\"ace/mode/text\"}")))
+    (expect !>((holds "\"live\":false")))
     (expect !>((holds "\"view\":\"page-files\"")))
     (expect !>((holds "\"store\":\"page\"")))
     (expect !>((holds "\"scopes\":[]")))

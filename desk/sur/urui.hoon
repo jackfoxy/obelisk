@@ -223,6 +223,10 @@
   ::  them as a menu, else it makes the one at once.  ~ makes a draft
   ::  of `starter` at the store's first mark.  `modes` gives the Ace
   ::  mode by mark; a mark not listed keeps the %panel host's mode.
+  ::
+  ::  `live` previews the active tab in the result pane as it is typed,
+  ::  over the app's own content there, whenever its mark has a live
+  ::  previewer (built in: txt and md).
   $:  name=@tas
       noun=@t
       untitled=@t
@@ -234,6 +238,7 @@
       share=(unit [param=@t max=@ud param-max=@ud])
       kinds=(list draft-kind)
       modes=(list [mark=@tas mode=@t])
+      live=?
   ==
 ::
 +$  tree

@@ -36,6 +36,8 @@
   ::  whose stored noun its codec cannot read, as read-only text.
   ::  `edit-snapshots` permits editing loaded copies of old text files;
   ::  save and delete still enforce the location's write permission.
+  ::  `markdown` answers the %markdown op with `render`, under a `limit`
+  ::  CPU bound (+render:urui-markdown); ~ refuses it as an unknown op.
   $:  root=path
       roots=(list root:urui)
       codecs=(list [mark=@tas =codec])
@@ -47,6 +49,7 @@
       locate=(unit $-([bowl:gall path] (each location failure)))
       view=(unit $-([@tas *] @t))
       edit-snapshots=?
+      markdown=(unit [limit=@dr render=$-(@t (unit @t))])
   ==
 ::
 +$  pending
@@ -66,6 +69,7 @@
       [%load rel=path =codec]
       [%save rel=path =codec text=@t base=(unit @t) overwrite=?]
       [%delete rel=path =codec base=(unit @t)]
+      [%markdown text=@t]
   ==
 ::
 +$  failure
@@ -100,6 +104,10 @@
 ::
 ++  default-max-bytes  1.048.576
 ::
+++  markdown-limit
+  ::  Source bytes a Markdown preview renders; the client checks it too.
+  65.536
+::
 ++  busy
   ^-  failure
   [%unavailable 503 'another file change is pending' & ~]
@@ -115,6 +123,10 @@
 ++  read-only
   ^-  failure
   [%read-only 403 'file is read-only' | ~]
+::
+++  unknown-op
+  ^-  failure
+  [%bad-request 400 'unknown op' | ~]
 ::
 ::  +|  Public API
 ::
@@ -135,7 +147,7 @@
       (skip roots.store |=(item=root:urui ?=(^ (find ~[item] kept))))
     (weld kept fresh)
   :*  root  roots  stock-codecs  strict  &  default-timeout
-      default-max-bytes  ~  ~  ~  |
+      default-max-bytes  ~  ~  ~  |  ~
   ==
 ::
 ++  handle
@@ -206,6 +218,19 @@
   ::
       %delete
     (remove policy bowl eyre-id rel.op codec.op base.op current)
+  ::
+      %markdown
+    ::  parse-request admits the op only with a renderer; a crash or a
+    ::  refusal answers this request alone
+    ?~  markdown.policy  [(refuse eyre-id unknown-op) current]
+    =/  limit=@dr  limit.u.markdown.policy
+    =/  made=(each (unit @t) tang)
+      ~>(%jinx.limit (mule |.((render.u.markdown.policy text.op))))
+    =/  html=(unit @t)  ?:(?=(%| -.made) ~ p.made)
+    :_  current
+    ?^  html  (reply eyre-id (ok-json ~[['html' s+u.html]]))
+    %+  refuse  eyre-id
+    (fail %unprocessable 422 'Markdown could not be rendered')
   ==
 ::
 ++  write
@@ -475,7 +500,7 @@
   =/  bad=failure  (fail %bad-request 400 'missing or ill-typed field')
   =/  invalid=failure  (fail %invalid-path 400 'invalid file path')
   =/  op=(unit @t)  (text-field fields 'op')
-  ?+  op  [%| (fail %bad-request 400 'unknown op')]
+  ?+  op  [%| unknown-op]
       [~ %browse]
     =/  scope=(unit (unit path))  (path-field policy fields 'scope')
     ?~  scope  [%| bad]
@@ -521,6 +546,15 @@
     =/  found=(unit codec)  (file-codec policy u.u.rel |)
     ?~  found  [%| invalid]
     [%& %delete u.u.rel u.found u.base]
+  ::
+      [~ %markdown]
+    ::  an app that renders no Markdown never offered the op
+    ?~  markdown.policy  [%| unknown-op]
+    =/  text=(unit @t)  (text-field fields 'text')
+    ?~  text  [%| bad]
+    ?:  (gth (met 3 u.text) markdown-limit)
+      [%| (fail %payload-too-large 413 'Markdown preview limit is 64 KiB')]
+    [%& %markdown u.text]
   ==
 ::
 ++  json-type

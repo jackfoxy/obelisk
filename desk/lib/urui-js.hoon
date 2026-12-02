@@ -3438,13 +3438,17 @@
   // marks admits any mark.
   //
   // `options.onFile({store, op, phase, path, error})` reports each file
-  // operation; `options.transport` replaces the json wire, for tests.
+  // operation; `options.transport` replaces the json wire, for tests,
+  // and its optional `markdown(text)` answers rendered HTML.
   // `runtime.documents.previews.register(mark, factory)` adds a preview.
-  // `factory({host, store})` mounts one instance into one store's
-  // preview host and returns `{show(tab), hide(), dispose()}`; each
-  // store showing that mark gets its own instance.  `factory.render(
-  // panel, text)` draws a reference.  Registering a mark again disposes
-  // its instances; the stores showing it rebuild from the new factory.
+  // `factory({host, store, live})` mounts one instance into one store's
+  // preview host, or the live host, and returns `{show(tab), hide(),
+  // dispose()}`, plus `update(tab, text)` for live edits; each store
+  // showing that mark gets its own instance.  `factory.render(panel,
+  // text)` draws a reference; `factory.title` names a live preview;
+  // `factory.toggle = false` keeps it out of the source/preview toggle.
+  // Registering a mark again disposes its instances; the stores showing
+  // it rebuild from the new factory.
   const filesConfig = config.files || null;
   const docStores = new Map((filesConfig?.stores || []).map((item) => {
     return [item.name, item];
@@ -4000,21 +4004,24 @@
     if (!tab) return;
     docSyncRef(name, tab);
     docRender(name);
+    docQueueLive(name);
     changed();
   }
 
   function docShow(name) {
     const tab = docActive(name);
     const editor = docEditorsByStore.get(name);
-    if (!tab) return;
-    if (editor) {
-      editor.setMode?.(docStores.get(name)?.modes?.[docTabMark(name, tab)]);
-      editor.setSource(tab.text, {
-        history: 'reset', notify: false, selection: tab.selection
-      });
-      editor.setReadOnly?.(!docTabCanSave(name, tab));
+    if (tab) {
+      if (editor) {
+        editor.setMode?.(docStores.get(name)?.modes?.[docTabMark(name, tab)]);
+        editor.setSource(tab.text, {
+          history: 'reset', notify: false, selection: tab.selection
+        });
+        editor.setReadOnly?.(!docTabCanSave(name, tab));
+      }
+      docApplyDisplay(name);
     }
-    docApplyDisplay(name);
+    docApplyLive(name);
   }
 
   //  ---- source and preview
@@ -4079,8 +4086,10 @@
     kindMenu.open(button, event);
   }
 
+  //  A previewer with `toggle === false` is for live previews only.
   function docPreviewerFor(name, tab) {
-    return tab ? docPreviewers.get(docTabMark(name, tab)) : undefined;
+    const factory = tab ? docPreviewers.get(docTabMark(name, tab)) : undefined;
+    return factory?.toggle === false ? undefined : factory;
   }
 
   function docPreviewHost(name) {
@@ -4112,7 +4121,7 @@
     previewHost.hidden = !showing;
     const mark = docTabMark(name, tab);
     for (const entry of docPreviewInstances.values()) {
-      if (entry.store !== name) continue;
+      if (entry.store !== name || entry.live) continue;
       if (!showing || entry.mark !== mark) entry.instance.hide?.();
     }
     if (!showing) return;
@@ -4156,7 +4165,125 @@
       stale.add(entry.store);
     }
     docPreviewers.set(key, factory);
-    for (const name of stale) docApplyDisplay(name);
+    for (const name of stale) {
+      docApplyDisplay(name);
+      docApplyLive(name);
+    }
+  }
+
+  //  ---- live preview
+  //  A `live` store previews its active tab in the result pane while it
+  //  is typed, whenever the tab's mark has a previewer: into
+  //  `#live-preview`, which urui-shell draws there when a store is live.
+  //  Showing, the pane's panel band is classed `live-previewing`, which
+  //  hides the app's own content in it, and the pane's title is the
+  //  factory's `title`, or Preview.  Edits reach the instance's
+  //  `update(tab, text)`, else its `show(tab)`, after `renderDebounce`.
+  //  `documents[store].previewing(on, tab)` tells the app each time.
+  const docLivePane = (config.panes || {}).result;
+  let docLiveTimer;
+  let docLiveTitle;
+
+  function docLiveFactory(name, tab) {
+    if (!tab || !docStores.get(name)?.live) return undefined;
+    return docPreviewers.get(docTabMark(name, tab));
+  }
+
+  function docLiveInstance(name, mark, host) {
+    const key = `live:${name}:${mark}`;
+    let entry = docPreviewInstances.get(key);
+    if (!entry) {
+      const instance = docPreviewers.get(mark)({host, store: name, live: true});
+      entry = {store: name, mark, instance, live: true};
+      docPreviewInstances.set(key, entry);
+    }
+    return entry.instance;
+  }
+
+  function docLiveChrome(on, title) {
+    const band = (docLivePane?.bands || []).find((item) => {
+      return item.item?.kind === 'panel';
+    });
+    if (band) {
+      document.querySelector(`#${docLivePane.id}-${band.name}`)
+        ?.classList.toggle('live-previewing', on);
+    }
+    const pane = docLivePane
+      ? document.querySelector(`#${docLivePane.id}`) : null;
+    const heading = pane?.querySelector?.('.pane-title');
+    if (!heading) return;
+    if (docLiveTitle === undefined) docLiveTitle = heading.textContent;
+    heading.textContent = on ? title : docLiveTitle;
+  }
+
+  function docApplyLive(name) {
+    const host = document.querySelector('#live-preview');
+    if (!host || !docStores.get(name)?.live) return;
+    clearTimeout(docLiveTimer);
+    const tab = docActive(name);
+    const factory = docLiveFactory(name, tab);
+    const mark = docTabMark(name, tab);
+    for (const entry of docPreviewInstances.values()) {
+      if (!entry.live) continue;
+      if (!factory || entry.store !== name || entry.mark !== mark) {
+        entry.instance.hide?.();
+      }
+    }
+    host.hidden = !factory;
+    docLiveChrome(Boolean(factory), factory?.title || 'Preview');
+    if (factory) docLiveInstance(name, mark, host).show?.(tab);
+    docHooks(name).previewing?.(Boolean(factory), tab);
+  }
+
+  function docQueueLive(name) {
+    const host = document.querySelector('#live-preview');
+    if (!host || !docLiveFactory(name, docActive(name))) return;
+    clearTimeout(docLiveTimer);
+    docLiveTimer = setTimeout(() => {
+      const tab = docActive(name);
+      if (!docLiveFactory(name, tab)) return;
+      const instance = docLiveInstance(name, docTabMark(name, tab), host);
+      if (instance.update) instance.update(tab, tab.text);
+      else instance.show?.(tab);
+    }, config.limits?.renderDebounce ?? 250);
+  }
+
+  //  ---- Markdown rendered by the ship
+  //  The file wire's `markdown` op (urui-files, when the app's policy
+  //  renders) answers sanitized HTML.  Renders are shared by exact text
+  //  and the eight most recent kept, so revisiting a tab parses nothing
+  //  again.  A 400 means the app renders none: none is asked for again.
+  const markdownLimit = 65536;
+  const docMarkdownCache = new Map();
+  let docMarkdownServed = true;
+
+  function docMarkdown(text) {
+    const source = String(text ?? '');
+    if (!docMarkdownServed || typeof docTransport?.markdown !== 'function') {
+      return Promise.reject(new Error('This app renders no Markdown.'));
+    }
+    if (new TextEncoder().encode(source).length > markdownLimit) {
+      return Promise.reject(new Error('Markdown preview limit is 64 KiB'));
+    }
+    if (docMarkdownCache.has(source)) {
+      const pending = docMarkdownCache.get(source);
+      docMarkdownCache.delete(source);
+      docMarkdownCache.set(source, pending);
+      return pending;
+    }
+    const pending = Promise.resolve(docTransport.markdown(source))
+      .then((html) => String(html ?? ''));
+    docMarkdownCache.set(source, pending);
+    if (docMarkdownCache.size > 8) {
+      docMarkdownCache.delete(docMarkdownCache.keys().next().value);
+    }
+    pending.catch((cause) => {
+      if (cause?.status === 400) docMarkdownServed = false;
+      if (docMarkdownCache.get(source) === pending) {
+        docMarkdownCache.delete(source);
+      }
+    });
+    return pending;
   }
 
   function safeMarkdownHref(value) {
@@ -4376,17 +4503,43 @@
   }
 
   //  The built-in previewers.  HTML renders in a sandboxed frame with no
-  //  script, no same-origin access, and no referrer.
-  function markdownPreviewer({host}) {
+  //  script, no same-origin access, and no referrer.  A live Markdown
+  //  preview asks the ship (docMarkdown), keeping what it shows until
+  //  the answer, and draws markdownFragment when the ship cannot.
+  function markdownPreviewer({host, live}) {
     const view = document.createElement('div');
     view.className = 'markdown-view';
     host.append(view);
+    let token = 0;
+    function draw(text) {
+      const mine = ++token;
+      if (!live) {
+        view.replaceChildren(markdownFragment(text));
+        return;
+      }
+      docMarkdown(text).then((html) => {
+        if (mine !== token) return;
+        //  urui-markdown keeps only allowlisted tags, attributes and
+        //  URL schemes
+        view.innerHTML = html;
+        for (const link of view.querySelectorAll?.('a[href]') || []) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+      }, () => {
+        if (mine === token) view.replaceChildren(markdownFragment(text));
+      });
+    }
     return {
       show(tab) {
         view.hidden = false;
-        view.replaceChildren(markdownFragment(tab.text));
+        draw(tab.text);
       },
-      hide() { view.hidden = true; },
+      update(tab, text) { draw(text); },
+      hide() {
+        token += 1;
+        view.hidden = true;
+      },
       dispose() { view.remove(); }
     };
   }
@@ -4425,8 +4578,27 @@
     panel.append(node);
   };
 
+  //  Text previews only live: beside its own source, text adds nothing.
+  function textPreviewer({host}) {
+    const view = document.createElement('pre');
+    view.className = 'text-view';
+    host.append(view);
+    return {
+      show(tab) {
+        view.hidden = false;
+        view.textContent = tab.text;
+      },
+      update(tab, text) { view.textContent = text; },
+      hide() { view.hidden = true; },
+      dispose() { view.remove(); }
+    };
+  }
+
+  textPreviewer.toggle = false;
+
   docRegisterPreviewer('md', markdownPreviewer);
   docRegisterPreviewer('html', htmlPreviewer);
+  docRegisterPreviewer('txt', textPreviewer);
 
   //  ---- references
   //
@@ -4511,6 +4683,9 @@
     return {
       browse: async (scope) => {
         return (await post({op: 'browse', scope})).entries || [];
+      },
+      markdown: async (text) => {
+        return String((await post({op: 'markdown', text})).html ?? '');
       },
       load: async (path) => {
         const reply = await post({op: 'load', path});
@@ -5434,6 +5609,7 @@
     addRef: docAddRef,
     editor: (name) => docEditorsByStore.get(name),
     pickPath: (request = {}) => docFileDialog({...request, mode: 'pick'}),
+    markdown: docMarkdown,
     previews: {
       register: docRegisterPreviewer,
       get: (mark) => docPreviewers.get(String(mark))

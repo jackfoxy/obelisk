@@ -213,6 +213,7 @@
       :-  'modes'
       %-  pairs:enjs:format
       (turn modes.store |=([mark=@tas mode=@t] [mark s+mode]))
+      ['live' b+live.store]
   ==
 ::
 ++  path-json

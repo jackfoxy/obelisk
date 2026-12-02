@@ -113,6 +113,7 @@
               share=~
               kinds=~
               modes=~
+              live=|
       ==  ==
       ~[[view=%files store=%script scopes=~]]
   ==
