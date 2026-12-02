@@ -222,6 +222,7 @@
     contextMenu: document.querySelector('#file-context-menu'),
     contextOpen: document.querySelector('#file-context-open'),
     contextDelete: document.querySelector('#file-context-delete'),
+    kindMenu: document.querySelector('#document-kind-menu'),
     fallbackHelp: document.querySelector('#fallback-help-content'),
     docsHelp: document.querySelector('#docs-help-content'),
     docsHelpNav: document.querySelector('#docs-help-nav'),
@@ -3421,6 +3422,8 @@
   // `config.files` and domain logic through `options.documents[store]`:
   //
   //   fields.defaults(init)             app fields on a new tab
+  //   kinds()                           the marks of the store's `kinds`
+  //                                     `+` offers now; all by default
   //   fields.validate(saved, tab, ids)  app fields restored from a record
   //   activate(tab, choices)            domain reaction to a switch
   //   afterActivate(tab, choices)       the same, after render and save
@@ -3606,15 +3609,24 @@
     return docStores.get(name)?.preview || 'source';
   }
 
+  //  A draft may carry `mark`, one its store's roots admit: the mark
+  //  its first save takes, and its kind's starter when it has a kind.
   function docCreate(name, init = {}) {
     const state = docState.get(name);
     const storeConfig = docStores.get(name);
     const path = Array.isArray(init.path) ? init.path.slice() : null;
-    const text = String(init.text ?? storeConfig.starter ?? '');
+    const mark = !path && docAdmitsMark(name, init.mark)
+      ? init.mark : undefined;
+    const kind = mark
+      ? storeConfig.kinds?.find((item) => item.mark === mark) : undefined;
+    const text = String(
+      init.text ?? kind?.starter ?? storeConfig.starter ?? ''
+    );
     const tab = {
       id: `${name}-${state.next++}`,
       path,
       draft: path ? undefined : (init.label || docDraftLabel(name)),
+      ...(mark ? {mark} : {}),
       text,
       clean: init.clean ?? text,
       hash: init.hash ?? null,
@@ -3724,6 +3736,16 @@
       changed();
     }
     return true;
+  }
+
+  //  Closes each tab `predicate` names, asking about unsaved ones;
+  //  answers how many closed.
+  async function docCloseWhere(name, predicate) {
+    let closed = 0;
+    for (const tab of docTabs(name).slice()) {
+      if (predicate(tab) && await docClose(name, tab.id)) closed += 1;
+    }
+    return closed;
   }
 
   function docMove(name, sourceId, targetId, after) {
@@ -3865,7 +3887,11 @@
       add.setAttribute('aria-label', addLabel);
       add.title = addLabel;
       add.textContent = '+';
-      add.addEventListener('click', () => docCreate(name, {focus: true}));
+      if (elements.kindMenu && docKindsNow(name).length > 1) {
+        add.setAttribute('aria-haspopup', 'menu');
+        add.setAttribute('aria-expanded', 'false');
+      }
+      add.addEventListener('click', (event) => docAdd(name, add, event));
       wrapper.append(add);
       container.append(wrapper);
     }
@@ -3917,6 +3943,7 @@
       setTheme: () => {},
       setKeybindings: () => {},
       setReadOnly: () => {},
+      setMode: () => {},
       refresh: () => {}
     };
   }
@@ -3981,6 +4008,7 @@
     const editor = docEditorsByStore.get(name);
     if (!tab) return;
     if (editor) {
+      editor.setMode?.(docStores.get(name)?.modes?.[docTabMark(name, tab)]);
       editor.setSource(tab.text, {
         history: 'reset', notify: false, selection: tab.selection
       });
@@ -3990,12 +4018,65 @@
   }
 
   //  ---- source and preview
-  //  A saved tab's mark is its path's last segment; a draft's is the
-  //  store's default, the first mark of its first root, which is the
-  //  mark a first save would give it.
+  //  A saved tab's mark is its path's last segment; a draft's is its
+  //  own `mark`, or else the store's default, the first mark of its
+  //  first root: the mark a first save would give it.
   function docTabMark(name, tab) {
     if (tab?.path) return docMarkOf(tab.path);
+    if (tab?.mark) return tab.mark;
     return docStores.get(name)?.roots?.[0]?.marks?.[0];
+  }
+
+  //  Whether some root of the store takes `mark`.
+  function docAdmitsMark(name, mark) {
+    if (typeof mark !== 'string' || !/^[a-z][a-z0-9-]*$/.test(mark)) {
+      return false;
+    }
+    return (docStores.get(name)?.roots || []).some((root) => {
+      return !root.marks.length || root.marks.includes(mark);
+    });
+  }
+
+  //  ---- new documents
+  //  `+` makes one of the store's kinds.  `kinds()` narrows them to
+  //  the marks available now; with two or more, `+` opens the kind
+  //  menu, else it makes the one, or the plain starter with none.
+  const kindMenu = createMenu(elements.kindMenu);
+
+  function docKindsNow(name) {
+    const kinds = docStores.get(name)?.kinds || [];
+    const allowed = docHooks(name).kinds?.();
+    return Array.isArray(allowed)
+      ? kinds.filter((kind) => allowed.includes(kind.mark))
+      : kinds;
+  }
+
+  function docAdd(name, button, event) {
+    const kinds = docKindsNow(name);
+    if (!elements.kindMenu || kinds.length < 2) {
+      docCreate(name, {focus: true, mark: kinds[0]?.mark});
+      return;
+    }
+    if (kindMenu.isOpen() && kindMenu.source() === button) {
+      kindMenu.close();
+      return;
+    }
+    elements.kindMenu.setAttribute(
+      'aria-label', `New ${docStores.get(name).noun || 'document'}`
+    );
+    elements.kindMenu.replaceChildren(...kinds.map((kind) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.dataset.mark = kind.mark;
+      item.textContent = kind.label || kind.mark;
+      item.addEventListener('click', () => {
+        kindMenu.close();
+        docCreate(name, {focus: true, mark: kind.mark});
+      });
+      return item;
+    }));
+    kindMenu.open(button, event);
   }
 
   function docPreviewerFor(name, tab) {
@@ -4994,6 +5075,11 @@
     extra.replaceChildren(...(request.extra ? [request.extra] : []));
     let selected = null;
     const rootAt = () => roots[Number(rootSelect.value) || 0];
+    //  a tab keeps its mark where the root takes it
+    const tabMark = request.tab ? docTabMark(name, request.tab) : null;
+    const markFor = (root) => {
+      return root?.marks.includes(tabMark) ? tabMark : root?.marks[0];
+    };
     const fillMarks = () => {
       const root = rootAt();
       markSelect.replaceChildren();
@@ -5003,9 +5089,7 @@
         option.textContent = mark;
         markSelect.append(option);
       }
-      const current = request.tab?.path ? docMarkOf(request.tab.path) : null;
-      markSelect.value = root?.marks.includes(current)
-        ? current : root?.marks[0];
+      markSelect.value = markFor(root);
       markField.hidden = opening || request.mark === false
         || (root?.marks.length || 0) < 2;
     };
@@ -5098,7 +5182,7 @@
       }
       if (typedMark) segments.pop();
       const mark = typedMark
-        || (markField.hidden ? root.marks[0] : markSelect.value);
+        || (markField.hidden ? markFor(root) : markSelect.value);
       finish([...root.scope, ...segments, mark]);
     };
     docDialog = {finish, accept};
@@ -5210,7 +5294,9 @@
       },
       display: ['source', 'preview'].includes(candidate.display)
         ? candidate.display : docDefaultDisplay(name),
-      ...(path && candidate.readonly === true ? {readonly: true} : {})
+      ...(path && candidate.readonly === true ? {readonly: true} : {}),
+      ...(!path && docAdmitsMark(name, candidate.mark)
+        ? {mark: candidate.mark} : {})
     };
     const extra = docHooks(name).fields?.validate?.(candidate, base, seen);
     if (extra === false) return undefined;
@@ -5339,6 +5425,7 @@
     update: docUpdate,
     select: docSelect,
     close: docClose,
+    closeWhere: docCloseWhere,
     open: docOpen,
     save: docSave,
     remove: docRemove,
@@ -5405,7 +5492,8 @@
       ? assets.darkTheme
       : assets.lightTheme
   );
-  session.setMode(options.mode || assets.mode);
+  let aceMode = options.mode || assets.mode;
+  session.setMode(aceMode);
   session.setUseWorker(assets.useWorker);
   if (options.platform) {
     aceEditor.commands.platform = options.platform;
@@ -5631,6 +5719,13 @@
         || Boolean(aceEditor.isFocused?.());
     },
     setDiagnostic,
+    //  An absent `next` is the mode the adapter was made with.
+    setMode(next) {
+      const wanted = next || options.mode || assets.mode;
+      if (wanted === aceMode) return;
+      aceMode = wanted;
+      session.setMode(aceMode);
+    },
     setTheme(effective) {
       aceEditor.setTheme(
         effective === 'dark' ? assets.darkTheme : assets.lightTheme

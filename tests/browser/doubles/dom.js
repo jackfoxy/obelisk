@@ -40,6 +40,7 @@ const selectors = [
   '#dot-files-panel', '#svg-files-panel',
   '#dot-files-tree', '#svg-files-tree',
   '#file-context-menu', '#file-context-open', '#file-context-delete',
+  '#document-kind-menu',
   '#workspace', '#splitter',
   '#inspector',
   '#selection-kind', '#selection-id', '#clear-selection',
@@ -304,6 +305,7 @@ function createDom() {
   elements['#settings-modal'].hidden = true;
   elements['#docs-help-content'].hidden = true;
   elements['#file-context-menu'].hidden = true;
+  elements['#document-kind-menu'].hidden = true;
   elements['#editor-load-error'].hidden = true;
   //  the document Sail's own starting state
   for (const name of [
@@ -358,6 +360,7 @@ function createDom() {
   );
   elements['#settings-modal'].append(elements['#close-settings']);
   elements['#file-context-menu'].setAttribute('role', 'menu');
+  elements['#document-kind-menu'].setAttribute('role', 'menu');
   for (const name of ['#file-context-open', '#file-context-delete']) {
     elements[name].setAttribute('role', 'menuitem');
     elements['#file-context-menu'].append(elements[name]);

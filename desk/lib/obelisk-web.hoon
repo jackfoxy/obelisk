@@ -111,6 +111,8 @@
               actions=~[%open %save %save-as %copy %ref]
               refs=&
               share=~
+              kinds=~
+              modes=~
       ==  ==
       ~[[view=%files store=%script scopes=~]]
   ==

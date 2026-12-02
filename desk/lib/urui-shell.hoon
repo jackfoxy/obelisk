@@ -110,6 +110,7 @@
       ;+  (settings-modal settings.spec)
       ;+  (help-panel spec)
       ;+  context-menu
+      ;+  kind-menu
       ;*  (document-dialogs config)
       ;*  (extra-dialogs dialogs.spec)
       ;*  script-tags
@@ -1016,6 +1017,12 @@
       Delete
     ==
   ==
+::
+++  kind-menu
+  ::  The menu a store's `+` opens when it can make several kinds of
+  ::  document; the runtime fills and names it on each open.
+  ^-  manx
+  ;div#document-kind-menu.file-context-menu(hidden "", role "menu");
 ::
 ++  extra-dialogs
   |=  dialogs=marl

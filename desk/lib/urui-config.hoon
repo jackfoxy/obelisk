@@ -201,6 +201,18 @@
       ['actions' a+(turn actions.store |=(=action:urui s+`@t`action))]
       ['refs' b+refs.store]
       ['share' (share-json share.store)]
+      :-  'kinds'
+      :-  %a
+      %+  turn  kinds.store
+      |=  kind=draft-kind:urui
+      %-  pairs:enjs:format
+      :~  ['mark' s+mark.kind]
+          ['label' s+label.kind]
+          ['starter' s+starter.kind]
+      ==
+      :-  'modes'
+      %-  pairs:enjs:format
+      (turn modes.store |=([mark=@tas mode=@t] [mark s+mode]))
   ==
 ::
 ++  path-json

@@ -347,6 +347,7 @@
         "file-context-menu"
         "file-context-open"
         "file-context-delete"
+        "document-kind-menu"
         "probe-status"
         "probe-save"
     ==
@@ -767,8 +768,9 @@
     (expect-eq !>(2) !>((lent dialogs)))
     (expect-eq !>("settings-modal") !>((attribute (snag 0 dialogs) %id)))
     (expect-eq !>("help-panel") !>((attribute (snag 1 dialogs) %id)))
-    (expect-eq !>(1) !>((lent menus)))
+    (expect-eq !>(2) !>((lent menus)))
     (expect-eq !>("file-context-menu") !>((attribute (head menus) %id)))
+    (expect-eq !>("document-kind-menu") !>((attribute (snag 1 menus) %id)))
   ==
 ::
 ++  test-full-shell-emits-prepaint-style-and-assets
@@ -847,6 +849,8 @@
               actions=~[%open %save %copy]
               refs=|
               share=~
+              kinds=~
+              modes=~
       ==  ==
       ~
   ==

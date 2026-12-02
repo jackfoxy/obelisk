@@ -271,6 +271,8 @@
               actions=~[%open %save]
               refs=&
               share=~
+              kinds=~[[%md 'Markdown' '# New'] [%txt 'Text' '']]
+              modes=~[[%txt 'ace/mode/text']]
       ==  ==
       ~[[view=%page-files store=%page scopes=~]]
   ==
@@ -298,6 +300,10 @@
     (expect !>((holds "\"actions\":[\"open\",\"save\"]")))
     (expect !>((holds "\"refs\":true")))
     (expect !>((holds "\"share\":null")))
+    (expect !>((holds "\"mark\":\"md\"")))
+    (expect !>((holds "\"label\":\"Markdown\"")))
+    (expect !>((holds "\"starter\":\"\"")))
+    (expect !>((holds "\"modes\":\{\"txt\":\"ace/mode/text\"}")))
     (expect !>((holds "\"view\":\"page-files\"")))
     (expect !>((holds "\"store\":\"page\"")))
     (expect !>((holds "\"scopes\":[]")))

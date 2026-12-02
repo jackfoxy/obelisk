@@ -24,6 +24,8 @@
       actions=~[%open %save %save-as]
       refs=&
       share=~
+      kinds=~
+      modes=~
   ==
 ::
 ++  files-fixture
@@ -58,6 +60,8 @@
       actions=~[%save]
       refs=|
       share=~
+      kinds=~
+      modes=~
   ==
 ::
 ++  locate-desk
