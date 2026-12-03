@@ -2,6 +2,7 @@
 
 ## next-release
 
+* UI: track and edit text and markdown
 
 ## v1.0.0
 
