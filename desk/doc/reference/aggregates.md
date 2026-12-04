@@ -1,6 +1,6 @@
 # AGGREGATE FUNCTIONS
 
-An aggregate function computes one value from the rows of a group. Without `GROUP BY` all the rows of the query are one group; with `GROUP BY` the query returns one row per group of rows with equal `GROUP BY` values (see [GROUP BY](select.md#group-by) and [HAVING](select.md#having)).
+An aggregate function computes one value from the rows of a group. Without `GROUP BY` all the rows of the query are one group; with `GROUP BY` the query returns one row per group of rows with equal `GROUP BY` values (see [GROUP BY and HAVING](/docs/d/obelisk/reference/select)).
 
 ```
 <aggregate-function> ::=
@@ -54,7 +54,7 @@ An aggregate of no values does not exist and is omitted from its row, except `CO
 | `VAR` | the sample variance | the common type of the values and `@rd` |
 | `VARP` | the population variance | the common type of the values and `@rd` |
 
-`AVG`, `STDEV`, `STDEVP`, `VAR`, and `VARP` compute in a floating-point type: `@rd` for integers, `@rh`, `@rs`, and `@rd`, and `@rq` for `@rq` (see Mixed Numeric Types in [Scalars](scalars.md#mixed-numeric-types)). They round toward zero.
+`AVG`, `STDEV`, `STDEVP`, `VAR`, and `VARP` compute in a floating-point type: `@rd` for integers, `@rh`, `@rs`, and `@rd`, and `@rq` for `@rq` (see Mixed Numeric Types in [Scalars](/docs/d/obelisk/reference/scalars#mixed-numeric-types)). They round toward zero.
 
 `SUM`, `AVG`, `STDEV`, `STDEVP`, `VAR`, and `VARP` require numeric values. `SUM` of a sized type, such as `@udD`, is of its unsized base, `@ud`, so a sum is never limited by the width.
 

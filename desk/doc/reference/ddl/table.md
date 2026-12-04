@@ -48,7 +48,7 @@ If not explicitly qualified, it defaults to the Obelisk agent's current database
 **`<column> <aura>`**
 The list of user-defined column names and associated auras.
 
-For more details on auras, refer to [Preliminaries](preliminaries.md)
+For more details on auras, refer to [Preliminaries](/docs/d/obelisk/reference/preliminaries)
 
 **`<PRIMARY KEY`**
 
@@ -111,7 +111,7 @@ For a multi-row `INSERT` into a table with a self-referential foreign key, rows 
 
 Self-referential foreign keys are allowed. Cyclic foreign-key dependencies are allowed only when all actions in the cycle are `RESTRICT`; cascading actions in cycles are rejected.
 
-A table created with the name of an existing view in the same namespace is shadowed by that view. See [View](view.md).
+A table created with the name of an existing view in the same namespace is shadowed by that view. See [View](/docs/d/obelisk/reference/ddl/view).
 
 ### Produced Metadata
 
@@ -277,7 +277,7 @@ For a multi-row `INSERT` into a table with a self-referential foreign key, rows 
 
 Self-referential foreign keys are allowed. Cyclic foreign-key dependencies are allowed only when all actions in the cycle are `RESTRICT`; cascading actions in cycles are rejected.
 
-`ALTER TABLE` is rejected when the table is referenced by any live view. See [View](view.md).
+`ALTER TABLE` is rejected when the table is referenced by any live view. See [View](/docs/d/obelisk/reference/ddl/view).
 
 ### Produced Metadata
 
@@ -355,7 +355,7 @@ This command mutates the state of the Obelisk agent.
 
 Cannot drop if used in a view or foreign key, unless `FORCE` is specified, resulting in cascading object drops. Affected views and foreign keys dropped.
 
-With `FORCE`, every live view referencing the table, directly or through other views, is dropped. See [View](view.md).
+With `FORCE`, every live view referencing the table, directly or through other views, is dropped. See [View](/docs/d/obelisk/reference/ddl/view).
 
 Without `FORCE`, `DROP TABLE` is rejected if the table is referenced by, or contains, any foreign key. With `FORCE`, all foreign keys that reference the table and all foreign keys defined by the table are dropped. If the table is both parent and child, both incoming and outgoing foreign-key constraints are removed.
 

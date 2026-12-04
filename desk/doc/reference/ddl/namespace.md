@@ -105,7 +105,7 @@ This command mutates the state of the Obelisk agent.
 
 `ALTER NAMESPACE ... TRANSFER TABLE` may move a table between namespaces in the same database, or between namespaces in different user databases. When the transferred table participates in any foreign key (as parent or child), cross-database transfer is rejected; in that case the source table's database and the target namespace's database must match. Foreign-key references involving the transferred table remain valid and are updated to the table's new namespace-qualified identity.
 
-A table or view referenced by any live view cannot be transferred. See [View](view.md).
+A table or view referenced by any live view cannot be transferred. See [View](/docs/d/obelisk/reference/ddl/view).
 
 `ALTER NAMESPACE ... TRANSFER VIEW` moves a view between namespaces of the same database only. The view's references are unchanged. A view cannot be transferred into a namespace where it would shadow a table referenced by any live view.
 
@@ -179,7 +179,7 @@ Without `FORCE`, the namespace can be dropped only when all tables in the namesp
 
 Foreign keys wholly contained within the dropped namespace do not block a non-`FORCE` drop, provided the involved tables are empty. Foreign keys where only the child table is in the dropped namespace also do not block a non-`FORCE` drop, provided the child table is empty.
 
-Views in the namespace are always dropped with it. Without `FORCE`, the drop is rejected when a live view outside the namespace references a table or view inside it. With `FORCE`, those outside views are dropped too, along with every view referencing them. See [View](view.md).
+Views in the namespace are always dropped with it. Without `FORCE`, the drop is rejected when a live view outside the namespace references a table or view inside it. With `FORCE`, those outside views are dropped too, along with every view referencing them. See [View](/docs/d/obelisk/reference/ddl/view).
 
 With `FORCE`, all tables in the namespace are dropped regardless of row counts or foreign-key participation. Foreign-key metadata is cleaned up for all affected surviving tables:
 

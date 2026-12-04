@@ -24,6 +24,9 @@
       actions=~[%open %save %save-as]
       refs=&
       share=~
+      kinds=~
+      modes=~
+      live=|
   ==
 ::
 ++  files-fixture
@@ -58,6 +61,9 @@
       actions=~[%save]
       refs=|
       share=~
+      kinds=~
+      modes=~
+      live=|
   ==
 ::
 ++  locate-desk
@@ -229,7 +235,7 @@
     (expect !>(=(`%wain (file-codec:ufiles policy /scripts/a/b/txt |))))
     (expect !>(=(`%wain (file-codec:ufiles policy /results/r1/csv |))))
     (expect !>(=(`%json (file-codec:ufiles policy /results/r1/json |))))
-    (expect !>(=(`%mime (file-codec:ufiles policy /results/r1/md |))))
+    (expect !>(=(`%text (file-codec:ufiles policy /results/r1/md |))))
     (expect !>(=(`%wain (file-codec:ufiles policy /results/r1/noun |))))
     (expect !>(=(~ (file-codec:ufiles plain /results/r1/noun |))))
     (expect !>(=(~ (file-codec:ufiles policy /results/r1/csv &))))
@@ -346,6 +352,20 @@
     (expect !>(?=(%| -.as-view)))
     (expect !>(=(~ (from-stored:ufiles %mime text))))
     (expect !>(=(~ (from-stored:ufiles %view text))))
+  ==
+::
+++  test-text-codec-reads-cord-or-wain
+  ::  md is a cord on some desks and a wain on others; %text reads both
+  ::  and writes, as %mime does, through the file's own mark.
+  =/  as-text  (to-cage:ufiles %md %text 'a\0ab')
+  ?>  ?=(%& -.as-text)
+  ;:  weld
+    (expect-eq !>(`'a\0ab') !>((from-stored:ufiles %text 'a\0ab')))
+    %+  expect-eq  !>(`'a\0ab')
+    !>((from-stored:ufiles %text `wain`~['a' 'b']))
+    (expect-eq !>(`'') !>((from-stored:ufiles %text ~)))
+    (expect-eq !>(~) !>((from-stored:ufiles %text [[1 2] 3])))
+    (expect !>(=(%mime p.p.as-text)))
   ==
 ::
 ++  test-text-hash
@@ -764,6 +784,112 @@
     (expect-eq !>(`deleting) !>(next.done))
     (expect-eq !>(200) !>((reply-status cards.quick)))
     (expect !>(=(~ next.quick)))
+  ==
+::
+::  +|  Markdown
+::
+++  rendering
+  ::  The strict policy with a stand-in renderer: ~ for `fail`, a crash
+  ::  for `boom`, else the text in a paragraph.
+  ^-  policy:ufiles
+  =/  base=policy:ufiles  policy
+  %=  base
+      markdown
+    :+  ~  ~s1
+    |=  text=@t
+    ^-  (unit @t)
+    ?:  =('fail' text)  ~
+    ?<  =('boom' text)
+    `(rap 3 ~['<p>' text '</p>'])
+  ==
+::
+++  markdown-body
+  |=  text=@t
+  ^-  @t
+  (en:json:html (pairs:enjs:format ~[['op' s+'markdown'] ['text' s+text]]))
+::
+++  test-markdown-op-needs-a-renderer
+  =/  body=@t  (markdown-body '# a')
+  =/  off=failure:ufiles  (refused policy (post body))
+  =/  on=(each file-op:ufiles failure:ufiles)
+    (parse-request:ufiles rendering (post body))
+  =/  bare=failure:ufiles  (refused rendering (post '{"op":"markdown"}'))
+  ?>  ?=(%& -.on)
+  ;:  weld
+    (expect-eq !>([%bad-request 400]) !>([code status]:off))
+    (expect-eq !>('unknown op') !>(message.off))
+    (expect-eq !>(`file-op:ufiles`[%markdown '# a']) !>(p.on))
+    (expect-eq !>([%bad-request 400]) !>([code status]:bare))
+  ==
+::
+++  test-markdown-op-bounds-its-source
+  =/  most=@t  (fil 3 markdown-limit:ufiles 'a')
+  =/  big=policy:ufiles  rendering
+  =.  max-bytes.big  (mul 2 markdown-limit:ufiles)
+  =/  over=failure:ufiles
+    (refused big (post (markdown-body (cat 3 most 'a'))))
+  =/  fits=(each file-op:ufiles failure:ufiles)
+    (parse-request:ufiles big (post (markdown-body most)))
+  ;:  weld
+    (expect-eq !>([%payload-too-large 413]) !>([code status]:over))
+    (expect !>(?=([%& %markdown *] fits)))
+  ==
+::
+++  test-markdown-answers-html-or-refuses
+  =/  ask
+    |=  text=@t
+    ^-  (list card:agent:gall)
+    cards:(handle:ufiles rendering bowl ~.req (post (markdown-body text)) ~)
+  =/  good=(list card:agent:gall)  (ask 'hi')
+  =/  html=json  (pairs:enjs:format ~[['ok' b+&] ['html' s+'<p>hi</p>']])
+  ;:  weld
+    (expect-eq !>(200) !>((reply-status good)))
+    (expect-eq !>(html) !>((reply-json good)))
+    (expect-eq !>(422) !>((reply-status (ask 'fail'))))
+    (expect-eq !>('unprocessable') !>((error-code (ask 'fail'))))
+    (expect-eq !>(422) !>((reply-status (ask 'boom'))))
+  ==
+::
+::  +|  Admission
+::
+++  test-admit-refuses-loads-after-reading-and-saves-before
+  =/  test-bowl=bowl:gall  bowl
+  =/  base=policy:ufiles  located
+  =/  pol=policy:ufiles
+    %=  base
+        admit
+      :-  ~
+      |=  [rel=path text=@t]
+      ^-  (unit failure:ufiles)
+      ?.  =('viewed' text)  ~
+      `[%unindexed 400 'not this one' | ~]
+    ==
+  =/  beam=path
+    (en-beam [our.test-bowl %base da+now.test-bowl] /notes/q1/hoon)
+  =/  tomb=path
+    (weld ~[(scot %p our.test-bowl) %$ (scot %da now.test-bowl) %tomb] beam)
+  =/  ask
+    |=  body=@t
+    ^-  tone
+    =/  run
+      |.  (reply-status cards:(handle:ufiles pol test-bowl ~.req (post body) ~))
+    %+  mink  [run %9 2 %0 1]
+    |=  [ref=* request=*]
+    ^-  (unit (unit))
+    ?:  =(request [%cx tomb])  ``&
+    ?:  =(request [%cq beam])  ``'stored'
+    `~
+  =/  loaded=tone
+    (ask '{"op":"load","path":["base","now","notes","q1","hoon"]}')
+  =/  saved=tone
+    %-  ask
+    %-  crip
+    %+  weld  "\{\"op\":\"save\",\"path\":[\"base\",\"now\",\"notes\","
+    "\"q1\",\"txt\"],\"text\":\"viewed\",\"base\":null}"
+  ;:  weld
+    (expect-eq !>([%0 400]) !>(loaded))
+    (expect-eq !>([%0 400]) !>(saved))
+    (expect-eq !>(~) !>((admits:ufiles located /a/txt 'viewed')))
   ==
 ::
 ::  +|  Signs

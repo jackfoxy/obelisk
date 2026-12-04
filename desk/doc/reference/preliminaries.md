@@ -155,7 +155,7 @@ Each simple row type is itself a set defined by its component columns (and liter
 
 The order of rows may be determined in the `<query>` command by an ORDER BY clause, and so in the case of ordering `<relation>`s are not strictly *sets* (which have no defined order) in the mathematical sense.
 
-When a `<view>` and a `<table>` have the same name within a namespace, `<view>` is said to "shadow" `<table>` wherever syntax accepts `<table>` or `<view>`. That is the `<view>` will be referenced and the `<table>` ignored. The exceptions are data manipulation commands, which always resolve to `<table>`; the body of the shadowing `<view>`, where its own name resolves to `<table>`; and scries, which read only tables and system views. See [View](ddl/view.md).
+When a `<view>` and a `<table>` have the same name within a namespace, `<view>` is said to "shadow" `<table>` wherever syntax accepts `<table>` or `<view>`. That is the `<view>` will be referenced and the `<table>` ignored. The exceptions are data manipulation commands, which always resolve to `<table>`; the body of the shadowing `<view>`, where its own name resolves to `<table>`; and scries, which read only tables and system views. See [View](/docs/d/obelisk/reference/ddl/view).
 
 User-defined tables, `<table>`, are the sole source of content in an Obelisk database and the only manifestation of `<relation>` that is not the result of some computation (selecting data).
 
@@ -339,7 +339,7 @@ An integer aura (`@ub`, `@ud`, `@uv`, `@uw`, `@ux`, `@sb`, `@sd`, `@sv`, `@sw`, 
 | :----- | - | - | - | - | - | - | - | - | - | - |
 | Bits   | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256 | 512 |
 
-A sized aura and its unsized base are compatible: `INSERT`, `UPSERT`, and `UPDATE` take a literal of the base aura, predicates compare the two, and arithmetic or functions combining them produce the sized aura. Arithmetic or functions combining two widths, such as `@udD` and `@udE`, produce the larger width; `INSERT`, `UPSERT`, and `UPDATE` do not take a value of another width. A value that does not fit the width crashes the command: on `INSERT`, `UPSERT`, `UPDATE`, `ALTER COLUMN` of existing values, and on any arithmetic or function result. See Mixed Numeric Types in [Scalars](scalars.md#mixed-numeric-types) for combining numeric types.
+A sized aura and its unsized base are compatible: `INSERT`, `UPSERT`, and `UPDATE` take a literal of the base aura, predicates compare the two, and arithmetic or functions combining them produce the sized aura. Arithmetic or functions combining two widths, such as `@udD` and `@udE`, produce the larger width; `INSERT`, `UPSERT`, and `UPDATE` do not take a value of another width. A value that does not fit the width crashes the command: on `INSERT`, `UPSERT`, `UPDATE`, `ALTER COLUMN` of existing values, and on any arithmetic or function result. See Mixed Numeric Types in [Scalars](/docs/d/obelisk/reference/scalars#mixed-numeric-types) for combining numeric types.
 
 Columns are typed by an aura and indexed by name.
 ```

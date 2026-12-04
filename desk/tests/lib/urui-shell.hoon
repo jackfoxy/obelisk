@@ -347,6 +347,7 @@
         "file-context-menu"
         "file-context-open"
         "file-context-delete"
+        "document-kind-menu"
         "probe-status"
         "probe-save"
     ==
@@ -767,8 +768,9 @@
     (expect-eq !>(2) !>((lent dialogs)))
     (expect-eq !>("settings-modal") !>((attribute (snag 0 dialogs) %id)))
     (expect-eq !>("help-panel") !>((attribute (snag 1 dialogs) %id)))
-    (expect-eq !>(1) !>((lent menus)))
+    (expect-eq !>(2) !>((lent menus)))
     (expect-eq !>("file-context-menu") !>((attribute (head menus) %id)))
+    (expect-eq !>("document-kind-menu") !>((attribute (snag 1 menus) %id)))
   ==
 ::
 ++  test-full-shell-emits-prepaint-style-and-assets
@@ -847,6 +849,9 @@
               actions=~[%open %save %copy]
               refs=|
               share=~
+              kinds=~
+              modes=~
+              live=|
       ==  ==
       ~
   ==
@@ -893,6 +898,23 @@
     (expect !>((has-attribute notice %hidden)))
     (expect-eq !>("store-preview") !>((attribute preview %class)))
     (expect !>((has-attribute preview %hidden)))
+  ==
+::
+++  test-live-store-gives-the-result-panel-a-live-host
+  ::  Only with a live store, and only in the result pane.
+  =/  base=shell-spec:urui  full-spec
+  =/  files=files:urui  store-files
+  =/  live=files:urui
+    files(stores (turn stores.files |=(=store:urui store(live &))))
+  =/  doc=manx  (build:shell base(files.app-config `live))
+  =/  host  (need (node-by-id doc "live-preview"))
+  =/  result  (need (node-by-id doc "probe-result"))
+  ;:  weld
+    (expect !>(!(has-node-id store-doc "live-preview")))
+    (expect !>((has-node-id result "live-preview")))
+    (expect-eq !>("live-preview") !>((attribute host %class)))
+    (expect !>((has-attribute host %hidden)))
+    (expect-eq !>("polite") !>((attribute host %aria-live)))
   ==
 ::
 ++  test-document-dialogs-come-once-and-only-with-files

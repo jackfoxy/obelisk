@@ -68,7 +68,7 @@ An inline scalar function behaves exactly as if it were defined in the SCALARS c
 
 **Evaluation.** `GETUTCDATE()` returns the query time wherever it appears. Each `RAND` invocation is evaluated separately: `SELECT RAND(1, 10), RAND(1, 10)` produces two independent values.
 
-**MIN and MAX.** `MIN` and `MAX` with two arguments are scalar functions. With one argument, `MIN(col1)` and `MAX(col1)` are aggregates (see [Aggregate Functions](aggregates.md)).
+**MIN and MAX.** `MIN` and `MAX` with two arguments are scalar functions. With one argument, `MIN(col1)` and `MAX(col1)` are aggregates (see [Aggregate Functions](/docs/d/obelisk/reference/aggregates)).
 
 **Aggregates.** In `SELECT` and `HAVING` an aggregate function may be the argument of a scalar function or an operand of arithmetic, e.g. `ROUND(AVG(pay), --2)` or `SUM(pay) / COUNT(*)`. Aggregates are not allowed in the SCALARS clause or in `WHERE`.
 
@@ -177,7 +177,7 @@ All arithmetic operators accept the numeric types:
 
 The scalar-nodes may be of any numeric types. Operands of one type produce that type, except for `^` with a signed exponent; operands of different types convert to their common type, which is the result type (see [Mixed Numeric Types](#mixed-numeric-types)). Every unsigned integer type computes like `@ud` and every signed integer type like `@sd`; the type only sets how a value is written.
 
-A sized integer type, such as `@udD` (8 bits), combined with its unsized base produces the sized type; a result that does not fit the width crashes. See Column Types in [Preliminaries](preliminaries.md).
+A sized integer type, such as `@udD` (8 bits), combined with its unsized base produces the sized type; a result that does not fit the width crashes. See Column Types in [Preliminaries](/docs/d/obelisk/reference/preliminaries).
 
 **Exceptions:**
 - `%` (modulo) on a floating-point type crashes with "remainder not implemented".
@@ -198,7 +198,7 @@ Floating-point operations round toward zero. A numeric type with a non-numeric t
 | `@rd` | `.~3.14` |
 | `@rq` | `.~~~3.14` |
 
-Integer literals of the other types also use Hoon notation, for example `0x1f` (`@ux`), `0v1f.ab3ck` (`@uv`, dotted every five digits), `--0x1f` and `-0x1f` (`@sx`). See Literals in [Preliminaries](preliminaries.md).
+Integer literals of the other types also use Hoon notation, for example `0x1f` (`@ux`), `0v1f.ab3ck` (`@uv`, dotted every five digits), `--0x1f` and `-0x1f` (`@sx`). See Literals in [Preliminaries](/docs/d/obelisk/reference/preliminaries).
 
 ### Operator Precedence and Associativity
 

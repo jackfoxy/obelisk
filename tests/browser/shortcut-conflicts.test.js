@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 
-const {table, claims, reserved} = require('./chords.js');
+const {table, claims, reserved, sources} = require('./chords.js');
 
 const root = path.resolve(__dirname, '../..');
 const {file, chords} = table(root);
@@ -124,7 +124,8 @@ test(`${label}: every command has somewhere to come from`, () => {
   //  urui registers its two dialogs and a store's four actions; the
   //  app registers the rest in its own javascript.  A command named by
   //  neither is a chord that silently does nothing on a ship.
-  const source = fs.readFileSync(file, 'utf8');
+  //  the library and anything it imports with `/*`
+  const source = sources(root);
   const stores = [...source.matchAll(/name=%([a-z-]+)/g)].map((m) => m[1]);
   const uruiOwned = new Set(['help', 'settings', 'refresh-tree']);
   //  `display` only where the store asked for a preview, so a chord

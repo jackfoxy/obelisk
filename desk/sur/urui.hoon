@@ -207,12 +207,26 @@
 ::
 +$  action  ?(%open %save %save-as %copy %ref %browse)
 ::
++$  draft-kind
+  ::  One kind of new document a store's `+` makes: its mark, its
+  ::  label in the `+` menu, and the text a new tab of it starts with.
+  [mark=@tas label=@t starter=@t]
+::
 +$  store
   ::  One document tab store, rendered by one %documents tab level.
   ::
   ::  Its editor is the Ace host of the %panel band in the same pane.
   ::  `preview` asks for a preview host beside it, and is the display
   ::  a new tab starts in.
+  ::
+  ::  `kinds` are what `+` makes: with two or more available it offers
+  ::  them as a menu, else it makes the one at once.  ~ makes a draft
+  ::  of `starter` at the store's first mark.  `modes` gives the Ace
+  ::  mode by mark; a mark not listed keeps the %panel host's mode.
+  ::
+  ::  `live` previews the active tab in the result pane as it is typed,
+  ::  over the app's own content there, whenever its mark has a live
+  ::  previewer (built in: txt and md).
   $:  name=@tas
       noun=@t
       untitled=@t
@@ -222,6 +236,9 @@
       actions=(list action)
       refs=?
       share=(unit [param=@t max=@ud param-max=@ud])
+      kinds=(list draft-kind)
+      modes=(list [mark=@tas mode=@t])
+      live=?
   ==
 ::
 +$  tree

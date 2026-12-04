@@ -47,16 +47,16 @@ In the explorer, with a file row focused:
 ## Ace editor
 
 The editor pane uses the vendored Ace editor. Its full default keymap is
-in **[Ace editor keys](ace-keys.md)**, generated from the same manifest
+in **[Ace editor keys](/docs/d/obelisk/keyboard/ace-keys)**, generated from the same manifest
 the cross-app conflict gate reads. **Settings → Keybindings** selects the
 default or the Vim keymap.
 
 ## Dialogs
 
 Help and Settings navigate the same way in every app on this shell; see
-**[Dialog keyboard contract](modal-keys.md)**.
+**[Dialog keyboard contract](/docs/d/obelisk/keyboard/modal-keys)**.
 
 ## Policy
 
 Why a chord is or is not available, and what it may displace:
-**[Key policy](key-policy.md)**.
+**[Key policy](/docs/d/obelisk/keyboard/key-policy)**.

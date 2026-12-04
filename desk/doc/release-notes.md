@@ -1,5 +1,9 @@
 # Releases
 
+## next-release
+
+* UI: track and edit text and markdown
+
 ## v1.0.0
 
 * user-defined views: in most cased views become cached for faster results

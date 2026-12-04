@@ -472,9 +472,28 @@
 
   .store-preview[hidden] { display: none; }
 
+  /* a live preview takes the result pane's panel over the app's content,
+     laid out as the .pane-body it covers */
+  .live-preview {
+    background: var(--surface);
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    padding: 1rem;
+  }
+
+  .live-preview[hidden] { display: none; }
+
+  .live-previewing > :not(.live-preview) { display: none !important; }
+
+  .text-view { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
   .is-ref-drop-target iframe { pointer-events: none; }
 
-  .store-preview iframe, .ref-explorer-panel iframe {
+  .store-preview iframe, .live-preview iframe, .ref-explorer-panel iframe {
     background: #fff;
     border: 0;
     height: 100%;

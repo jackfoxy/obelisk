@@ -222,6 +222,7 @@
     contextMenu: document.querySelector('#file-context-menu'),
     contextOpen: document.querySelector('#file-context-open'),
     contextDelete: document.querySelector('#file-context-delete'),
+    kindMenu: document.querySelector('#document-kind-menu'),
     fallbackHelp: document.querySelector('#fallback-help-content'),
     docsHelp: document.querySelector('#docs-help-content'),
     docsHelpNav: document.querySelector('#docs-help-nav'),
@@ -1733,11 +1734,18 @@
   let explorerOrder = [...permanentViews];
   const docsTabs = [];
   let nextDocs = 1;
+  //  A closed docs tab keeps its panel, hidden in place, so reopening
+  //  the same page skips the reload.  Removing or moving an iframe
+  //  discards its page, so the panel never leaves the DOM; the tab's
+  //  button is detached and kept with it.  Keyed by path, oldest first.
+  const closedDocs = new Map();
+  const closedDocsLimit = 5;
   const refTabs = [];
   let nextRef = 1;
   let docsAvailable = null;
   let docsCheckPending = false;
   let docsTreeLoaded = false;
+  let docsVersion = '';
   let contextTarget = {};
 
   //  the permanent views come from the page; the strip's reorder keys
@@ -1790,7 +1798,7 @@
     if (selectedDocs && docsAvailable === true) {
       const frame = document.querySelector(`#${selectedDocs.id}-panel iframe`);
       if (frame && !frame.getAttribute('src')) {
-        frame.src = `${docsRoot}${selectedDocs.path}`;
+        frame.src = docsHref(selectedDocs.path);
       }
     }
     if (focus) {
@@ -1857,6 +1865,23 @@
     return docsTabLabel(title) !== 'Docs';
   }
 
+  //  %docs strips a link's target, and most sites refuse to be framed,
+  //  so a link leaving the ship opens in a new browser tab.
+  function externalDocsLinks(frame) {
+    const links = frame.contentDocument?.querySelectorAll('a[href]') || [];
+    for (const link of links) {
+      if (!/^https?:$/.test(link.protocol)) continue;
+      if (link.origin === window.location.origin) {
+        //  links the page itself renders, its own navigation included
+        const page = docsRoot && link.pathname.startsWith(docsRoot);
+        if (docsVersion && page && !link.search) link.search = docsQuery();
+        continue;
+      }
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+  }
+
   function syncDocsTab(tab, control, close, frame) {
     const relabel = (title) => {
       tab.title = title;
@@ -1868,6 +1893,7 @@
       const title = frame.contentDocument?.title?.trim();
       const pathname = frame.contentWindow?.location?.pathname || '';
       if (usefulDocsTitle(title)) relabel(title);
+      externalDocsLinks(frame);
       if (pathname.startsWith(docsRoot)) {
         tab.path = pathname.slice(docsRoot.length);
         control.dataset.docPath = tab.path;
@@ -1968,6 +1994,7 @@
     for (const node of explorerPanelHost().querySelectorAll(panels)) {
       node.remove();
     }
+    if (docs) closedDocs.clear();
     for (const tab of docs ? docsTabs : refTabs) {
       createExplorerTab(tab, variant);
     }
@@ -1981,10 +2008,16 @@
     const tab = list[index];
     const wasActive = explorerView === id;
     const orderIndex = explorerOrder.indexOf(id);
-    document.querySelector(
+    const wrapper = document.querySelector(
       `[data-${variant === 'docs' ? 'docs' : 'ref'}-tab="${id}"]`
-    )?.remove();
-    document.querySelector(`#${id}-panel`)?.remove();
+    );
+    wrapper?.remove();
+    const panel = document.querySelector(`#${id}-panel`);
+    if (variant === 'docs' && wrapper && panel) {
+      keepClosedDocs(tab, wrapper, panel);
+    } else {
+      panel?.remove();
+    }
     list.splice(index, 1);
     explorerOrder = explorerOrder.filter((tabId) => tabId !== id);
     if (wasActive) {
@@ -1994,6 +2027,19 @@
       setExplorerView(neighbor || '', true);
     }
     return {tab, wasActive};
+  }
+
+  function keepClosedDocs(tab, wrapper, panel) {
+    panel.hidden = true;
+    const prior = closedDocs.get(tab.path);
+    if (prior && prior.panel !== panel) prior.panel.remove();
+    closedDocs.delete(tab.path);
+    closedDocs.set(tab.path, {tab, wrapper, panel});
+    while (closedDocs.size > closedDocsLimit) {
+      const [oldest, kept] = closedDocs.entries().next().value;
+      kept.panel.remove();
+      closedDocs.delete(oldest);
+    }
   }
 
   function closeDocsTab(id) {
@@ -2008,6 +2054,17 @@
     if (existing) {
       setHelpOpen(false);
       setExplorerView(existing.id, true);
+      return;
+    }
+    const kept = closedDocs.get(path);
+    if (kept) {
+      closedDocs.delete(path);
+      docsTabs.push(kept.tab);
+      explorerOrder.push(kept.tab.id);
+      elements.explorerTabs.append(kept.wrapper);
+      syncExplorerTabOrder();
+      setHelpOpen(false);
+      setExplorerView(kept.tab.id, true);
       return;
     }
     const tab = {id: `docs-${nextDocs++}`, title, path};
@@ -2127,6 +2184,20 @@
   // spaces per level, one nesting deep), and rendered as the collapsible
   // nav the help panel's docs tab shows.  Only the iframe a leaf opens
   // uses `config.docsRoot`.
+  //
+  // An `x-docs-version` header on `doc.toc` names the documentation's
+  // current revision.  Every page address under `docsRoot` then carries
+  // it as `?v=`, so a new revision is a new address: a plain reload
+  // misses every browser and server cache.  Without the header,
+  // addresses stay bare.
+
+  function docsQuery() {
+    return docsVersion ? `?v=${encodeURIComponent(docsVersion)}` : '';
+  }
+
+  function docsHref(path) {
+    return `${docsRoot}${path}${docsQuery()}`;
+  }
 
   function parseDocsToc(source) {
     const root = [];
@@ -2177,7 +2248,7 @@
       const docPath = path.join('/');
       const link = document.createElement('a');
       link.className = 'docs-help-link';
-      link.href = `${docsRoot}${docPath}`;
+      link.href = docsHref(docPath);
       link.dataset.docPath = docPath;
       link.textContent = entry.title;
       link.addEventListener('click', (event) => {
@@ -2198,6 +2269,7 @@
       });
       const contentType = response.headers.get('content-type') || '';
       if (!response.ok || !contentType.includes('text/plain')) return false;
+      docsVersion = response.headers.get('x-docs-version') || '';
       const entries = parseDocsToc(await response.text());
       if (!entries.length) return false;
       const tree = document.createDocumentFragment();
@@ -3350,6 +3422,8 @@
   // `config.files` and domain logic through `options.documents[store]`:
   //
   //   fields.defaults(init)             app fields on a new tab
+  //   kinds()                           the marks of the store's `kinds`
+  //                                     `+` offers now; all by default
   //   fields.validate(saved, tab, ids)  app fields restored from a record
   //   activate(tab, choices)            domain reaction to a switch
   //   afterActivate(tab, choices)       the same, after render and save
@@ -3364,13 +3438,17 @@
   // marks admits any mark.
   //
   // `options.onFile({store, op, phase, path, error})` reports each file
-  // operation; `options.transport` replaces the json wire, for tests.
+  // operation; `options.transport` replaces the json wire, for tests,
+  // and its optional `markdown(text)` answers rendered HTML.
   // `runtime.documents.previews.register(mark, factory)` adds a preview.
-  // `factory({host, store})` mounts one instance into one store's
-  // preview host and returns `{show(tab), hide(), dispose()}`; each
-  // store showing that mark gets its own instance.  `factory.render(
-  // panel, text)` draws a reference.  Registering a mark again disposes
-  // its instances; the stores showing it rebuild from the new factory.
+  // `factory({host, store, live})` mounts one instance into one store's
+  // preview host, or the live host, and returns `{show(tab), hide(),
+  // dispose()}`, plus `update(tab, text)` for live edits; each store
+  // showing that mark gets its own instance.  `factory.render(panel,
+  // text)` draws a reference; `factory.title` names a live preview;
+  // `factory.toggle = false` keeps it out of the source/preview toggle.
+  // Registering a mark again disposes its instances; the stores showing
+  // it rebuild from the new factory.
   const filesConfig = config.files || null;
   const docStores = new Map((filesConfig?.stores || []).map((item) => {
     return [item.name, item];
@@ -3535,15 +3613,24 @@
     return docStores.get(name)?.preview || 'source';
   }
 
+  //  A draft may carry `mark`, one its store's roots admit: the mark
+  //  its first save takes, and its kind's starter when it has a kind.
   function docCreate(name, init = {}) {
     const state = docState.get(name);
     const storeConfig = docStores.get(name);
     const path = Array.isArray(init.path) ? init.path.slice() : null;
-    const text = String(init.text ?? storeConfig.starter ?? '');
+    const mark = !path && docAdmitsMark(name, init.mark)
+      ? init.mark : undefined;
+    const kind = mark
+      ? storeConfig.kinds?.find((item) => item.mark === mark) : undefined;
+    const text = String(
+      init.text ?? kind?.starter ?? storeConfig.starter ?? ''
+    );
     const tab = {
       id: `${name}-${state.next++}`,
       path,
       draft: path ? undefined : (init.label || docDraftLabel(name)),
+      ...(mark ? {mark} : {}),
       text,
       clean: init.clean ?? text,
       hash: init.hash ?? null,
@@ -3653,6 +3740,16 @@
       changed();
     }
     return true;
+  }
+
+  //  Closes each tab `predicate` names, asking about unsaved ones;
+  //  answers how many closed.
+  async function docCloseWhere(name, predicate) {
+    let closed = 0;
+    for (const tab of docTabs(name).slice()) {
+      if (predicate(tab) && await docClose(name, tab.id)) closed += 1;
+    }
+    return closed;
   }
 
   function docMove(name, sourceId, targetId, after) {
@@ -3794,7 +3891,11 @@
       add.setAttribute('aria-label', addLabel);
       add.title = addLabel;
       add.textContent = '+';
-      add.addEventListener('click', () => docCreate(name, {focus: true}));
+      if (elements.kindMenu && docKindsNow(name).length > 1) {
+        add.setAttribute('aria-haspopup', 'menu');
+        add.setAttribute('aria-expanded', 'false');
+      }
+      add.addEventListener('click', (event) => docAdd(name, add, event));
       wrapper.append(add);
       container.append(wrapper);
     }
@@ -3846,6 +3947,7 @@
       setTheme: () => {},
       setKeybindings: () => {},
       setReadOnly: () => {},
+      setMode: () => {},
       refresh: () => {}
     };
   }
@@ -3902,33 +4004,92 @@
     if (!tab) return;
     docSyncRef(name, tab);
     docRender(name);
+    docQueueLive(name);
     changed();
   }
 
   function docShow(name) {
     const tab = docActive(name);
     const editor = docEditorsByStore.get(name);
-    if (!tab) return;
-    if (editor) {
-      editor.setSource(tab.text, {
-        history: 'reset', notify: false, selection: tab.selection
-      });
-      editor.setReadOnly?.(!docTabCanSave(name, tab));
+    if (tab) {
+      if (editor) {
+        editor.setMode?.(docStores.get(name)?.modes?.[docTabMark(name, tab)]);
+        editor.setSource(tab.text, {
+          history: 'reset', notify: false, selection: tab.selection
+        });
+        editor.setReadOnly?.(!docTabCanSave(name, tab));
+      }
+      docApplyDisplay(name);
     }
-    docApplyDisplay(name);
+    docApplyLive(name);
   }
 
   //  ---- source and preview
-  //  A saved tab's mark is its path's last segment; a draft's is the
-  //  store's default, the first mark of its first root, which is the
-  //  mark a first save would give it.
+  //  A saved tab's mark is its path's last segment; a draft's is its
+  //  own `mark`, or else the store's default, the first mark of its
+  //  first root: the mark a first save would give it.
   function docTabMark(name, tab) {
     if (tab?.path) return docMarkOf(tab.path);
+    if (tab?.mark) return tab.mark;
     return docStores.get(name)?.roots?.[0]?.marks?.[0];
   }
 
+  //  Whether some root of the store takes `mark`.
+  function docAdmitsMark(name, mark) {
+    if (typeof mark !== 'string' || !/^[a-z][a-z0-9-]*$/.test(mark)) {
+      return false;
+    }
+    return (docStores.get(name)?.roots || []).some((root) => {
+      return !root.marks.length || root.marks.includes(mark);
+    });
+  }
+
+  //  ---- new documents
+  //  `+` makes one of the store's kinds.  `kinds()` narrows them to
+  //  the marks available now; with two or more, `+` opens the kind
+  //  menu, else it makes the one, or the plain starter with none.
+  const kindMenu = createMenu(elements.kindMenu);
+
+  function docKindsNow(name) {
+    const kinds = docStores.get(name)?.kinds || [];
+    const allowed = docHooks(name).kinds?.();
+    return Array.isArray(allowed)
+      ? kinds.filter((kind) => allowed.includes(kind.mark))
+      : kinds;
+  }
+
+  function docAdd(name, button, event) {
+    const kinds = docKindsNow(name);
+    if (!elements.kindMenu || kinds.length < 2) {
+      docCreate(name, {focus: true, mark: kinds[0]?.mark});
+      return;
+    }
+    if (kindMenu.isOpen() && kindMenu.source() === button) {
+      kindMenu.close();
+      return;
+    }
+    elements.kindMenu.setAttribute(
+      'aria-label', `New ${docStores.get(name).noun || 'document'}`
+    );
+    elements.kindMenu.replaceChildren(...kinds.map((kind) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      item.dataset.mark = kind.mark;
+      item.textContent = kind.label || kind.mark;
+      item.addEventListener('click', () => {
+        kindMenu.close();
+        docCreate(name, {focus: true, mark: kind.mark});
+      });
+      return item;
+    }));
+    kindMenu.open(button, event);
+  }
+
+  //  A previewer with `toggle === false` is for live previews only.
   function docPreviewerFor(name, tab) {
-    return tab ? docPreviewers.get(docTabMark(name, tab)) : undefined;
+    const factory = tab ? docPreviewers.get(docTabMark(name, tab)) : undefined;
+    return factory?.toggle === false ? undefined : factory;
   }
 
   function docPreviewHost(name) {
@@ -3960,7 +4121,7 @@
     previewHost.hidden = !showing;
     const mark = docTabMark(name, tab);
     for (const entry of docPreviewInstances.values()) {
-      if (entry.store !== name) continue;
+      if (entry.store !== name || entry.live) continue;
       if (!showing || entry.mark !== mark) entry.instance.hide?.();
     }
     if (!showing) return;
@@ -4004,7 +4165,125 @@
       stale.add(entry.store);
     }
     docPreviewers.set(key, factory);
-    for (const name of stale) docApplyDisplay(name);
+    for (const name of stale) {
+      docApplyDisplay(name);
+      docApplyLive(name);
+    }
+  }
+
+  //  ---- live preview
+  //  A `live` store previews its active tab in the result pane while it
+  //  is typed, whenever the tab's mark has a previewer: into
+  //  `#live-preview`, which urui-shell draws there when a store is live.
+  //  Showing, the pane's panel band is classed `live-previewing`, which
+  //  hides the app's own content in it, and the pane's title is the
+  //  factory's `title`, or Preview.  Edits reach the instance's
+  //  `update(tab, text)`, else its `show(tab)`, after `renderDebounce`.
+  //  `documents[store].previewing(on, tab)` tells the app each time.
+  const docLivePane = (config.panes || {}).result;
+  let docLiveTimer;
+  let docLiveTitle;
+
+  function docLiveFactory(name, tab) {
+    if (!tab || !docStores.get(name)?.live) return undefined;
+    return docPreviewers.get(docTabMark(name, tab));
+  }
+
+  function docLiveInstance(name, mark, host) {
+    const key = `live:${name}:${mark}`;
+    let entry = docPreviewInstances.get(key);
+    if (!entry) {
+      const instance = docPreviewers.get(mark)({host, store: name, live: true});
+      entry = {store: name, mark, instance, live: true};
+      docPreviewInstances.set(key, entry);
+    }
+    return entry.instance;
+  }
+
+  function docLiveChrome(on, title) {
+    const band = (docLivePane?.bands || []).find((item) => {
+      return item.item?.kind === 'panel';
+    });
+    if (band) {
+      document.querySelector(`#${docLivePane.id}-${band.name}`)
+        ?.classList.toggle('live-previewing', on);
+    }
+    const pane = docLivePane
+      ? document.querySelector(`#${docLivePane.id}`) : null;
+    const heading = pane?.querySelector?.('.pane-title');
+    if (!heading) return;
+    if (docLiveTitle === undefined) docLiveTitle = heading.textContent;
+    heading.textContent = on ? title : docLiveTitle;
+  }
+
+  function docApplyLive(name) {
+    const host = document.querySelector('#live-preview');
+    if (!host || !docStores.get(name)?.live) return;
+    clearTimeout(docLiveTimer);
+    const tab = docActive(name);
+    const factory = docLiveFactory(name, tab);
+    const mark = docTabMark(name, tab);
+    for (const entry of docPreviewInstances.values()) {
+      if (!entry.live) continue;
+      if (!factory || entry.store !== name || entry.mark !== mark) {
+        entry.instance.hide?.();
+      }
+    }
+    host.hidden = !factory;
+    docLiveChrome(Boolean(factory), factory?.title || 'Preview');
+    if (factory) docLiveInstance(name, mark, host).show?.(tab);
+    docHooks(name).previewing?.(Boolean(factory), tab);
+  }
+
+  function docQueueLive(name) {
+    const host = document.querySelector('#live-preview');
+    if (!host || !docLiveFactory(name, docActive(name))) return;
+    clearTimeout(docLiveTimer);
+    docLiveTimer = setTimeout(() => {
+      const tab = docActive(name);
+      if (!docLiveFactory(name, tab)) return;
+      const instance = docLiveInstance(name, docTabMark(name, tab), host);
+      if (instance.update) instance.update(tab, tab.text);
+      else instance.show?.(tab);
+    }, config.limits?.renderDebounce ?? 250);
+  }
+
+  //  ---- Markdown rendered by the ship
+  //  The file wire's `markdown` op (urui-files, when the app's policy
+  //  renders) answers sanitized HTML.  Renders are shared by exact text
+  //  and the eight most recent kept, so revisiting a tab parses nothing
+  //  again.  A 400 means the app renders none: none is asked for again.
+  const markdownLimit = 65536;
+  const docMarkdownCache = new Map();
+  let docMarkdownServed = true;
+
+  function docMarkdown(text) {
+    const source = String(text ?? '');
+    if (!docMarkdownServed || typeof docTransport?.markdown !== 'function') {
+      return Promise.reject(new Error('This app renders no Markdown.'));
+    }
+    if (new TextEncoder().encode(source).length > markdownLimit) {
+      return Promise.reject(new Error('Markdown preview limit is 64 KiB'));
+    }
+    if (docMarkdownCache.has(source)) {
+      const pending = docMarkdownCache.get(source);
+      docMarkdownCache.delete(source);
+      docMarkdownCache.set(source, pending);
+      return pending;
+    }
+    const pending = Promise.resolve(docTransport.markdown(source))
+      .then((html) => String(html ?? ''));
+    docMarkdownCache.set(source, pending);
+    if (docMarkdownCache.size > 8) {
+      docMarkdownCache.delete(docMarkdownCache.keys().next().value);
+    }
+    pending.catch((cause) => {
+      if (cause?.status === 400) docMarkdownServed = false;
+      if (docMarkdownCache.get(source) === pending) {
+        docMarkdownCache.delete(source);
+      }
+    });
+    return pending;
   }
 
   function safeMarkdownHref(value) {
@@ -4224,17 +4503,43 @@
   }
 
   //  The built-in previewers.  HTML renders in a sandboxed frame with no
-  //  script, no same-origin access, and no referrer.
-  function markdownPreviewer({host}) {
+  //  script, no same-origin access, and no referrer.  A live Markdown
+  //  preview asks the ship (docMarkdown), keeping what it shows until
+  //  the answer, and draws markdownFragment when the ship cannot.
+  function markdownPreviewer({host, live}) {
     const view = document.createElement('div');
     view.className = 'markdown-view';
     host.append(view);
+    let token = 0;
+    function draw(text) {
+      const mine = ++token;
+      if (!live) {
+        view.replaceChildren(markdownFragment(text));
+        return;
+      }
+      docMarkdown(text).then((html) => {
+        if (mine !== token) return;
+        //  urui-markdown keeps only allowlisted tags, attributes and
+        //  URL schemes
+        view.innerHTML = html;
+        for (const link of view.querySelectorAll?.('a[href]') || []) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        }
+      }, () => {
+        if (mine === token) view.replaceChildren(markdownFragment(text));
+      });
+    }
     return {
       show(tab) {
         view.hidden = false;
-        view.replaceChildren(markdownFragment(tab.text));
+        draw(tab.text);
       },
-      hide() { view.hidden = true; },
+      update(tab, text) { draw(text); },
+      hide() {
+        token += 1;
+        view.hidden = true;
+      },
       dispose() { view.remove(); }
     };
   }
@@ -4273,8 +4578,27 @@
     panel.append(node);
   };
 
+  //  Text previews only live: beside its own source, text adds nothing.
+  function textPreviewer({host}) {
+    const view = document.createElement('pre');
+    view.className = 'text-view';
+    host.append(view);
+    return {
+      show(tab) {
+        view.hidden = false;
+        view.textContent = tab.text;
+      },
+      update(tab, text) { view.textContent = text; },
+      hide() { view.hidden = true; },
+      dispose() { view.remove(); }
+    };
+  }
+
+  textPreviewer.toggle = false;
+
   docRegisterPreviewer('md', markdownPreviewer);
   docRegisterPreviewer('html', htmlPreviewer);
+  docRegisterPreviewer('txt', textPreviewer);
 
   //  ---- references
   //
@@ -4359,6 +4683,9 @@
     return {
       browse: async (scope) => {
         return (await post({op: 'browse', scope})).entries || [];
+      },
+      markdown: async (text) => {
+        return String((await post({op: 'markdown', text})).html ?? '');
       },
       load: async (path) => {
         const reply = await post({op: 'load', path});
@@ -4923,6 +5250,11 @@
     extra.replaceChildren(...(request.extra ? [request.extra] : []));
     let selected = null;
     const rootAt = () => roots[Number(rootSelect.value) || 0];
+    //  a tab keeps its mark where the root takes it
+    const tabMark = request.tab ? docTabMark(name, request.tab) : null;
+    const markFor = (root) => {
+      return root?.marks.includes(tabMark) ? tabMark : root?.marks[0];
+    };
     const fillMarks = () => {
       const root = rootAt();
       markSelect.replaceChildren();
@@ -4932,9 +5264,7 @@
         option.textContent = mark;
         markSelect.append(option);
       }
-      const current = request.tab?.path ? docMarkOf(request.tab.path) : null;
-      markSelect.value = root?.marks.includes(current)
-        ? current : root?.marks[0];
+      markSelect.value = markFor(root);
       markField.hidden = opening || request.mark === false
         || (root?.marks.length || 0) < 2;
     };
@@ -5027,7 +5357,7 @@
       }
       if (typedMark) segments.pop();
       const mark = typedMark
-        || (markField.hidden ? root.marks[0] : markSelect.value);
+        || (markField.hidden ? markFor(root) : markSelect.value);
       finish([...root.scope, ...segments, mark]);
     };
     docDialog = {finish, accept};
@@ -5139,7 +5469,9 @@
       },
       display: ['source', 'preview'].includes(candidate.display)
         ? candidate.display : docDefaultDisplay(name),
-      ...(path && candidate.readonly === true ? {readonly: true} : {})
+      ...(path && candidate.readonly === true ? {readonly: true} : {}),
+      ...(!path && docAdmitsMark(name, candidate.mark)
+        ? {mark: candidate.mark} : {})
     };
     const extra = docHooks(name).fields?.validate?.(candidate, base, seen);
     if (extra === false) return undefined;
@@ -5268,6 +5600,7 @@
     update: docUpdate,
     select: docSelect,
     close: docClose,
+    closeWhere: docCloseWhere,
     open: docOpen,
     save: docSave,
     remove: docRemove,
@@ -5276,9 +5609,17 @@
     addRef: docAddRef,
     editor: (name) => docEditorsByStore.get(name),
     pickPath: (request = {}) => docFileDialog({...request, mode: 'pick'}),
+    markdown: docMarkdown,
     previews: {
       register: docRegisterPreviewer,
-      get: (mark) => docPreviewers.get(String(mark))
+      get: (mark) => docPreviewers.get(String(mark)),
+      //  draws the store's previews of its active tab again, for what
+      //  urui does not see change: the app's own state
+      refresh: (name) => {
+        if (!docStores.has(name)) return;
+        if (docActive(name)) docApplyDisplay(name);
+        docApplyLive(name);
+      }
     },
     trees: {
       refresh: (view) => view
@@ -5334,7 +5675,8 @@
       ? assets.darkTheme
       : assets.lightTheme
   );
-  session.setMode(options.mode || assets.mode);
+  let aceMode = options.mode || assets.mode;
+  session.setMode(aceMode);
   session.setUseWorker(assets.useWorker);
   if (options.platform) {
     aceEditor.commands.platform = options.platform;
@@ -5560,6 +5902,13 @@
         || Boolean(aceEditor.isFocused?.());
     },
     setDiagnostic,
+    //  An absent `next` is the mode the adapter was made with.
+    setMode(next) {
+      const wanted = next || options.mode || assets.mode;
+      if (wanted === aceMode) return;
+      aceMode = wanted;
+      session.setMode(aceMode);
+    },
     setTheme(effective) {
       aceEditor.setTheme(
         effective === 'dark' ? assets.darkTheme : assets.lightTheme
