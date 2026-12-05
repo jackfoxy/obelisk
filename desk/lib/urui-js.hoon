@@ -1086,9 +1086,13 @@
     for (const listener of explorerListeners) listener(state);
   }
 
+  //  collapsing hides the panels too, so the open view keeps its place
   function setExplorerOpen(open, persist = true) {
+    const was = explorerOpen;
+    if (was && open === false) keepExplorerScroll(explorerView);
     explorerOpen = open !== false;
     applyExplorerLayout();
+    if (!was && explorerOpen) restoreExplorerScroll(explorerView);
     if (persist) changed();
     return explorerOpen;
   }
@@ -1782,8 +1786,56 @@
       || Boolean(docsTabById(name)) || Boolean(refTabById(name));
   }
 
+  //  A docs or reference tab keeps where its page was scrolled, as
+  //  `scroll: [top, left]`, persisted with the tab.  It is read as the
+  //  tab is left, closed, collapsed or saved, and put back when the tab
+  //  shows and when its page loads, so a tab reopened, or restored with
+  //  the session, lands where the user left it.  A docs page scrolls in
+  //  its frame; a reference scrolls its panel.
+  function explorerScroller(id) {
+    if (refTabById(id)) return document.getElementById(`${id}-panel`);
+    if (!docsTabById(id)) return undefined;
+    try {
+      return document.querySelector(`#${id}-panel iframe`)
+        ?.contentDocument?.scrollingElement || undefined;
+    } catch (_) {
+      return undefined;
+    }
+  }
+
+  function keepExplorerScroll(id) {
+    const tab = docsTabById(id) || refTabById(id);
+    const panel = tab ? document.getElementById(`${id}-panel`) : null;
+    //  an undisplayed panel reads as unscrolled; keep what it had
+    if (!panel || panel.hidden || panel.getClientRects?.().length === 0) {
+      return;
+    }
+    const node = explorerScroller(id);
+    if (!node) return;
+    if (node.scrollTop || node.scrollLeft) {
+      tab.scroll = [node.scrollTop, node.scrollLeft];
+    } else {
+      delete tab.scroll;
+    }
+  }
+
+  function scrollNode(node, [top, left]) {
+    //  instant: a page may ask for smooth scrolling
+    if (node.scrollTo) node.scrollTo({top, left, behavior: 'instant'});
+    else Object.assign(node, {scrollTop: top, scrollLeft: left});
+  }
+
+  function restoreExplorerScroll(id) {
+    const tab = docsTabById(id) || refTabById(id);
+    const node = tab?.scroll && explorerScroller(id);
+    if (node) scrollNode(node, tab.scroll);
+  }
+
   function setExplorerView(name, focus = false) {
+    const previous = explorerView;
     explorerView = validExplorerView(name) ? name : firstView;
+    const switched = explorerView !== previous;
+    if (switched) keepExplorerScroll(previous);
     for (const tab of explorerTabButtons()) {
       const active = tab.dataset.explorerView === explorerView;
       tab.setAttribute('aria-selected', String(active));
@@ -1794,6 +1846,7 @@
       const panel = panelId ? document.getElementById(panelId) : undefined;
       if (panel) panel.hidden = !active;
     }
+    if (switched) restoreExplorerScroll(explorerView);
     const selectedDocs = docsTabById(explorerView);
     if (selectedDocs && docsAvailable === true) {
       const frame = document.querySelector(`#${selectedDocs.id}-panel iframe`);
@@ -1879,6 +1932,32 @@
       }
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
+    }
+  }
+
+  //  A page loading under its tab's path is the page the scroll was
+  //  read from; any other is a navigation, which starts at the top.
+  //  A frame not yet given its page loads about:blank first; that is
+  //  no navigation.
+  function restoreDocsScroll(tab, frame) {
+    if (!tab.scroll || !frame.getAttribute('src')) return;
+    try {
+      const where = frame.contentWindow?.location;
+      if (!where || where.href === 'about:blank') return;
+      const pathname = where.pathname;
+      const node = frame.contentDocument?.scrollingElement;
+      if (pathname !== `${docsRoot}${tab.path}`) {
+        delete tab.scroll;
+        return;
+      }
+      if (!node) return;
+      scrollNode(node, tab.scroll);
+      //  late layout, web fonts say, can clamp the first attempt
+      requestAnimationFrame(() => {
+        if (tab.scroll) scrollNode(node, tab.scroll);
+      });
+    } catch (_) {
+      //  an unreadable frame keeps its own position
     }
   }
 
@@ -1972,6 +2051,7 @@
       frame.className = 'docs-explorer-frame';
       frame.title = `${tab.title} documentation`;
       frame.addEventListener('load', () => {
+        restoreDocsScroll(tab, frame);
         syncDocsTab(tab, control, close, frame);
       });
       frame.addEventListener('error', disableDocsExplorer);
@@ -2007,6 +2087,7 @@
     if (index < 0) return undefined;
     const tab = list[index];
     const wasActive = explorerView === id;
+    if (wasActive) keepExplorerScroll(id);
     const orderIndex = explorerOrder.indexOf(id);
     const wrapper = document.querySelector(
       `[data-${variant === 'docs' ? 'docs' : 'ref'}-tab="${id}"]`
@@ -2612,8 +2693,18 @@
     return {
       id: candidate.id,
       title: candidate.title.trim(),
-      path: candidate.path
+      path: candidate.path,
+      ...validScroll(candidate.scroll)
     };
+  }
+
+  //  `[top, left]` in pixels, or nothing
+  function validScroll(scroll) {
+    if (!Array.isArray(scroll) || scroll.length !== 2) return {};
+    const fine = scroll.every((value) => {
+      return Number.isFinite(value) && value >= 0 && value <= 10_000_000;
+    });
+    return fine && (scroll[0] || scroll[1]) ? {scroll: [...scroll]} : {};
   }
 
   function validRefTab(candidate) {
@@ -2630,7 +2721,8 @@
       kind: candidate.kind,
       parentId,
       label: validTabLabel(candidate.label, 'Reference'),
-      data
+      data,
+      ...validScroll(candidate.scroll)
     };
   }
 
@@ -2685,6 +2777,7 @@
     clearTimeout(saveTimer);
     try {
       documentCaptureAll();
+      keepExplorerScroll(explorerView);
       const record = {version: storageVersion};
       for (const slot of slots) {
         writeEnvelope(record, slot.key, readSlot(slot));
@@ -2988,6 +3081,8 @@
     renderExplorerTabs('docs');
     renderExplorerTabs('ref');
     setExplorerView(explorerView);
+    //  a docs page restores its own once its frame loads
+    restoreExplorerScroll(explorerView);
     restore?.(saved);
     documentStart();
     refreshHelpVariant();

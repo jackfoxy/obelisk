@@ -9,7 +9,7 @@
     "desk/lib/urui-css.hoon": "dc7efbddc73d63ed84bc1e54c4ed3612eb0d0f552f3ccd5a8208e4156872e237",
     "desk/lib/urui-files.hoon": "641ca4df2330cccca9c740e2065b72218237228883e07331eecfb21ca4a6e923",
     "desk/lib/urui-http.hoon": "d98e307695a65d0759a9d7d130fb8d0e14f590a84061728b198dc6c07c9d724a",
-    "desk/lib/urui-js.hoon": "3dac89cfc20af07cf4bd4c10392bae2c8402132bb5806f7f781e75cf34afcd1d",
+    "desk/lib/urui-js.hoon": "52b98189dc1c65d3bee442218d57903a6d52bb205ed88b4f1627a13ab6429d8f",
     "desk/lib/urui-markdown.hoon": "74118c55527b6490cb167845edf0f190f500baa71220a231e64bf64b70b0f99f",
     "desk/lib/urui-shell.hoon": "4fe48b2ff831e29da78c55795f8f620a9aba8ae04b0e6a28f42cbc396c4eb795",
     "desk/sur/markdown.hoon": "84321c3e673a016c7c02df86ff1330a5438acca1d03324669d9bc64208900361",
@@ -44,5 +44,5 @@
     "tests/browser/shortcut-conflicts.test.js": "890623550c9df3ebf5a1e6d867083bb6d69a5ea5c400e627dca7caa579e5bf34",
     "tests/browser/vim-chords.json": "c652ae579296039bba73ea4702fb0ea3a4895ed38de7edfcc92b6d4a4fb5ba3a"
   },
-  "revision": "1152382dacb98d384ac256c978033ba842ccd9f6"
+  "revision": "6836018b2c7d0876ae9c7af9ef1e186dc9f51142"
 }
