@@ -114,8 +114,7 @@
     !>  (sy data-rows:(~(got by (~(got by rels) %dbo)) %my-table))
   ==
 ::
-::  scry a sys view with selected columns:
-::  FROM db1.sys.tables SELECT namespace, name, row-count
+::  scry db1.sys.tables selecting namespace, name and row-count
 ++  test-scry-sys-view-05
   =|  run=@ud
   %-  scry-project-0-1

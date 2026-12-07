@@ -401,7 +401,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-::  selected-scalar with alias inside a CTE should produce a selectable CTE column
+::  an aliased selected scalar in a CTE is a selectable CTE column
 ++  test-scalars-select-05
   =/  query-string
     "WITH (SCALARS sc1 ABS(-5) SELECT sc1 AS sc-out) AS my-cte ".
@@ -434,7 +434,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-::  selected-value with alias inside a CTE should produce a selectable CTE column
+::  an aliased selected literal in a CTE is a selectable CTE column
 ++  test-scalars-select-06
   =/  query-string
     "WITH (FROM foo SELECT foo2, foo3, 'US' AS country) AS my-cte ".
@@ -575,8 +575,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-::  test-fail-scalars-01 tests that parsing fails when there are two scalars
-::  with the same alias
+::  rejects two scalars with the same name
 ++  test-fail-scalars-01
   =/  query-string
     "FROM foo ".
@@ -587,8 +586,8 @@
   %+  expect-fail-message
     'there is already a scalar named %bar1'
     |.  (parse:parse(default-database default-db) query-string)
-::  test-fail-scalars-02 tests that parsing fails when scalars are defined
-::  without a select statement after
+::
+::  rejects SCALARS without a following SELECT
 ++  test-fail-scalars-02
   =/  query-string
     "FROM foo ".
@@ -599,8 +598,7 @@
     'PARSER: '
     |.  (parse:parse(default-database default-db) query-string)
 ::
-::  builtin scalar functions
-::  spaces after parameters, also test for optional parameters
+::  builtin functions with spaces after parameters and optional parameters
 ++  test-builtins-01
 ::  randomized spacing
   =/  query-string
@@ -767,6 +765,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 
+::
 ::  spaces after parameters
 ++  test-builtins-03
   =/  query-string
@@ -939,7 +938,7 @@
 ::
 ::  coalesce
 ::
-:: simple coalesce
+::  simple coalesce
 ++  test-coalesce-01
 ::
 =/  query-string
@@ -958,7 +957,7 @@
   !>  expected
   !>  (parse:parse(default-database default-db) query-string)
 ::
-:: coalesce, 2 scalars
+::  coalesce, 2 scalars
 ++  test-coalesce-02
 ::
 =/  query-string
@@ -979,7 +978,7 @@
   !>  expected
   !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column coalesce with ship.database.namespace.table.column
+::  qualified column coalesce with ship.database.namespace.table.column
 ++  test-coalesce-03
 ::
 =/  query-string
@@ -998,7 +997,7 @@
   !>  expected
   !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column coalesce with ship.database..table.column (default ns)
+::  qualified column coalesce with ship.database..table.column (default ns)
 ++  test-coalesce-04
   ::
   =/  query-string
@@ -1017,7 +1016,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column coalesce with database.namespace.table.column
+::  qualified column coalesce with database.namespace.table.column
 ++  test-coalesce-05
   ::
   =/  query-string
@@ -1036,7 +1035,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column coalesce with database..table.column (default namespace)
+::  qualified column coalesce with database..table.column (default namespace)
 ++  test-coalesce-06
   ::
   =/  query-string
@@ -1055,7 +1054,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column coalesce with namespace.table.column (default database)
+::  qualified column coalesce with namespace.table.column (default database)
 ++  test-coalesce-07
   ::
   =/  query-string
@@ -1074,7 +1073,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column coalesce with alias.column (default database)
+::  qualified column coalesce with alias.column (default database)
 ++  test-coalesce-08
   ::
   =/  query-string
@@ -1101,9 +1100,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column coalesce with alias.column (default database)
-:: should fail, table alias is not defined
-:: test coalesce with if scalar inline
+::  COALESCE of an IF scalar defined earlier in SCALARS
 ++  test-coalesce-09
   ::
   =/  query-string
@@ -1135,7 +1132,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test coalesce with case scalar inline
+::  test coalesce with case scalar inline
 ++  test-coalesce-10
   ::
   =/  query-string
@@ -1164,7 +1161,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test coalesce with coalesce scalar inline
+::  test coalesce with coalesce scalar inline
 ++  test-coalesce-11
   ::
   =/  query-string
@@ -1191,7 +1188,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test coalesce with a coalesce nested in a coalesce
+::  test coalesce with a coalesce nested in a coalesce
 ++  test-coalesce-12
   ::
   =/  query-string
@@ -1226,7 +1223,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: coalesce with space between name and arguments
+::  coalesce with space between name and arguments
 ++  test-coalesce-13
   ::
   =/  query-string
@@ -1245,7 +1242,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: coalesce with last element as scalar-name
+::  coalesce with last element as scalar-name
 ++  test-coalesce-14
   ::
   =/  query-string
@@ -1268,7 +1265,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: coalesce with cte-column elements
+::  coalesce with cte-column elements
 ++  test-coalesce-15
   ::
   =/  query-string
@@ -1285,7 +1282,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: coalesce with inline if scalar element
+::  coalesce with inline if scalar element
 ++  test-coalesce-16
   ::
   =/  query-string
@@ -1322,7 +1319,7 @@
     'table alias \'MyTable\' is not defined'
     |.  (parse:parse(default-database default-db) query-string)
 ::
-:: coalesce without parens - should fail
+::  coalesce without parens - should fail
 ++  test-fail-coalesce-02
   ::
   =/  query-string
@@ -1334,7 +1331,7 @@
     'PARSER: '
     |.  (parse:parse(default-database default-db) query-string)
 ::
-:: coalesce without parens - should fail
+::  coalesce without parens - should fail
 ++  test-fail-coalesce-03
   ::
   =/  query-string
@@ -1346,7 +1343,7 @@
     'PARSER: '
     |.  (parse:parse(default-database default-db) query-string)
 ::
-:: fail on coalesce with 1 param
+::  fail on coalesce with 1 param
 ++  test-fail-coalesce-04
   ::
   =/  query-string
@@ -1379,7 +1376,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: if with two scalars
+::  if with two scalars
 ++  test-if-02
   ::
   =/  query-string
@@ -1405,7 +1402,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column if scalar with ship.database.namespace.table.column
+::  qualified column if scalar with ship.database.namespace.table.column
 ++  test-if-03
   ::
   =/  query-string
@@ -1429,7 +1426,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column if scalar with ship.database..table.column (default ns)
+::  qualified column if scalar with ship.database..table.column (default ns)
 ++  test-if-04
   ::
   =/  query-string
@@ -1453,7 +1450,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column if scalar with database.namespace.table.column
+::  qualified column if scalar with database.namespace.table.column
 ++  test-if-05
   ::
   =/  query-string
@@ -1477,7 +1474,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column if scalar with database..table.column (default namespace)
+::  qualified column if scalar with database..table.column (default namespace)
 ++  test-if-06
   ::
   =/  query-string
@@ -1501,7 +1498,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column if scalar with namespace.table.column (default database)
+::  qualified column if scalar with namespace.table.column (default database)
 ++  test-if-07
   ::
   =/  query-string
@@ -1525,7 +1522,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column if scalar with alias.column (default database)
+::  qualified column if scalar with alias.column (default database)
 ++  test-if-08
   ::
   =/  query-string
@@ -1557,7 +1554,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column if scalar with alias.column (should fail - undefined alias)
+::  qualified column if scalar with alias.column (should fail - undefined alias)
 ++  test-if-09
   ::
   =/  query-string
@@ -1585,7 +1582,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test if with case scalar inline
+::  test if with case scalar inline
 ++  test-if-10
   ::
   =/  query-string
@@ -1617,7 +1614,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test if with if scalar inline
+::  test if with if scalar inline
 ++  test-if-11
   ::
   =/  query-string
@@ -1650,7 +1647,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test if with a if nested in a if
+::  test if with a if nested in a if
 ++  test-if-12
   ::
   =/  query-string
@@ -1692,7 +1689,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test if with scalar-name as else element
+::  test if with scalar-name as else element
 ++  test-if-13
   ::
   =/  query-string
@@ -1725,7 +1722,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test if with cte-column branches
+::  test if with cte-column branches
 ++  test-if-14
   ::
   =/  query-string
@@ -1747,7 +1744,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test if with inline scalar-node branches
+::  test if with inline scalar-node branches
 ++  test-if-15
   ::
   =/  query-string
@@ -1780,6 +1777,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
+::  rejects IF referencing an undefined table alias
 ++  test-fail-if-01
   ::
   =/  query-string
@@ -1792,7 +1790,7 @@
     'table alias \'MyTable\' is not defined'
     |.  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression with expression
+::  simple case expression with expression
 ++  test-case-simple-01
   ::
   =/  query-string
@@ -1812,7 +1810,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case with signed literal WHEN, THEN, and ELSE values
+::  simple case with signed literal WHEN, THEN, and ELSE values
 ++  test-case-simple-signed-01
   ::
   =/  query-string
@@ -1837,7 +1835,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: signed literal operands of END-terminated arithmetic
+::  signed literal operands of END-terminated arithmetic
 ++  test-arithmetic-signed-operands-01
   ::
   =/  query-string
@@ -1860,7 +1858,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression with arithmetic else
+::  simple case expression with arithmetic else
 ++  test-case-simple-arithmetic-01
   ::
   =/  query-string
@@ -1882,7 +1880,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression with expression, no else
+::  simple case expression with expression, no else
 ++  test-case-simple-02
   ::
   =/  query-string
@@ -1901,8 +1899,8 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 
-:: simple case expression with expression, two cases, one with else
-:: the other without
+::
+::  two simple CASEs on an expression, one with ELSE, one without
 ++  test-case-simple-03
   ::
   =/  query-string
@@ -1929,7 +1927,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression with expression, two cases in the same scalar
+::  simple case expression with expression, two cases in the same scalar
 ++  test-case-simple-04
   ::
   =/  query-string
@@ -1966,8 +1964,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: qualified column case scalar with
-:: ship.database.namespace.table.column
+::  simple CASE of ship.database.namespace.table.column
 ++  test-case-simple-05
   ::
   =/  query-string
@@ -1992,8 +1989,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: qualified column case scalar with
-:: ship.database..table.column (default ns)
+::  simple CASE of ship.database..table.column, default namespace
 ++  test-case-simple-06
   ::
   =/  query-string
@@ -2018,8 +2014,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: qualified column case scalar with
-:: database.namespace.table.column
+::  simple CASE of database.namespace.table.column
 ++  test-case-simple-07
   ::
   =/  query-string
@@ -2044,8 +2039,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: qualified column case scalar with
-:: database..table.column (default ns)
+::  simple CASE of database..table.column, default namespace
 ++  test-case-simple-08
   ::
   =/  query-string
@@ -2070,8 +2064,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: qualified column case scalar with
-:: namespace.table.column (default database)
+::  simple CASE of namespace.table.column, default database
 ++  test-case-simple-09
   ::
   =/  query-string
@@ -2096,8 +2089,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: qualified column case scalar with
-:: alias.column (default database)
+::  simple CASE of alias.column, default database
 ++  test-case-simple-10
   ::
   =/  query-string
@@ -2130,7 +2122,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: test case with coalesce scalar inline
+::  simple case expression: test case with coalesce scalar inline
 ++  test-case-simple-11
   ::
   =/  query-string
@@ -2158,7 +2150,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: test case with if scalar inline
+::  simple case expression: test case with if scalar inline
 ++  test-case-simple-12
   ::
   =/  query-string
@@ -2191,7 +2183,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: test case with case scalar inline
+::  simple case expression: test case with case scalar inline
 ++  test-case-simple-13
   ::
   =/  query-string
@@ -2224,7 +2216,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: test case with a case nested in a case
+::  simple case expression: test case with a case nested in a case
 ++  test-case-simple-14
   ::
   =/  query-string
@@ -2266,7 +2258,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: test case with scalar-name as else element
+::  simple case expression: test case with scalar-name as else element
 ++  test-case-simple-15
   ::
   =/  query-string
@@ -2299,7 +2291,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: test case with scalar-name as target element
+::  simple case expression: test case with scalar-name as target element
 ++  test-case-simple-16
   ::
   =/  query-string
@@ -2327,7 +2319,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: inline IF as target element
+::  simple case expression: inline IF as target element
 ++  test-case-simple-17
   ::
   =/  query-string
@@ -2357,7 +2349,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: cte-column as target and else element
+::  simple case expression: cte-column as target and else element
 ++  test-case-simple-18
   ::
   =/  query-string
@@ -2379,7 +2371,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: scalar-name in when position
+::  simple case expression: scalar-name in when position
 ++  test-case-simple-19
   ::
   =/  query-string
@@ -2407,7 +2399,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: simple case expression: inline scalar-node then and else elements
+::  simple case expression: inline scalar-node then and else elements
 ++  test-case-simple-20
   ::
   =/  query-string
@@ -2439,7 +2431,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression with predicate
+::  searched case expression with predicate
 ++  test-case-searched-01
   ::
   =/  query-string
@@ -2459,7 +2451,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression with arithmetic else
+::  searched case expression with arithmetic else
 ++  test-case-searched-arithmetic-01
   ::
   =/  query-string
@@ -2481,7 +2473,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression with predicate, no else
+::  searched case expression with predicate, no else
 ++  test-case-searched-02
   ::
   =/  query-string
@@ -2501,8 +2493,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression with predicate, two cases, one with else
-:: the other without
+::  two searched CASEs on a predicate, one with ELSE, one without
 ++  test-case-searched-03
   ::
   =/  query-string
@@ -2529,7 +2520,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression with predicate, two cases in the same scalar
+::  searched case expression with predicate, two cases in the same scalar
 ++  test-case-searched-04
   ::
   =/  query-string
@@ -2566,7 +2557,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: qualified column case scalar with ship.database.namespace.table.column
+::  qualified column case scalar with ship.database.namespace.table.column
 ++  test-case-searched-05
   ::
   =/  query-string
@@ -2591,8 +2582,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: qualified column case scalar
-:: with ship.database..table.column (default ns)
+::  searched CASE of ship.database..table.column, default namespace
 ++  test-case-searched-06
   ::
   =/  query-string
@@ -2617,8 +2607,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: qualified column case scalar
-:: with database.namespace.table.column
+::  searched CASE of database.namespace.table.column
 ++  test-case-searched-07
   ::
   =/  query-string
@@ -2643,8 +2632,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: qualified column case scalar with
-:: database..table.column (default ns)
+::  searched CASE of database..table.column, default namespace
 ++  test-case-searched-08
   ::
   =/  query-string
@@ -2669,8 +2657,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: qualified column case scalar with
-:: namespace.table.column (default database)
+::  searched CASE of namespace.table.column, default database
 ++  test-case-searched-09
   ::
   =/  query-string
@@ -2695,8 +2682,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: qualified column case scalar with
-:: alias.column (default database)
+::  searched CASE of alias.column, default database
 ++  test-case-searched-10
   ::
   =/  query-string
@@ -2729,7 +2715,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: test case with coalesce scalar inline
+::  searched case expression: test case with coalesce scalar inline
 ++  test-case-searched-11
   ::
   =/  query-string
@@ -2757,7 +2743,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: test case with if scalar inline
+::  searched case expression: test case with if scalar inline
 ++  test-case-searched-12
   ::
   =/  query-string
@@ -2790,7 +2776,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: test case with case scalar inline
+::  searched case expression: test case with case scalar inline
 ++  test-case-searched-13
   ::
   =/  query-string
@@ -2823,7 +2809,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: searched case expression: test case with a case nested in a case
+::  searched case expression: test case with a case nested in a case
 ++  test-case-searched-14
   ::
   =/  query-string
@@ -2867,6 +2853,7 @@
 ::
 ::  arithmetic
 ::
+::  rejects CASE referencing an undefined table alias
 ++  test-fail-case-01
   ::
   =/  query-string
@@ -2880,7 +2867,7 @@
     'table alias \'MyTable\' is not defined'
     |.  (parse:parse(default-database default-db) query-string)
 ::
-:: simple math expression
+::  simple math expression
 ++  test-arithmetic-1
   ::
   =/  query-string
@@ -2909,7 +2896,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: singly nested math expressions
+::  singly nested math expressions
 ++  test-arithmetic-2
   ::
   =/  query-string
@@ -2980,7 +2967,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: singly nested math expressions (right side)
+::  singly nested math expressions (right side)
 ++  test-arithmetic-3
   ::
   =/  query-string
@@ -3051,7 +3038,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: doubly nested math expressions
+::  doubly nested math expressions
 ++  test-arithmetic-4
   ::
   =/  query-string
@@ -3146,7 +3133,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: doubly nested math expressions (right side)
+::  doubly nested math expressions (right side)
 ++  test-arithmetic-5
   ::
   =/  query-string
@@ -3241,7 +3228,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: arithmetic expressions with spacing variations
+::  arithmetic expressions with spacing variations
 ++  test-arithmetic-6
   =/  query-string
     "FROM foo ".
@@ -3363,7 +3350,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test operator associativity
+::  test operator associativity
 ++  test-arithmetic-7
   =/  query-string
     "FROM foo ".
@@ -3797,7 +3784,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: arithmetic expressions with bare constants and datetime extractors
+::  arithmetic expressions with bare constants and datetime extractors
 ++  test-arithmetic-8
   =/  query-string
     "FROM foo ".
@@ -3844,7 +3831,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: arithmetic expressions with scalar-name operands
+::  arithmetic expressions with scalar-name operands
 ++  test-arithmetic-scalar-node-01
   ::
   =/  query-string
@@ -3871,11 +3858,9 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: test that there can't be an operator right after an operand
+::  test that there can't be an operator right after an operand
 ::
-:: explaination: due to parsing rules there always need to be a space before an
-:: operator, otherwise it tries to parse it with value-literal rule. see
-:: cord-literal
+::  rejects an operator without a space before it, read as a literal
 ++  test-fail-arithmetic-00
   ::
   =/  query-string
@@ -4449,7 +4434,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: datetime scalar builtins beyond DAY/MONTH/YEAR
+::  datetime scalar builtins beyond DAY/MONTH/YEAR
 ++  test-builtins-13
   =/  query-string
     "FROM foo ".
@@ -4479,7 +4464,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: datetime arithmetic scalar builtins
+::  datetime arithmetic scalar builtins
 ++  test-builtins-14
   =/  query-string
     "FROM foo ".
@@ -4506,7 +4491,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: documented @rd literal syntax
+::  documented @rd literal syntax
 ++  test-builtins-15
   =/  query-string
     "FROM foo ".
@@ -4538,7 +4523,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: documented bare math constants
+::  documented bare math constants
 ++  test-builtins-16
   =/  query-string
     "FROM foo ".
@@ -4560,7 +4545,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: variadic string scalar builtins beyond the minimum arity
+::  variadic string scalar builtins beyond the minimum arity
 ++  test-builtins-17
   =/  query-string
     "FROM foo ".
@@ -4766,6 +4751,7 @@
   %+  expect-fail-message
     'PARSER: '
     |.  (parse:parse(default-database default-db) query-string)
+::
 ::  SUBSTRING requires 1 param only
 ++  test-fail-params-12
   =/  query-string
@@ -4860,8 +4846,7 @@
     !>  expected
     !>  (parse:parse(default-database default-db) query-string)
 ::
-:: @da literals in IF, CASE, and function arguments,
-:: leading zeros and no leading zeros
+::  @da literals in IF, CASE and arguments, with and without leading zeros
 ++  test-scalars-da-00
   =/  date-1       [p=~.da q=~2024.1.5]
   =/  date-2       [p=~.da q=~2024.2.6]
@@ -5096,6 +5081,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT .~~1.5 * .~~-2"
 ::
+::  @rs literals in inline SELECT arithmetic
 ++  test-inline-select-rs-literals
   =/  f  [%arithmetic %lus [~.rs .1.5] [~.rs .-2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5104,6 +5090,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT .1.5 + .-2"
 ::
+::  @rq literals in inline SELECT arithmetic
 ++  test-inline-select-rq-literals
   =/  f  [%arithmetic %fas [~.rq .~~~1.5] [~.rq .~~~0.25]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5112,6 +5099,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT .~~~1.5 / .~~~0.25"
 ::
+::  @uv literals in inline SELECT arithmetic
 ++  test-inline-select-uv-literals
   =/  f  [%arithmetic %lus [~.uv 0v1.00000] [~.uv 0v3v]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5120,6 +5108,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT 0v1.00000 + 0v3v"
 ::
+::  @sx literals in inline SELECT arithmetic
 ++  test-inline-select-sx-literals
   =/  f  [%arithmetic %hep [~.sx --0x10] [~.sx -0x3]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5151,6 +5140,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT RAND(1, 10), RAND(1, 10)"
 ::
+::  two GETUTCDATE calls in SELECT are distinct scalars
 ++  test-inline-select-getutcdate-twice
   =/  scalars
     :~  [%scalar (inline-name 0) [%getutcdate ~]]
@@ -5180,8 +5170,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ifx = 1 AND casey = 2 AND abs = 3 SELECT e, pi"
 ::
-::  keyword operators read as @uw literals; one followed by % must not
-::  start an arithmetic operand
+::  knot, term and signed literals before = are not arithmetic operands
 ++  test-inline-where-keyword-before-term
   =/  pred
     :+  %or
@@ -5203,8 +5192,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ASIN(nu) = .~0 SELECT id"
 ::
-::  inline scalars on both sides of a predicate and in SELECT, numbered in
-::  order of appearance
+::  inline scalars on both sides of WHERE and in SELECT, numbered in order
 ++  test-inline-where-both-sides
   =/  scalars
     :~  :+  %scalar
@@ -5233,6 +5221,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE (LEN(t) = 5 OR nud = 9) AND id < 2 SELECT id"
 ::
+::  inline scalar on the left of IN
 ++  test-inline-where-in
   =/  scalars  ~[[%scalar (inline-name 0) [%len u-tpad]]]
   =/  pred  [%in [(inline-ref 0) ~ ~] [[%value-literals %ud '7;3'] ~ ~]]
@@ -5241,6 +5230,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE LEN(tpad) IN (3,7) SELECT id"
 ::
+::  inline scalars as BETWEEN bounds
 ++  test-inline-where-between
   =/  scalars
     :~  [%scalar (inline-name 0) [%len u-t]]
@@ -5255,6 +5245,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE nud BETWEEN LEN(t) AND LEN(tpad) SELECT id"
 ::
+::  inline scalar after NOT
 ++  test-inline-where-not
   =/  scalars  ~[[%scalar (inline-name 0) [%upper u-t]]]
   =/  pred  [%not [%eq [(inline-ref 0) ~ ~] [[~.t 'HELLO'] ~ ~]] ~]
@@ -5333,6 +5324,7 @@
             "FROM inl SCALARS s1 CASE WHEN UPPER(t) = 'HELLO' THEN 1 ".
             "ELSE 0 END SELECT id, s1"
 ::
+::  inline scalar with SELECT TOP and ORDER BY ordinal
 ++  test-inline-select-top
   =/  scalars  ~[[%scalar (inline-name 0) [%abs u-nsd]]]
   =/  query
@@ -5376,6 +5368,7 @@
     !>  %-  parse:parse(default-database default-db)
             "UPDATE inl SET nud = nud + 1, t = UPPER(t) WHERE LEN(tpad) = 9"
 ::
+::  inline scalar in DELETE WHERE
 ++  test-inline-delete
   =/  scalars  ~[[%scalar (inline-name 0) [%abs u-nsd]]]
   =/  pred  [%eq [(inline-ref 0) ~ ~] [[~.sd --1] ~ ~]]
@@ -5437,6 +5430,7 @@
 ::  generated: each function in SELECT with literal arguments and in WHERE
 ::  with column arguments
 ::
+::  ABS inline in SELECT
 ++  test-inline-select-abs
   =/  f  [%abs [~.sd -1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5445,6 +5439,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT ABS(-1)"
 ::
+::  ABS inline in WHERE
 ++  test-inline-where-abs
   =/  f  [%abs u-nsd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5454,6 +5449,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ABS(nsd) = --1 SELECT id"
 ::
+::  SIGN inline in SELECT
 ++  test-inline-select-sign
   =/  f  [%sign [~.sd -1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5462,6 +5458,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT SIGN(-1)"
 ::
+::  SIGN inline in WHERE
 ++  test-inline-where-sign
   =/  f  [%sign u-nsd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5471,6 +5468,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE SIGN(nsd) = -1 SELECT id"
 ::
+::  SQRT inline in SELECT
 ++  test-inline-select-sqrt
   =/  f  [%sqrt [~.rd .~4]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5479,6 +5477,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT SQRT(.~4)"
 ::
+::  SQRT inline in WHERE
 ++  test-inline-where-sqrt
   =/  f  [%sqrt u-nrd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5488,6 +5487,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE SQRT(nrd) = .~2 SELECT id"
 ::
+::  FLOOR inline in SELECT
 ++  test-inline-select-floor
   =/  f  [%floor [~.rd .~1.5]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5496,6 +5496,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT FLOOR(.~1.5)"
 ::
+::  FLOOR inline in WHERE
 ++  test-inline-where-floor
   =/  f  [%floor u-nrd2]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5505,6 +5506,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE FLOOR(nrd2) = .~1 SELECT id"
 ::
+::  CEILING inline in SELECT
 ++  test-inline-select-ceiling
   =/  f  [%ceiling [~.rd .~1.5]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5513,6 +5515,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT CEILING(.~1.5)"
 ::
+::  CEILING inline in WHERE
 ++  test-inline-where-ceiling
   =/  f  [%ceiling u-nrd2]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5522,6 +5525,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE CEILING(nrd2) = .~2 SELECT id"
 ::
+::  ROUND inline in SELECT
 ++  test-inline-select-round
   =/  f  [%round [~.rd .~1.5] [~.ud 0]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5530,6 +5534,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT ROUND(.~1.5, 0)"
 ::
+::  ROUND inline in WHERE
 ++  test-inline-where-round
   =/  f  [%round u-nrd2 [~.ud 0]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5539,6 +5544,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ROUND(nrd2, 0) = .~2 SELECT id"
 ::
+::  MAX inline in SELECT
 ++  test-inline-select-max
   =/  f  [%max [~.rd .~1] [~.rd .~2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5547,6 +5553,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT MAX(.~1, .~2)"
 ::
+::  MAX inline in WHERE
 ++  test-inline-where-max
   =/  f  [%max u-nrd [~.rd .~2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5556,6 +5563,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE MAX(nrd, .~2) = .~2 SELECT id"
 ::
+::  MIN inline in SELECT
 ++  test-inline-select-min
   =/  f  [%min [~.rd .~1] [~.rd .~2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5564,6 +5572,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT MIN(.~1, .~2)"
 ::
+::  MIN inline in WHERE
 ++  test-inline-where-min
   =/  f  [%min u-nrd [~.rd .~2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5573,6 +5582,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE MIN(nrd, .~2) = .~1 SELECT id"
 ::
+::  LOG inline in SELECT
 ++  test-inline-select-log
   =/  f  [%log [~.rd .~1] ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5581,6 +5591,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT LOG(.~1)"
 ::
+::  LOG inline in WHERE
 ++  test-inline-where-log
   =/  f  [%log u-nrd ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5590,6 +5601,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE LOG(nrd) = .~0 SELECT id"
 ::
+::  SIN inline in SELECT
 ++  test-inline-select-sin
   =/  f  [%sin [~.rd .~1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5598,6 +5610,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT SIN(.~1)"
 ::
+::  SIN inline in WHERE
 ++  test-inline-where-sin
   =/  f  [%sin u-nrd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5607,6 +5620,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE SIN(nrd) = .~0.84147098480789606 SELECT id"
 ::
+::  COS inline in SELECT
 ++  test-inline-select-cos
   =/  f  [%cos [~.rd .~1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5615,6 +5629,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT COS(.~1)"
 ::
+::  COS inline in WHERE
 ++  test-inline-where-cos
   =/  f  [%cos u-nrd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5624,6 +5639,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE COS(nrd) = .~0.54030230586813921 SELECT id"
 ::
+::  TAN inline in SELECT
 ++  test-inline-select-tan
   =/  f  [%tan [~.rd .~1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5632,6 +5648,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT TAN(.~1)"
 ::
+::  TAN inline in WHERE
 ++  test-inline-where-tan
   =/  f  [%tan u-nrd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5641,6 +5658,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE TAN(nrd) = .~1.5574077246549027 SELECT id"
 ::
+::  ASIN inline in SELECT
 ++  test-inline-select-asin
   =/  f  [%asin [~.rd .~1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5649,6 +5667,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT ASIN(.~1)"
 ::
+::  ASIN inline in WHERE
 ++  test-inline-where-asin
   =/  f  [%asin u-nu]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5658,6 +5677,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ASIN(nu) = .~1.5707963267948966 SELECT id"
 ::
+::  ACOS inline in SELECT
 ++  test-inline-select-acos
   =/  f  [%acos [~.rd .~0]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5666,6 +5686,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT ACOS(.~0)"
 ::
+::  ACOS inline in WHERE
 ++  test-inline-where-acos
   =/  f  [%acos u-nu]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5675,6 +5696,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ACOS(nu) = .~0 SELECT id"
 ::
+::  ATAN inline in SELECT
 ++  test-inline-select-atan
   =/  f  [%atan [~.rd .~1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5683,6 +5705,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT ATAN(.~1)"
 ::
+::  ATAN inline in WHERE
 ++  test-inline-where-atan
   =/  f  [%atan u-nrd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5692,6 +5715,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ATAN(nrd) = .~0.78539816339745139 SELECT id"
 ::
+::  ATAN2 inline in SELECT
 ++  test-inline-select-atan2
   =/  f  [%atan2 [~.rd .~1] [~.rd .~2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5700,6 +5724,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT ATAN2(.~1, .~2)"
 ::
+::  ATAN2 inline in WHERE
 ++  test-inline-where-atan2
   =/  f  [%atan2 u-nrd [~.rd .~2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5709,6 +5734,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ATAN2(nrd, .~2) = .~0.46364760900080748 SELECT id"
 ::
+::  DEGREES inline in SELECT
 ++  test-inline-select-degrees
   =/  f  [%degrees [~.rd .~1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5717,6 +5743,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT DEGREES(.~1)"
 ::
+::  DEGREES inline in WHERE
 ++  test-inline-where-degrees
   =/  f  [%degrees u-nrd]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5726,6 +5753,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE DEGREES(nrd) = .~57.29577951308232 SELECT id"
 ::
+::  E inline in SELECT
 ++  test-inline-select-e
   =/  f  [%e ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5734,6 +5762,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT E()"
 ::
+::  E inline in WHERE
 ++  test-inline-where-e
   =/  f  [%e ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5743,6 +5772,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE nrd < E() SELECT id"
 ::
+::  PHI inline in SELECT
 ++  test-inline-select-phi
   =/  f  [%phi ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5751,6 +5781,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT PHI()"
 ::
+::  PHI inline in WHERE
 ++  test-inline-where-phi
   =/  f  [%phi ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5760,6 +5791,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE nrd < PHI() SELECT id"
 ::
+::  PI inline in SELECT
 ++  test-inline-select-pi
   =/  f  [%pi ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5768,6 +5800,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT PI()"
 ::
+::  PI inline in WHERE
 ++  test-inline-where-pi
   =/  f  [%pi ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5777,6 +5810,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE nrd < PI() SELECT id"
 ::
+::  TAU inline in SELECT
 ++  test-inline-select-tau
   =/  f  [%tau ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5785,6 +5819,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT TAU()"
 ::
+::  TAU inline in WHERE
 ++  test-inline-where-tau
   =/  f  [%tau ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5794,6 +5829,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE nrd < TAU() SELECT id"
 ::
+::  GETUTCDATE inline in SELECT
 ++  test-inline-select-getutcdate
   =/  f  [%getutcdate ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5802,6 +5838,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT GETUTCDATE()"
 ::
+::  GETUTCDATE inline in WHERE
 ++  test-inline-where-getutcdate
   =/  f  [%getutcdate ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5811,6 +5848,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE d > GETUTCDATE() SELECT id"
 ::
+::  YEAR inline in SELECT
 ++  test-inline-select-year
   =/  f  [%year [~.da ~2026.3.15..10.30.45]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5819,6 +5857,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT YEAR(~2026.3.15..10.30.45)"
 ::
+::  YEAR inline in WHERE
 ++  test-inline-where-year
   =/  f  [%year u-d]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5828,6 +5867,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE YEAR(d) = 2026 SELECT id"
 ::
+::  MONTH inline in SELECT
 ++  test-inline-select-month
   =/  f  [%month [~.da ~2026.3.15..10.30.45]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5836,6 +5876,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT MONTH(~2026.3.15..10.30.45)"
 ::
+::  MONTH inline in WHERE
 ++  test-inline-where-month
   =/  f  [%month u-d]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5845,6 +5886,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE MONTH(d) = 3 SELECT id"
 ::
+::  DAY inline in SELECT
 ++  test-inline-select-day
   =/  f  [%day [~.da ~2026.3.15..10.30.45]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5853,6 +5895,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT DAY(~2026.3.15..10.30.45)"
 ::
+::  DAY inline in WHERE
 ++  test-inline-where-day
   =/  f  [%day u-d]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5862,6 +5905,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE DAY(d) = 15 SELECT id"
 ::
+::  HOUR inline in SELECT
 ++  test-inline-select-hour
   =/  f  [%hour [~.da ~2026.3.15..10.30.45]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5870,6 +5914,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT HOUR(~2026.3.15..10.30.45)"
 ::
+::  HOUR inline in WHERE
 ++  test-inline-where-hour
   =/  f  [%hour u-d]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5879,6 +5924,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE HOUR(d) = 10 SELECT id"
 ::
+::  MINUTE inline in SELECT
 ++  test-inline-select-minute
   =/  f  [%minute [~.da ~2026.3.15..10.30.45]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5887,6 +5933,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT MINUTE(~2026.3.15..10.30.45)"
 ::
+::  MINUTE inline in WHERE
 ++  test-inline-where-minute
   =/  f  [%minute u-d]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5896,6 +5943,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE MINUTE(d) = 30 SELECT id"
 ::
+::  SECOND inline in SELECT
 ++  test-inline-select-second
   =/  f  [%second [~.da ~2026.3.15..10.30.45]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5904,6 +5952,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT SECOND(~2026.3.15..10.30.45)"
 ::
+::  SECOND inline in WHERE
 ++  test-inline-where-second
   =/  f  [%second u-d]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5913,6 +5962,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE SECOND(d) = 45 SELECT id"
 ::
+::  ADD-TIME inline in SELECT
 ++  test-inline-select-add-time
   =/  f  [%add-time [~.da ~2026.3.15..10.30.45] [~.dr ~d1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5921,6 +5971,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT ADD-TIME(~2026.3.15..10.30.45, ~d1)"
 ::
+::  ADD-TIME inline in WHERE
 ++  test-inline-where-add-time
   =/  f  [%add-time u-d u-dr]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5930,6 +5981,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE ADD-TIME(d, dr) = ~2026.3.16..10.30.45 SELECT id"
 ::
+::  SUBTRACT-TIME inline in SELECT
 ++  test-inline-select-subtract-time
   =/  f  [%subtract-time [~.da ~2026.3.15..10.30.45] [~.dr ~d1]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5938,6 +5990,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT SUBTRACT-TIME(~2026.3.15..10.30.45, ~d1)"
 ::
+::  SUBTRACT-TIME inline in WHERE
 ++  test-inline-where-subtract-time
   =/  f  [%subtract-time u-d u-dr]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5948,6 +6001,7 @@
             "FROM inl WHERE SUBTRACT-TIME(d, dr) = ~2026.3.14..10.30.45 ".
             "SELECT id"
 ::
+::  CONCAT inline in SELECT
 ++  test-inline-select-concat
   =/  f  [%concat ~[[~.t 'hello'] [~.t 'world']]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5956,6 +6010,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT CONCAT('hello', 'world')"
 ::
+::  CONCAT inline in WHERE
 ++  test-inline-where-concat
   =/  f  [%concat ~[u-t [~.t 'world']]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5965,6 +6020,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE CONCAT(t, 'world') = 'helloworld' SELECT id"
 ::
+::  LEFT inline in SELECT
 ++  test-inline-select-left
   =/  f  [%left [~.t 'hello'] [~.ud 3]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5973,6 +6029,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT LEFT('hello', 3)"
 ::
+::  LEFT inline in WHERE
 ++  test-inline-where-left
   =/  f  [%left u-t [~.ud 3]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5982,6 +6039,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE LEFT(t, 3) = 'hel' SELECT id"
 ::
+::  LEN inline in SELECT
 ++  test-inline-select-len
   =/  f  [%len [~.t 'hello']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5990,6 +6048,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT LEN('hello')"
 ::
+::  LEN inline in WHERE
 ++  test-inline-where-len
   =/  f  [%len u-tpad]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -5999,6 +6058,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE LEN(tpad) = 9 SELECT id"
 ::
+::  LOWER inline in SELECT
 ++  test-inline-select-lower
   =/  f  [%lower [~.t 'HELLO']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6007,6 +6067,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT LOWER('HELLO')"
 ::
+::  LOWER inline in WHERE
 ++  test-inline-where-lower
   =/  f  [%lower u-t]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6016,6 +6077,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE LOWER(t) = 'world' SELECT id"
 ::
+::  LTRIM inline in SELECT
 ++  test-inline-select-ltrim
   =/  f  [%ltrim [~.t '  hello  '] ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6024,6 +6086,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT LTRIM('  hello  ')"
 ::
+::  LTRIM inline in WHERE
 ++  test-inline-where-ltrim
   =/  f  [%ltrim u-tpad ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6033,6 +6096,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE LTRIM(tpad) = 'hello  ' SELECT id"
 ::
+::  PATINDEX inline in SELECT
 ++  test-inline-select-patindex
   =/  f  [%patindex [~.t 'hello'] [~.t 'ell']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6041,6 +6105,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT PATINDEX('hello', 'ell')"
 ::
+::  PATINDEX inline in WHERE
 ++  test-inline-where-patindex
   =/  f  [%patindex u-t [~.t 'ell']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6050,6 +6115,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE PATINDEX(t, 'ell') = 2 SELECT id"
 ::
+::  QUOTESTRING inline in SELECT
 ++  test-inline-select-quotestring
   =/  f  [%quotestring [~.t 'hello'] ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6058,6 +6124,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT QUOTESTRING('hello')"
 ::
+::  QUOTESTRING inline in WHERE
 ++  test-inline-where-quotestring
   =/  f  [%quotestring u-t ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6067,6 +6134,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE QUOTESTRING(t) = '[hello]' SELECT id"
 ::
+::  REPLACE inline in SELECT
 ++  test-inline-select-replace
   =/  f  [%replace [~.t 'hello world'] [~.t 'world'] [~.t 'there']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6075,6 +6143,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT REPLACE('hello world', 'world', 'there')"
 ::
+::  REPLACE inline in WHERE
 ++  test-inline-where-replace
   =/  f  [%replace u-t [~.t 'ell'] [~.t 'ELL']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6084,6 +6153,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE REPLACE(t, 'ell', 'ELL') = 'hELLo' SELECT id"
 ::
+::  REPLICATE inline in SELECT
 ++  test-inline-select-replicate
   =/  f  [%replicate [~.t 'ha'] [~.ud 2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6092,6 +6162,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT REPLICATE('ha', 2)"
 ::
+::  REPLICATE inline in WHERE
 ++  test-inline-where-replicate
   =/  f  [%replicate u-t [~.ud 2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6101,6 +6172,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE REPLICATE(t, 2) = 'hellohello' SELECT id"
 ::
+::  REVERSE inline in SELECT
 ++  test-inline-select-reverse
   =/  f  [%reverse [~.t 'hello']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6109,6 +6181,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT REVERSE('hello')"
 ::
+::  REVERSE inline in WHERE
 ++  test-inline-where-reverse
   =/  f  [%reverse u-t]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6118,6 +6191,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE REVERSE(t) = 'olleh' SELECT id"
 ::
+::  RIGHT inline in SELECT
 ++  test-inline-select-right
   =/  f  [%right [~.t 'hello'] [~.ud 3]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6126,6 +6200,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT RIGHT('hello', 3)"
 ::
+::  RIGHT inline in WHERE
 ++  test-inline-where-right
   =/  f  [%right u-t [~.ud 3]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6135,6 +6210,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE RIGHT(t, 3) = 'llo' SELECT id"
 ::
+::  RTRIM inline in SELECT
 ++  test-inline-select-rtrim
   =/  f  [%rtrim [~.t '  hello  '] ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6143,6 +6219,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT RTRIM('  hello  ')"
 ::
+::  RTRIM inline in WHERE
 ++  test-inline-where-rtrim
   =/  f  [%rtrim u-tpad ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6152,6 +6229,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE RTRIM(tpad) = '  hello' SELECT id"
 ::
+::  STRING inline in SELECT
 ++  test-inline-select-string
   =/  f  [%string [~.ud 42]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6160,6 +6238,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT STRING(42)"
 ::
+::  STRING inline in WHERE
 ++  test-inline-where-string
   =/  f  [%string u-nud]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6169,6 +6248,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE STRING(nud) = '5' SELECT id"
 ::
+::  STRING-CONCAT inline in SELECT
 ++  test-inline-select-string-concat
   =/  f  [%string-concat ~[[~.t 'hello'] [~.t 'world']] [~.t ', ']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6177,6 +6257,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT STRING-CONCAT('hello', 'world', ', ')"
 ::
+::  STRING-CONCAT inline in WHERE
 ++  test-inline-where-string-concat
   =/  f  [%string-concat ~[u-t [~.t 'world']] [~.t ', ']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6187,6 +6268,7 @@
             "FROM inl WHERE STRING-CONCAT(t, 'world', ', ') = 'hello, ".
             "world' SELECT id"
 ::
+::  STUFF inline in SELECT
 ++  test-inline-select-stuff
   =/  f  [%stuff [~.t 'hello world'] [~.ud 7] [~.ud 5] [~.t 'there']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6195,6 +6277,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT STUFF('hello world', 7, 5, 'there')"
 ::
+::  STUFF inline in WHERE
 ++  test-inline-where-stuff
   =/  f  [%stuff u-t [~.ud 2] [~.ud 3] [~.t 'ELL']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6204,6 +6287,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE STUFF(t, 2, 3, 'ELL') = 'hELLo' SELECT id"
 ::
+::  SUBSTRING inline in SELECT
 ++  test-inline-select-substring
   =/  f  [%substring [~.t 'hello'] [~.ud 2] `[~.ud 3]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6212,6 +6296,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT SUBSTRING('hello', 2, 3)"
 ::
+::  SUBSTRING inline in WHERE
 ++  test-inline-where-substring
   =/  f  [%substring u-t [~.ud 2] `[~.ud 3]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6221,6 +6306,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE SUBSTRING(t, 2, 3) = 'ell' SELECT id"
 ::
+::  TRIM inline in SELECT
 ++  test-inline-select-trim
   =/  f  [%trim [~.t '  hello  '] ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6229,6 +6315,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT TRIM('  hello  ')"
 ::
+::  TRIM inline in WHERE
 ++  test-inline-where-trim
   =/  f  [%trim u-tpad ~]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6238,6 +6325,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE TRIM(tpad) = 'hello' SELECT id"
 ::
+::  UPPER inline in SELECT
 ++  test-inline-select-upper
   =/  f  [%upper [~.t 'hello']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6246,6 +6334,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT UPPER('hello')"
 ::
+::  UPPER inline in WHERE
 ++  test-inline-where-upper
   =/  f  [%upper u-t]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6255,6 +6344,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE UPPER(t) = 'HELLO' SELECT id"
 ::
+::  COALESCE inline in SELECT
 ++  test-inline-select-coalesce
   =/  f  [%coalesce ~[[~.ud 1] [~.ud 2]]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6263,6 +6353,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT COALESCE(1, 2)"
 ::
+::  COALESCE inline in WHERE
 ++  test-inline-where-coalesce
   =/  f  [%coalesce ~[u-nud [~.ud 1]]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6272,6 +6363,7 @@
     !>  %-  parse:parse(default-database default-db)
             "FROM inl WHERE COALESCE(nud, 1) = 5 SELECT id"
 ::
+::  IF inline in SELECT
 ++  test-inline-select-if
   =/  f  [%if-then-else simple-true-pred [~.t 'yes'] [~.t 'no']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6280,6 +6372,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT IF 1 = 1 THEN 'yes' ELSE 'no' ENDIF"
 ::
+::  IF inline in WHERE
 ++  test-inline-where-if
   =/  f  [%if-then-else nud-gt-6 [~.t 'big'] [~.t 'small']]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6290,6 +6383,7 @@
             "FROM inl WHERE IF nud > 6 THEN 'big' ELSE 'small' ENDIF = ".
             "'small' SELECT id"
 ::
+::  simple CASE inline in SELECT
 ++  test-inline-select-case-simple
   =/  f  case-simple-lit
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6299,6 +6393,7 @@
             "SELECT CASE 2 WHEN 1 THEN 'one' WHEN 2 THEN 'two' ELSE ".
             "'other' END"
 ::
+::  simple CASE inline in WHERE
 ++  test-inline-where-case-simple
   =/  f  case-simple-col
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6309,6 +6404,7 @@
             "FROM inl WHERE CASE nud WHEN 5 THEN 'five' ELSE 'other' END ".
             "= 'five' SELECT id"
 ::
+::  searched CASE inline in SELECT
 ++  test-inline-select-case-searched
   =/  f  case-searched-lit
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6317,6 +6413,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT CASE WHEN 1 = 2 THEN 'a' WHEN 1 = 1 THEN 'b' END"
 ::
+::  searched CASE inline in WHERE
 ++  test-inline-where-case-searched
   =/  f  case-searched-col
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6327,6 +6424,7 @@
             "FROM inl WHERE CASE WHEN nud > 6 THEN 'big' ELSE 'small' END ".
             "= 'big' SELECT id"
 ::
+::  arithmetic inline in SELECT
 ++  test-inline-select-arithmetic
   =/  f  [%arithmetic %lus [~.ud 1] [%arithmetic %tar [~.ud 2] [~.ud 3]]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6335,6 +6433,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT 1 + 2 * 3"
 ::
+::  parenthesized arithmetic inline in WHERE
 ++  test-inline-where-arithmetic
   =/  f  [%arithmetic %tar [%arithmetic %lus u-nud [~.ud 1]] [~.ud 2]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6346,6 +6445,7 @@
 ::
 ::  VERSION
 ::
+::  VERSION inline in SELECT, lower case
 ++  test-inline-select-version
   =/  scalars  ~[[%scalar (inline-name 0) [%version ~]]]
   %+  expect-eq
@@ -6353,6 +6453,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SELECT version()"
 ::
+::  VERSION in SCALARS
 ++  test-scalars-version
   =/  scalars  ~[[%scalar 'v' [%version ~]]]
   =/  columns  ~[[%selected-scalar 'v' ~]]
@@ -6361,6 +6462,7 @@
     !>  %-  parse:parse(default-database default-db)
             "SCALARS v VERSION() SELECT v"
 ::
+::  VERSION inline in WHERE
 ++  test-inline-where-version
   =/  f  [%concat ~[[~.t 'v'] [%version ~]]]
   =/  scalars  ~[[%scalar (inline-name 0) f]]
@@ -6443,8 +6545,7 @@
             "        sc2 ABS(foo3) % 2 END ".
             "SELECT foo2,foo3"
 ::
-::  operands lead longer arithmetic, without whitespace, and follow
-::  operators
+::  functions lead arithmetic, with and without whitespace, and follow it
 ++  test-scalars-operand-positions
   =/  if  [%if-then-else simple-true-pred [~.ud 1] [~.ud 0]]
   =/  scalars
@@ -6469,8 +6570,7 @@
             "        sc4 COALESCE(foo3, 0) - COALESCE(foo3, 0) END ".
             "SELECT foo2,foo3"
 ::
-::  IF, CASE, COALESCE, and a function not followed by an operator stand
-::  alone, also before scalars named end-*
+::  IF, CASE, COALESCE and functions stand alone before end-* names
 ++  test-scalars-standalone-before-end-names
   =/  scalars
     :~  [%scalar 'sc1' coalesce-foo3-0]
@@ -6695,8 +6795,7 @@
             "        delete-f ABS(where-a) ".
             "SELECT foo2,foo3"
 ::
-::  names starting end without a hyphen, and names ending in end, are
-::  arithmetic operands and CASE values
+::  names beginning or ending in end are operands and CASE values
 ++  test-scalars-end-names-unhyphenated
   =/  endpoint  [%scalar-name name=%endpoint]
   =/  weekend   [%scalar-name name=%weekend]

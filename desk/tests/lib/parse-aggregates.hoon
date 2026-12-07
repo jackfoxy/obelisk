@@ -37,8 +37,7 @@
   |=  urql=tape
   (parse:parse(default-database 'db1') urql)
 ::
-::  unaliased aggregates are named <function>-<position>; DISTINCT, ALL,
-::  COUNT(*), and an expression argument
+::  unaliased aggregates are named <function>-<n>; DISTINCT, ALL, COUNT(*)
 ++  test-aggregate-select-00
   %+  expect-eq
     !>  %:  mk-query
@@ -63,8 +62,7 @@
         "FROM foo GROUP BY dept SELECT dept, COUNT(*), ".
         "SUM(DISTINCT pay) AS total, AVG(ALL pay * 2)"
 ::
-::  HAVING aggregates are defined before those of SELECT; an aggregate is
-::  the argument of a scalar function
+::  HAVING aggregates come before SELECT's; aggregate in a scalar function
 ++  test-aggregate-having-00
   =/  having=predicate:ast
     :+  %and
@@ -154,26 +152,31 @@
         "FROM foo GROUP BY dept HAVING BOOL-OR(flag) = BOOL-AND(flag) ".
         "SELECT dept, bool-and(flag)"
 ::
+::  rejects an aggregate nested in an aggregate
 ++  test-fail-aggregate-nested-00
   %+  expect-fail-message
     'an aggregate function cannot be the argument of an aggregate function'
   |.  (parse-db1 "FROM foo SELECT SUM(COUNT(*))")
 ::
+::  rejects * in an aggregate other than COUNT
 ++  test-fail-aggregate-star-00
   %+  expect-fail-message
     'SUM(*) is not allowed, only COUNT(*)'
   |.  (parse-db1 "FROM foo SELECT SUM(*)")
 ::
+::  rejects an aggregate in SCALARS
 ++  test-fail-aggregate-scalars-00
   %+  expect-fail-message
     'aggregate functions are only allowed in SELECT and HAVING'
   |.  (parse-db1 "FROM foo SCALARS s ABS(SUM(pay)) SELECT s")
 ::
+::  rejects an aggregate in WHERE
 ++  test-fail-aggregate-where-00
   %+  expect-fail-message
     'aggregate functions are only allowed in SELECT and HAVING'
   |.  (parse-db1 "FROM foo WHERE COUNT(*) > 1 SELECT dept")
 ::
+::  rejects GROUP BY ordinal 0
 ++  test-fail-group-by-ordinal-00
   %+  expect-fail-message
     'GROUP BY: column ordinal must be 1 or greater'

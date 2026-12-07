@@ -1342,7 +1342,7 @@
               ==
       ==
 ::
-::  UPDATE, DELETE, and INSERT operate on the altered schema while AS OF sees old data
+::  DML uses the altered schema while AS OF still sees the old data
 ++  test-alter-table-08
   =|  run=@ud
   %-  exec-6-2

@@ -1599,6 +1599,7 @@
               ==
       ==
 ::
+::  rejects <> of a @t column and a @da literal, joined
 ++  test-fail-neq-joined-00
   =|  run=@ud
   %-  failon-3
@@ -10385,7 +10386,7 @@
           "comparing columns of different auras: %col1 type=~.t %col2 type=~.da"
       ==
 ::
-::  fail WHERE <column> NOT BETWEEN <column> AND <column> range not ascending joined
+::  rejects NOT BETWEEN column bounds not ascending, joined
 ++  test-fail-not-between-joined-03
   =|  run=@ud
   %-  failon-3
@@ -11467,9 +11468,7 @@
               ==
       ==
 ::
-::::  EQ cte-column
-::::
-::  WHERE <cte-column> = <cte-column> (matching)
+::  WHERE <cte-column> = <cte-column>, matching
 ++  test-eq-cte-00
   =|  run=@ud
   %-  exec-2-1
@@ -11980,9 +11979,7 @@
           "comparing column to cte-column of different aura: %col2 %col3"
       ==
 ::
-::::  BETWEEN cte-column
-::::
-::  WHERE <cte-column> BETWEEN <literal> AND <literal> (true)
+::  WHERE <cte-column> BETWEEN <literal> AND <literal>, true
 ++  test-between-cte-00
   =|  run=@ud
   %-  exec-2-1
@@ -12309,9 +12306,7 @@
           "comparing column to cte-column of different aura: %col1 %col2"
       ==
 ::
-::::  IN cte-column
-::::
-::  WHERE <cte-column> IN (list @t) (true)
+::  WHERE <cte-column> IN (list @t), true
 ++  test-in-cte-00
   =|  run=@ud
   %-  exec-2-1
@@ -12985,8 +12980,7 @@
               ==
       ==
 ::
-::  searched CASE scalar predicates on 10 joined rows with singleton and list CTEs
-::  @ud
+::  searched CASE scalar predicates on 10 joined rows with CTEs, @ud
 ++  test-scalar-case-search-ud-00
   =/  query
     "WITH (FROM my-table ".
@@ -13015,6 +13009,7 @@
         ==
   ==
 ::
+::  searched CASE @ud scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-case-search-ud-01
   =/  query
     "WITH (FROM my-table ".
@@ -13037,6 +13032,7 @@
         ==
   ==
 ::
+::  searched CASE @ud scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-case-search-ud-02
   =/  query
     "WITH (FROM my-table ".
@@ -13059,6 +13055,7 @@
         ==
   ==
 ::
+::  searched CASE @ud scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-case-search-ud-03
   =/  query
     "WITH (FROM my-table ".
@@ -13084,6 +13081,7 @@
         ==
   ==
 ::
+::  searched CASE @ud scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-case-search-ud-04
   =/  query
     "WITH (FROM my-table ".
@@ -13109,6 +13107,7 @@
         ==
   ==
 ::
+::  searched CASE @ud scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-case-search-ud-05
   =/  query
     "WITH (FROM my-table ".
@@ -13165,6 +13164,7 @@
         ==
   ==
 ::
+::  searched CASE @t scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-case-search-t-01
   =/  query
     "WITH (FROM my-table ".
@@ -13187,6 +13187,7 @@
         ==
   ==
 ::
+::  searched CASE @t scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-case-search-t-02
   =/  query
     "WITH (FROM my-table ".
@@ -13209,6 +13210,7 @@
         ==
   ==
 ::
+::  searched CASE @t scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-case-search-t-03
   =/  query
     "WITH (FROM my-table ".
@@ -13234,6 +13236,7 @@
         ==
   ==
 ::
+::  searched CASE @t scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-case-search-t-04
   =/  query
     "WITH (FROM my-table ".
@@ -13259,6 +13262,7 @@
         ==
   ==
 ::
+::  searched CASE @t scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-case-search-t-05
   =/  query
     "WITH (FROM my-table ".
@@ -13315,6 +13319,7 @@
         ==
   ==
 ::
+::  searched CASE @da scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-case-search-da-01
   =/  query
     "WITH (FROM my-table ".
@@ -13337,6 +13342,7 @@
         ==
   ==
 ::
+::  searched CASE @da scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-case-search-da-02
   =/  query
     "WITH (FROM my-table ".
@@ -13359,6 +13365,7 @@
         ==
   ==
 ::
+::  searched CASE @da scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-case-search-da-03
   =/  query
     "WITH (FROM my-table ".
@@ -13384,6 +13391,7 @@
         ==
   ==
 ::
+::  searched CASE @da scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-case-search-da-04
   =/  query
     "WITH (FROM my-table ".
@@ -13409,6 +13417,7 @@
         ==
   ==
 ::
+::  searched CASE @da scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-case-search-da-05
   =/  query
     "WITH (FROM my-table ".
@@ -13436,8 +13445,7 @@
         ==
   ==
 ::
-::  simple CASE scalar predicates on 10 joined rows with singleton and list CTEs
-::  @ud
+::  simple CASE scalar predicates on 10 joined rows with CTEs, @ud
 ++  test-scalar-case-simple-ud-00
   =/  query
     "WITH (FROM my-table ".
@@ -13470,6 +13478,7 @@
         ==
   ==
 ::
+::  simple CASE @ud scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-case-simple-ud-01
   =/  query
     "WITH (FROM my-table ".
@@ -13495,6 +13504,7 @@
         ==
   ==
 ::
+::  simple CASE @ud scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-case-simple-ud-02
   =/  query
     "WITH (FROM my-table ".
@@ -13518,6 +13528,7 @@
         ==
   ==
 ::
+::  simple CASE @ud scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-case-simple-ud-03
   =/  query
     "WITH (FROM my-table ".
@@ -13543,6 +13554,7 @@
         ==
   ==
 ::
+::  simple CASE @ud scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-case-simple-ud-04
   =/  query
     "WITH (FROM my-table ".
@@ -13570,6 +13582,7 @@
         ==
   ==
 ::
+::  simple CASE @ud scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-case-simple-ud-05
   =/  query
     "WITH (FROM my-table ".
@@ -13634,6 +13647,7 @@
         ==
   ==
 ::
+::  simple CASE @t scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-case-simple-t-01
   =/  query
     "WITH (FROM my-table ".
@@ -13659,6 +13673,7 @@
         ==
   ==
 ::
+::  simple CASE @t scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-case-simple-t-02
   =/  query
     "WITH (FROM my-table ".
@@ -13682,6 +13697,7 @@
         ==
   ==
 ::
+::  simple CASE @t scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-case-simple-t-03
   =/  query
     "WITH (FROM my-table ".
@@ -13707,6 +13723,7 @@
         ==
   ==
 ::
+::  simple CASE @t scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-case-simple-t-04
   =/  query
     "WITH (FROM my-table ".
@@ -13734,6 +13751,7 @@
         ==
   ==
 ::
+::  simple CASE @t scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-case-simple-t-05
   =/  query
     "WITH (FROM my-table ".
@@ -13798,6 +13816,7 @@
         ==
   ==
 ::
+::  simple CASE @da scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-case-simple-da-01
   =/  query
     "WITH (FROM my-table ".
@@ -13823,6 +13842,7 @@
         ==
   ==
 ::
+::  simple CASE @da scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-case-simple-da-02
   =/  query
     "WITH (FROM my-table ".
@@ -13846,6 +13866,7 @@
         ==
   ==
 ::
+::  simple CASE @da scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-case-simple-da-03
   =/  query
     "WITH (FROM my-table ".
@@ -13871,6 +13892,7 @@
         ==
   ==
 ::
+::  simple CASE @da scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-case-simple-da-04
   =/  query
     "WITH (FROM my-table ".
@@ -13898,6 +13920,7 @@
         ==
   ==
 ::
+::  simple CASE @da scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-case-simple-da-05
   =/  query
     "WITH (FROM my-table ".
@@ -13929,8 +13952,7 @@
         ==
   ==
 ::
-::  if-then-else scalar predicates on 10 joined rows with singleton and list CTEs
-::  @ud
+::  IF scalar predicates on 10 joined rows with CTEs, @ud
 ++  test-scalar-if-then-else-ud-00
   =/  query
     "WITH (FROM my-table ".
@@ -13958,6 +13980,7 @@
         ==
   ==
 ::
+::  IF @ud scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-if-then-else-ud-01
   =/  query
     "WITH (FROM my-table ".
@@ -13983,6 +14006,7 @@
         ==
   ==
 ::
+::  IF @ud scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-if-then-else-ud-02
   =/  query
     "WITH (FROM my-table ".
@@ -14005,6 +14029,7 @@
         ==
   ==
 ::
+::  IF @ud scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-if-then-else-ud-03
   =/  query
     "WITH (FROM my-table ".
@@ -14033,6 +14058,7 @@
         ==
   ==
 ::
+::  IF @ud scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-if-then-else-ud-04
   =/  query
     "WITH (FROM my-table ".
@@ -14057,6 +14083,7 @@
         ==
   ==
 ::
+::  IF @ud scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-if-then-else-ud-05
   =/  query
     "WITH (FROM my-table ".
@@ -14109,6 +14136,7 @@
         ==
   ==
 ::
+::  IF @t scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-if-then-else-t-01
   =/  query
     "WITH (FROM my-table ".
@@ -14134,6 +14162,7 @@
         ==
   ==
 ::
+::  IF @t scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-if-then-else-t-02
   =/  query
     "WITH (FROM my-table ".
@@ -14156,6 +14185,7 @@
         ==
   ==
 ::
+::  IF @t scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-if-then-else-t-03
   =/  query
     "WITH (FROM my-table ".
@@ -14184,6 +14214,7 @@
         ==
   ==
 ::
+::  IF @t scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-if-then-else-t-04
   =/  query
     "WITH (FROM my-table ".
@@ -14208,6 +14239,7 @@
         ==
   ==
 ::
+::  IF @t scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-if-then-else-t-05
   =/  query
     "WITH (FROM my-table ".
@@ -14260,6 +14292,7 @@
         ==
   ==
 ::
+::  IF @da scalar on joined rows: WHERE literal = scalar
 ++  test-scalar-if-then-else-da-01
   =/  query
     "WITH (FROM my-table ".
@@ -14285,6 +14318,7 @@
         ==
   ==
 ::
+::  IF @da scalar on joined rows: WHERE scalar = literal
 ++  test-scalar-if-then-else-da-02
   =/  query
     "WITH (FROM my-table ".
@@ -14307,6 +14341,7 @@
         ==
   ==
 ::
+::  IF @da scalar on joined rows: WHERE scalar = T2 column
 ++  test-scalar-if-then-else-da-03
   =/  query
     "WITH (FROM my-table ".
@@ -14335,6 +14370,7 @@
         ==
   ==
 ::
+::  IF @da scalar on joined rows: WHERE T1 column = scalar
 ++  test-scalar-if-then-else-da-04
   =/  query
     "WITH (FROM my-table ".
@@ -14359,6 +14395,7 @@
         ==
   ==
 ::
+::  IF @da scalar on joined rows: WHERE scalar IN list-cte column
 ++  test-scalar-if-then-else-da-05
   =/  query
     "WITH (FROM my-table ".
@@ -14954,12 +14991,27 @@
               ==
       ==
 ::
+::  WHERE compares an @sb column with a literal
 ++  test-signed-col-lit-sb  (signed-col-lit ~.sb "0b")
+::
+::  WHERE compares an @sx column with a literal
 ++  test-signed-col-lit-sx  (signed-col-lit ~.sx "0x")
+::
+::  WHERE compares an @sv column with a literal
 ++  test-signed-col-lit-sv  (signed-col-lit ~.sv "0v")
+::
+::  WHERE compares an @sw column with a literal
 ++  test-signed-col-lit-sw  (signed-col-lit ~.sw "0w")
+::
+::  WHERE compares two @sb columns
 ++  test-signed-col-col-sb  (signed-col-col ~.sb "0b" 2)
+::
+::  WHERE compares two @sx columns
 ++  test-signed-col-col-sx  (signed-col-col ~.sx "0x" 16)
+::
+::  WHERE compares two @sv columns
 ++  test-signed-col-col-sv  (signed-col-col ~.sv "0v" 32)
+::
+::  WHERE compares two @sw columns
 ++  test-signed-col-col-sw  (signed-col-col ~.sw "0w" 64)
 --

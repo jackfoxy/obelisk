@@ -1670,8 +1670,7 @@
                         [%vector-count 3]
                         ==
 ::
-::  as-of ~time >
-::  *, two column names, table-name.*, one column alias
+::  AS OF a time after the data time; *, columns, table.*, an alias
 ++  test-time-query-01
   =|  run=@ud
   %-  exec-3-2
@@ -1713,8 +1712,7 @@
       time-expected2
       ==
 ::
-::  as-of ~time =
-::  *, two column names, table-name.*, one column alias
+::  AS OF the data time; *, columns, table.*, an alias
 ++  test-time-query-02
   =|  run=@ud
   %-  exec-3-2
@@ -1764,8 +1762,7 @@
       time-expected2
       ==
 ::
-::  as-of 3 days ago (data-time = days ago)
-::  *, two column names, table-name.*, one column alias
+::  AS OF 3 days ago, equal to the data time; *, columns, table.*, alias
 ++  test-time-query-03
   =|  run=@ud
   %-  exec-3-2
@@ -1807,8 +1804,7 @@
       time-expected2
       ==
 ::
-::  as-of 2 days ago (data-time < days ago)
-::  *, two column names, table-name.*, one column alias
+::  AS OF 2 days ago, after the data time; *, columns, table.*, alias
 ++  test-time-query-04
   =|  run=@ud
   %-  exec-3-2
@@ -1858,8 +1854,7 @@
       time-expected2
       ==
 ::
-::  as-of ~d3 (data-time = ~d3 ago)
-::  *, two column names, table-name.*, one column alias
+::  AS OF ~d3, equal to the data time; *, columns, table.*, an alias
 ++  test-time-query-05
   =|  run=@ud
   %-  exec-3-2
@@ -1901,8 +1896,7 @@
       time-expected2
       ==
 ::
-::  as-of ~d2 (data-time < ~d2 ago)
-::  *, two column names, table-name.*, one column alias
+::  AS OF ~d2, after the data time; *, columns, table.*, an alias
 ++  test-time-query-06
   =|  run=@ud
   %-  exec-3-2
@@ -3826,6 +3820,7 @@
               [%vector-count 2]
               ==
       ==
+::
 ::  test alternating file alias case, tables inverted
 ++  test-join-04
   =|  run=@ud
@@ -4336,7 +4331,7 @@
               ==
       ==
 ::
-::  join ascending and descending multi-column keys, tables inverted 
+::  join ascending and descending multi-column keys, tables inverted
 ++  test-join-14
   =|  run=@ud
   %-  exec-0-2
@@ -4513,7 +4508,7 @@
               ==
       ==
 ::
-::  join ascending and partial descending multi-column keys, tables inverted 
+::  join ascending and partial descending multi-column keys, tables inverted
 ++  test-join-17
   =|  run=@ud
   %-  exec-0-2
@@ -4572,8 +4567,7 @@
               ==
       ==
 ::
-::  join ascending and partial descending multi-column keys
-::  with column aliases and literals
+::  join ascending and partly descending keys, with aliases and literals
 ++  test-join-18
   =|  run=@ud
   %-  exec-0-1
@@ -5446,7 +5440,7 @@
               ==
       ==
 ::
-::  natural join, composite @rd @sd @rd primary key, asc/desc inverted between tables
+::  natural join on composite @rd @sd @rd keys, asc/desc inverted
 ++  test-join-29
   =|  run=@ud
   %-  exec-0-1
@@ -5556,7 +5550,7 @@
               ==
       ==
 ::
-::  natural join, composite @sd @rd @sd primary key, asc/desc inverted between tables
+::  natural join on composite @sd @rd @sd keys, asc/desc inverted
 ++  test-join-30
   =|  run=@ud
   %-  exec-0-1
@@ -5743,7 +5737,7 @@
               ==
       ==
 ::
-::  partial key, 2-col PK matches 1-col PK leading prefix, inverted order, 1:many
+::  2-column key joins a 1-column key prefix, inverted order, 1:many
 ++  test-join-32
   =|  run=@ud
   %-  exec-0-1
@@ -5906,7 +5900,7 @@
               ==
       ==
 ::
-::  partial key, 3-col PK matches 2-col PK leading prefix, inverted order, 1:many
+::  3-column key joins a 2-column key prefix, inverted order, 1:many
 ++  test-join-34
   =|  run=@ud
   %-  exec-0-1
@@ -5992,7 +5986,7 @@
               ==
       ==
 ::
-::  partial key, 2-col PK matches 1-col PK leading prefix + non-key column match, same order
+::  2-column key prefix plus a non-key column match, same order
 ++  test-join-35
   =|  run=@ud
   %-  exec-0-1
@@ -6058,7 +6052,7 @@
               ==
       ==
 ::
-::  partial key, 2-col PK matches 1-col PK leading prefix + non-key column match, inverted order
+::  2-column key prefix plus a non-key column match, inverted order
 ++  test-join-36
   =|  run=@ud
   %-  exec-0-1
@@ -6124,7 +6118,7 @@
               ==
       ==
 ::
-::  partial key, 3-col PK matches 2-col PK leading prefix + non-key column match, same order
+::  3-column key prefix plus a non-key column match, same order
 ++  test-join-37
   =|  run=@ud
   %-  exec-0-1
@@ -6205,7 +6199,7 @@
               ==
       ==
 ::
-::  partial key, 3-col PK matches 2-col PK leading prefix + non-key column match, inverted order
+::  3-column key prefix plus a non-key column match, inverted order
 ++  test-join-38
   =|  run=@ud
   %-  exec-0-1
@@ -6286,8 +6280,7 @@
               ==
       ==
 ::
-::  non-contiguous key match, 3-col PK cols 1&3 match 2-col PK,
-::  slow path: merge on leading col 1, filter on col 3 within groups
+::  key columns 1 and 3 match a 2-column key: merge on 1, filter on 3
 ++  test-join-39
   =|  run=@ud
   %-  exec-0-1
@@ -6373,8 +6366,7 @@
               ==
       ==
 ::
-::  many:many partial key, 2-col PK matches 2-col PK on 1-col leading prefix,
-::  multiple rows on both sides produce cross product within each key group
+::  many:many on a 1-column key prefix gives a product per key group
 ++  test-join-40
   =|  run=@ud
   %-  exec-0-1
@@ -6479,8 +6471,7 @@
               ==
       ==
 ::
-::  3-table partial key join, A(2-col PK) JOIN B(1-col PK) JOIN C(1-col PK),
-::  leading prefix match on pk1 at each step
+::  3-table partial key join on a leading pk1 at each step
 ++  test-join-41
   =|  run=@ud
   %-  exec-0-1
@@ -6577,8 +6568,7 @@
               ==
       ==
 ::
-::  no primary key overlap, single non-key column match (color), hash join path
-::  both tables have PKs with different column names, join on shared non-key column
+::  no key overlap: hash join on one shared non-key column
 ++  test-join-42
   =|  run=@ud
   %-  exec-0-1
@@ -6649,8 +6639,7 @@
               ==
       ==
 ::
-::  no primary key overlap, multiple non-key matching columns (color + size), hash join
-::  both tables have PKs with different column names, join on two shared non-key columns
+::  no key overlap: hash join on two shared non-key columns
 ++  test-join-43
   =|  run=@ud
   %-  exec-0-1
@@ -6739,8 +6728,7 @@
               ==
       ==
 ::
-::  no primary key overlap, many:many cross product on non-key column, hash join
-::  3 A-rows and 2 B-rows share color 'x', producing 3x2=6 joined rows
+::  no key overlap: many:many hash join gives 3 x 2 rows on one color
 ++  test-join-44
   =|  run=@ud
   %-  exec-0-1
@@ -6845,8 +6833,7 @@
               ==
       ==
 ::
-::  asymmetric: matching column (pk1) is in A's primary key but not B's,
-::  no PK column overlap between tables, hash join on pk1
+::  match column is in A's key but not B's: hash join
 ++  test-join-45
   =|  run=@ud
   %-  exec-0-1
@@ -6918,9 +6905,7 @@
               ==
       ==
 ::
-::  3-table join, no key overlap at either step,
-::  A JOIN B on grp (non-key), result JOIN C on cat (non-key),
-::  different matching columns at each join step
+::  3-table join on different non-key columns at each step
 ++  test-join-46
   =|  run=@ud
   %-  exec-0-1
@@ -7014,8 +6999,7 @@
               ==
       ==
 ::
-::  3-table, full key match with inverted order at 2nd join, joined-row prior
-::  A JOIN B (perfect match) produces joined-rows, AB JOIN C (inverted id DESC)
+::  3-table: AB joined rows join C on a full key in inverted order
 ++  test-join-47
   =|  run=@ud
   %-  exec-0-1
@@ -7090,8 +7074,7 @@
               ==
       ==
 ::
-::  3-table, partial key with inverted order at 2nd join, joined-row prior
-::  A JOIN B (perfect match on pk1), AB JOIN C (pk1 DESC partial of pk1 DESC, pk2c ASC)
+::  3-table: AB joined rows join C on a partial key in inverted order
 ++  test-join-48
   =|  run=@ud
   %-  exec-0-1
@@ -7188,9 +7171,7 @@
               ==
       ==
 ::
-::  3-table, partial key + non-key column match at 2nd join, joined-row prior
-::  A JOIN B (perfect match on pk1), AB JOIN C (partial pk1 + non-key val filter)
-::  val column is in B's columns, carried through joined-row
+::  3-table: AB joins C on partial key plus a B column carried through
 ++  test-join-49
   =|  run=@ud
   %-  exec-0-1
@@ -7284,8 +7265,7 @@
               ==
       ==
 ::
-::  3-table, non-contiguous key match at 2nd join, joined-row prior
-::  A JOIN B (perfect match on pk1+pk3), AB JOIN C (leading pk1, non-contiguous pk3)
+::  3-table: AB joins C on leading pk1 and non-contiguous pk3
 ++  test-join-50
   =|  run=@ud
   %-  exec-0-1
@@ -7385,8 +7365,7 @@
               ==
       ==
 ::
-::  4-table chain, full key match at every step, 3rd join has double-nested joined-rows
-::  A JOIN B JOIN C JOIN D, all on id, testing deep joined-row propagation
+::  4-table chain on id; the 3rd join has doubly nested joined rows
 ++  test-join-51
   =|  run=@ud
   %-  exec-0-1
@@ -7477,10 +7456,9 @@
               ==
       ==
 ::
-::  3-table, 2nd join matches on column from first table (not most recent join table)
-::  A has grp+tag, B has grp (A JOIN B on grp), C has tag (AB JOIN C on tag)
-::  tag is only in A's data within the joined-row, not in B's columns
 ::  REQUIRES: accumulated columns across joins (enhancement)
+::
+::  3-table: the 2nd join matches a column of the first table, not the second
 ++  test-join-52
   =|  run=@ud
   %-  exec-0-1
@@ -7562,10 +7540,9 @@
               ==
       ==
 ::
-::  3-table, 2nd join matches on columns split across prior tables A and B
-::  A has tag (not in B), B has cat (not in A), C has both tag+cat
-::  A JOIN B on grp, then AB JOIN C on tag (from A) + cat (from B)
 ::  REQUIRES: accumulated columns across joins (enhancement)
+::
+::  3-table: the 2nd join matches columns split across both prior tables
 ++  test-join-53
   =|  run=@ud
   %-  exec-0-1
@@ -7667,9 +7644,7 @@
               ==
       ==
 ::
-::  CROSS JOIN adoptions × vaccinations (animal-shelter schema subset)
-::  cartesian product 3 × 5 = 15 rows; WHERE filters to post-adoption vaccinations
-::  only rows where name/species match AND vaccination-time > adoption-date pass
+::  CROSS JOIN 3 x 5 rows; WHERE keeps vaccinations after adoption
 ++  test-join-54
   =|  run=@ud
   %-  exec-0-1
@@ -8121,7 +8096,7 @@
               ==
       ==
 ::
-:: SELECT error messages
+::  SELECT error messages
 ::
 ::  fail on prior to table existence
 ++  test-fail-select-01
@@ -8182,7 +8157,7 @@
       'SELECT: column %foo not found'
       ==
 ::
-:: unresolved alias select all object
+::  unresolved alias select all object
 ++  test-fail-select-03
   =|  run=@ud
   %+  expect-fail-message
@@ -8527,9 +8502,7 @@
   "(mk-id @ud, mk-tag @t) ".
   "PRIMARY KEY (mk-id);"
 ::
-::  test-predicate-join-00
-::  single equality ON, same-named key columns match (equivalent to natural join)
-::  verifies basic predicate join works; non-matching rows filtered on both sides
+::  single equality ON on same-named keys; unmatched rows dropped both sides
 ++  test-predicate-join-00
   =|  run=@ud
   %-  exec-0-1
@@ -8584,9 +8557,7 @@
               ==
       ==
 ::
-::  test-predicate-join-01
-::  single equality ON, one-to-many: multiple emps in same dept
-::  dept-id=1 has two employees (Alice, Bob); non-matching rows on both sides
+::  single equality ON, one-to-many; unmatched rows on both sides
 ++  test-predicate-join-01
   =|  run=@ud
   %-  exec-0-1
@@ -8637,9 +8608,7 @@
               ==
       ==
 ::
-::  test-predicate-join-02
-::  single equality ON, no matches: join on impossible value
-::  all dept rows and all emp rows are non-matching
+::  single equality ON with no matching rows
 ++  test-predicate-join-02
   =|  run=@ud
   %-  exec-0-1
@@ -8673,10 +8642,7 @@
               ==
       ==
 ::
-::  test-predicate-join-03
-::  single equality ON, all rows match on both sides
-::  both tables single row with matching key; no non-matching rows
-::  (we still verify the mechanism works with full match)
+::  single equality ON where every row matches
 ++  test-predicate-join-03
   =|  run=@ud
   %-  exec-0-1
@@ -8715,12 +8681,7 @@
               ==
       ==
 ::
-::  test-predicate-join-04
-::  single equality ON non-key columns (join on emp-name = dept-name would be
-::  nonsensical, so use same-type non-key columns)
-::  dept has dept-name @t, emp has emp-name @t; join on non-key @ud columns
-::  uses emp.dept-ref = dept.dept-id which are non-PK from emp's perspective
-::  but PK from dept's perspective; rows with dept-ref 99 and dept-id 4,5 unmatched
+::  single equality ON, a non-key column of one side and key of the other
 ++  test-predicate-join-04
   =|  run=@ud
   %-  exec-0-1
@@ -8779,10 +8740,7 @@
               ==
       ==
 ::
-::  test-predicate-join-05
-::  multi-column equality ON: two AND-ed equality conditions
-::  joins emp2(dept-ref, emp-id) with dept2(region-id, dept-key) on both columns
-::  non-matching rows: emp2 (99,50) and dept2 (5,50) have no counterpart
+::  two AND-ed equalities in ON; unmatched rows on both sides
 ++  test-predicate-join-05
   =|  run=@ud
   %-  exec-0-1
@@ -8834,10 +8792,7 @@
               ==
       ==
 ::
-::  test-predicate-join-06
-::  different column names: ON T1.dept-ref = T2.dept-id
-::  (key differentiator from natural join which requires same column names)
-::  Eve(dept-ref=99) unmatched on left; Legal(4), Finance(5) unmatched on right
+::  ON columns of different names, unlike natural join; SELECT *
 ++  test-predicate-join-06
   =|  run=@ud
   %-  exec-0-1
@@ -8900,10 +8855,7 @@
               ==
       ==
 ::
-::  test-predicate-join-07
-::  different column names, multi-column ON
-::  joins emp2(dept-ref, emp-id) with dept2(region-id, dept-key)
-::  both column pairs have different names; non-matching on both sides
+::  two AND-ed equalities in ON on differently named columns
 ++  test-predicate-join-07
   =|  run=@ud
   %-  exec-0-1
@@ -8971,10 +8923,7 @@
               ==
       ==
 ::
-::  test-predicate-join-08
-::  both sides have non-matching rows
-::  emp has Eve(dept-ref=99) unmatched; dept has Legal(4), Finance(5) unmatched
-::  verifies filtering works correctly in both directions
+::  both sides have unmatched rows
 ++  test-predicate-join-08
   =|  run=@ud
   %-  exec-0-1
@@ -9033,9 +8982,7 @@
               ==
       ==
 ::
-::  test-predicate-join-09
-::  left side only has unmatched rows
-::  all dept rows match; emp has Eve(dept-ref=99) that doesn't match any dept
+::  only the left side has unmatched rows
 ++  test-predicate-join-09
   =|  run=@ud
   %-  exec-0-1
@@ -9091,9 +9038,7 @@
               ==
       ==
 ::
-::  test-predicate-join-10
-::  right side only has unmatched rows
-::  all emp rows match a dept; dept has Legal(4), Finance(5) with no matching emp
+::  only the right side has unmatched rows
 ++  test-predicate-join-10
   =|  run=@ud
   %-  exec-0-1
@@ -9145,10 +9090,7 @@
               ==
       ==
 ::
-::  test-predicate-join-11
-::  inverted FROM/JOIN order: dept first, emp second (vs test-00 emp first)
-::  same data, same result set; verifies join direction doesn't affect results
-::  non-matching rows: Eve(99) on emp side, Legal(4)/Finance(5) on dept side
+::  FROM and JOIN inverted give the same result
 ++  test-predicate-join-11
   =|  run=@ud
   %-  exec-0-1
@@ -9203,10 +9145,7 @@
               ==
       ==
 ::
-::  test-predicate-join-12
-::  larger table in FROM, smaller table in JOIN
-::  emp (5 rows) FROM, dept-small (3 rows) JOIN
-::  Eve(dept-ref=99) unmatched on left
+::  larger table in FROM, smaller in JOIN
 ++  test-predicate-join-12
   =|  run=@ud
   %-  exec-0-1
@@ -9262,10 +9201,7 @@
               ==
       ==
 ::
-::  test-predicate-join-13
-::  smaller table in FROM, larger table in JOIN
-::  dept-small (3 rows) FROM, emp (5 rows) JOIN
-::  Eve(dept-ref=99) unmatched on right (JOIN side)
+::  smaller table in FROM, larger in JOIN
 ++  test-predicate-join-13
   =|  run=@ud
   %-  exec-0-1
@@ -9321,10 +9257,7 @@
               ==
       ==
 ::
-::  test-predicate-join-14
-::  3-table predicate join: emp -> dept -> proj
-::  FROM emp JOIN dept ON emp.dept-ref=dept.dept-id JOIN proj ON proj.lead-emp=emp.emp-id
-::  non-matching: Eve(99), dept Legal(4)/Finance(5), proj Gamma(lead-emp=777)
+::  3-table predicate join emp, dept, proj
 ++  test-predicate-join-14
   =|  run=@ud
   %-  exec-0-1
@@ -9375,11 +9308,7 @@
               ==
       ==
 ::
-::  test-predicate-join-15
-::  mixed: natural join first, then predicate join
-::  FROM calendar JOIN holiday-calendar (natural on date PK)
-::  JOIN emp ON ... (predicate join)
-::  uses a bridge table to connect calendar date to emp
+::  3-table predicate join dept, emp, proj
 ++  test-predicate-join-15
   =|  run=@ud
   %-  exec-0-1
@@ -9430,12 +9359,7 @@
               ==
       ==
 ::
-::  test-predicate-join-16
-::  ON predicate references earlier (non-adjacent) relation in the join stack
-::  FROM dept T1 JOIN emp T2 ON ... JOIN proj T3 ON T3.lead-emp = T1.dept-id
-::  T3's ON references T1 (two positions back), not T2
-::  proj.lead-emp matches dept.dept-id: Alpha(10) no match, Beta(30) no match,
-::  Gamma(777) no match; only matches where lead-emp equals a dept-id value
+::  ON references a relation two positions back in the join stack
 ++  test-predicate-join-16
   =|  run=@ud
   %-  exec-0-1
@@ -9496,11 +9420,7 @@
               ==
       ==
 ::
-::  test-predicate-join-17
-::  predicate join with post-join WHERE filter
-::  join emp to dept on dept-ref=dept-id, then WHERE dept-name = 'Engineering'
-::  non-matching: Eve(99), Legal(4), Finance(5) filtered by join;
-::  Carol(Sales), Dave(Marketing) filtered by WHERE
+::  predicate join filtered by a post-join WHERE
 ++  test-predicate-join-17
   =|  run=@ud
   %-  exec-0-1
@@ -9544,10 +9464,7 @@
               ==
       ==
 ::
-::  test-predicate-join-18
-::  predicate join with specific column SELECT (not *)
-::  select only emp-name from left, only dept-name from right
-::  non-matching rows on both sides
+::  predicate join selecting one column
 ++  test-predicate-join-18
   =|  run=@ud
   %-  exec-0-1
@@ -9594,13 +9511,7 @@
               ==
       ==
 ::
-::  test-predicate-join-19
-::  self-join with aliases: same table joined to itself on different columns
-::  emp joined to emp: find employees in the same department
-::  ON T1.dept-ref = T2.dept-ref AND T1.emp-id <> T2.emp-id would need inequality,
-::  so instead: self-join on dept-ref, with WHERE to exclude self-pairs
-::  for equality-only path: join on dept-ref = dept-ref (same column, both sides)
-::  non-matching: Eve(dept-ref=99) has no pair
+::  self-join on dept-ref with WHERE excluding self-pairs
 ++  test-predicate-join-19
   =|  run=@ud
   %-  exec-0-1
@@ -9635,9 +9546,7 @@
               ==
       ==
 ::
-::  test-predicate-join-20
 ::  single-row tables on both sides, matching
-::  verifies minimum-size join works correctly
 ++  test-predicate-join-20
   =|  run=@ud
   %-  exec-0-1
@@ -9678,10 +9587,7 @@
               ==
       ==
 ::
-::  test-predicate-join-21
-::  unqualified columns in ON that resolve unambiguously
-::  dept-ref only exists in emp, dept-id only exists in dept
-::  non-matching rows on both sides
+::  unqualified ON columns that resolve unambiguously
 ++  test-predicate-join-21
   =|  run=@ud
   %-  exec-0-1
@@ -9737,10 +9643,7 @@
 ::  Group A: user table JOIN sys view (and inverted) via ON predicate
 ::  ─────────────────────────────────────────────────────────────────────────
 ::
-::  test-predicate-join-22 (A-0)
-::  user date-catalog JOIN sys.tables ON sys.tables.tmsp = date-catalog.ref-date
-::  date-catalog created in action poke (~2012.5.1) so its own sys.tables entry
-::  has tmsp ~2012.5.1, isolating the match to emp (tmsp ~2012.4.30)
+::  user table JOIN sys.tables ON tmsp = a date column
 ++  test-predicate-join-22
   =|  run=@ud
   %-  exec-1-1
@@ -9784,8 +9687,7 @@
               ==
       ==
 ::
-::  test-predicate-join-23 (A-1)
-::  same as A-0 with tables inverted: sys.tables on left, date-catalog on right
+::  sys.tables JOIN a user table ON tmsp = a date column
 ++  test-predicate-join-23
   =|  run=@ud
   %-  exec-1-1
@@ -9829,9 +9731,7 @@
               ==
       ==
 ::
-::  test-predicate-join-24 (A-2)
-::  user date-catalog JOIN sys.tables ON tmsp = ref-date: no rows match
-::  date-catalog has only far-future dates; no sys.tables entry has those tmsp values
+::  user table JOIN sys.tables ON tmsp with no matching dates
 ++  test-predicate-join-24
   =|  run=@ud
   %-  exec-0-1
@@ -9867,9 +9767,7 @@
               ==
       ==
 ::
-::  test-predicate-join-25 (A-3)
-::  ns-date-cat JOIN sys.namespaces ON sys.namespaces.tmsp = ns-date-cat.ns-date
-::  sys.namespaces has one row (dbo, ~2012.4.30); row 1 matches, row 2 does not
+::  user table JOIN sys.namespaces ON tmsp; one row matches
 ++  test-predicate-join-25
   =|  run=@ud
   %-  exec-0-1
@@ -9912,10 +9810,7 @@
               ==
       ==
 ::
-::  test-predicate-join-26 (A-4)
-::  compound ON: compound-cat JOIN sys.tables ON tmsp = ref-date AND row-count = row-count-ref
-::  two equality conditions required simultaneously; row 2 in compound-cat has wrong count
-::  compound-cat created in action poke to isolate emp as the only tmsp match
+::  user table JOIN sys.tables on two AND-ed equalities
 ++  test-predicate-join-26
   =|  run=@ud
   %-  exec-1-1
@@ -9961,9 +9856,7 @@
               ==
       ==
 ::
-::  test-predicate-join-27 (A-5a)
-::  ship-cat JOIN sys.sys.databases ON data-ship = ship-ref; query issued from %db1
-::  both db1 and sys share data-ship=~zod; ship-cat row 1 joins to both
+::  user table JOIN sys.sys.databases ON data-ship, from %db1
 ++  test-predicate-join-27
   =|  run=@ud
   %-  exec-1-1
@@ -10007,8 +9900,7 @@
               ==
       ==
 ::
-::  test-predicate-join-28 (A-5b)
-::  same join as A-5a but query issued from %sys context; db1..ship-cat fully qualified
+::  db1..table JOIN sys.sys.databases ON data-ship, from %sys
 ++  test-predicate-join-28
   =|  run=@ud
   %-  exec-1-1
@@ -10056,9 +9948,7 @@
 ::  Group B: sys view JOIN sys view via ON predicate
 ::  ─────────────────────────────────────────────────────────────────────────
 ::
-::  test-predicate-join-29 (B-0)
-::  sys.tables JOIN sys.namespaces ON namespace = namespace
-::  emp and dept (both in dbo) each join to the single dbo namespace row
+::  sys.tables JOIN sys.namespaces ON namespace
 ++  test-predicate-join-29
   =|  run=@ud
   %-  exec-0-1
@@ -10101,9 +9991,7 @@
               ==
       ==
 ::
-::  test-predicate-join-30 (B-1)
-::  sys.columns JOIN sys.tables ON namespace = namespace AND name = name
-::  mini-tbl has 2 columns; each column row joins to the single mini-tbl table row
+::  sys.columns JOIN sys.tables ON namespace and name
 ++  test-predicate-join-30
   =|  run=@ud
   %-  exec-0-1
@@ -10149,9 +10037,7 @@
 ::  Group C: 3-table joins with sys view in the sequence
 ::  ─────────────────────────────────────────────────────────────────────────
 ::
-::  test-predicate-join-31 (C-0)
-::  3-table: date-ref-tbl JOIN sys.tables ON tmsp = ref-date JOIN emp ON emp-id = owner-id
-::  sys view at middle of the join chain; date-ref-tbl created in action poke to isolate match
+::  3-table join with sys.tables in the middle
 ++  test-predicate-join-31
   =|  run=@ud
   %-  exec-1-1
@@ -10199,9 +10085,7 @@
               ==
       ==
 ::
-::  test-predicate-join-32 (C-1)
-::  3-table: sys.tables JOIN date-ref-tbl ON tmsp = ref-date JOIN emp ON emp-id = owner-id
-::  sys view at head of the join chain; same data, same result as C-0
+::  3-table join with sys.tables first
 ++  test-predicate-join-32
   =|  run=@ud
   %-  exec-1-1
@@ -10253,10 +10137,7 @@
 ::  Group D: ON predicate joins in CTEs; joining main sequence to CTEs
 ::  ─────────────────────────────────────────────────────────────────────────
 ::
-::  test-predicate-join-33 (D-0)
-::  CTE definition contains ON predicate join (compound-cat JOIN sys.tables)
-::  CTE result is cross-joined to main FROM tiny-a
-::  verifies CTE inner query is not limited to single-table FROM
+::  CTE with a predicate join to sys.tables, cross-joined to FROM
 ++  test-predicate-join-33
   =|  run=@ud
   %-  exec-1-1
@@ -10308,9 +10189,7 @@
               ==
       ==
 ::
-::  test-predicate-join-34 (D-1)
-::  CTE wraps a user table (tiny-a); main FROM has ON join to sys.tables
-::  tests joining in the main sequence to a sys view while a CTE is also present
+::  main FROM joins sys.tables while a CTE is present
 ++  test-predicate-join-34
   =|  run=@ud
   %-  exec-1-1
@@ -10360,10 +10239,7 @@
               ==
       ==
 ::
-::  test-predicate-join-35 (D-2)
-::  CTE1 has ON join inside (compound-cat JOIN sys.tables)
-::  CTE2 wraps sys.namespaces directly
-::  main FROM joins the two CTEs with ON predicate
+::  main FROM joins two CTEs, one a predicate join
 ++  test-predicate-join-35
   =|  run=@ud
   %-  exec-1-1
@@ -10417,11 +10293,7 @@
 ::  Group E: AS OF with sys view in ON predicate join
 ::  ─────────────────────────────────────────────────────────────────────────
 ::
-::  test-predicate-join-36 (E-0)
-::  tbl-cat-aof JOIN sys.tables AS OF ~2012.4.30 ON tmsp = ref-date
-::  mini-aof has 1 row at ~2012.4.30 and 2 rows at query time
-::  AS OF snapshot isolates mini-aof as the only sys.tables match (tbl-cat-aof
-::  didn't exist at ~2012.4.30) and reports row-count=1 not 2
+::  JOIN sys.tables AS OF isolates the snapshot's tables and row counts
 ++  test-predicate-join-36
   =|  run=@ud
   %-  exec-2-1
@@ -10475,10 +10347,7 @@
               ==
       ==
 ::
-::  test-predicate-join-37 (D-3)
-::  CTE2 itself joins CTE1 (which is a join CTE) with sys.namespaces
-::  tests that a join-CTE can be used as the left side of a join inside
-::  a second CTE — exercises double-materialization path
+::  a CTE joins an earlier join CTE with sys.namespaces
 ++  test-predicate-join-37
   =|  run=@ud
   %-  exec-1-1
@@ -10529,9 +10398,7 @@
               ==
       ==
 ::
-::  test-predicate-join-38 (D-4)
-::  same structure as test-35 but outer SELECT uses column aliases
-::  stresses alias plumbing through the two-CTE join result
+::  two-CTE join with aliased outer SELECT columns
 ++  test-predicate-join-38
   =|  run=@ud
   %-  exec-1-1
@@ -10581,9 +10448,7 @@
               ==
       ==
 ::
-::  test-predicate-join-39 (D-5)
-::  same structure as test-35 but outer query adds a WHERE predicate
-::  verifies WHERE evaluation works on the materialized result of a two-CTE join
+::  two-CTE join with an outer WHERE
 ++  test-predicate-join-39
   =|  run=@ud
   %-  exec-1-1
@@ -10634,8 +10499,7 @@
               ==
       ==
 ::
-::  test-predicate-join-40
-::  sys.tables on left, user table on right; ON uses a partial table key
+::  sys.tables JOIN a user table; ON uses a partial table key
 ++  test-predicate-join-40
   =|  run=@ud
   %-  exec-1-1
@@ -10680,8 +10544,7 @@
               ==
       ==
 ::
-::  test-predicate-join-41
-::  user table on left, sys.tables on right; ON uses a partial table key
+::  user table JOIN sys.tables; ON uses a partial table key
 ++  test-predicate-join-41
   =|  run=@ud
   %-  exec-1-1
@@ -10726,8 +10589,7 @@
               ==
       ==
 ::
-::  test-predicate-join-42
-::  sys.tables on left, user table on right; ON does not use the table key
+::  sys.tables JOIN a user table; ON does not use the table key
 ++  test-predicate-join-42
   =|  run=@ud
   %-  exec-1-1
@@ -10771,8 +10633,7 @@
               ==
       ==
 ::
-::  test-predicate-join-43
-::  user table on left, sys.tables on right; ON does not use the table key
+::  user table JOIN sys.tables; ON does not use the table key
 ++  test-predicate-join-43
   =|  run=@ud
   %-  exec-1-1
@@ -10816,8 +10677,7 @@
               ==
       ==
 ::
-::  test-fail-predicate-join-00
-::  ON predicate references non-existent column
+::  rejects ON referencing a missing column
 ++  test-fail-predicate-join-00
   =|  run=@ud
   %-  failon-1
@@ -10840,8 +10700,7 @@
       'column %bad-col does not exist'
       ==
 ::
-::  test-fail-predicate-join-01
-::  ON predicate has type mismatch (@t = @ud)
+::  rejects ON comparing @t with @ud
 ++  test-fail-predicate-join-01
   =|  run=@ud
   %-  failon-1
@@ -10864,8 +10723,7 @@
       'type mismatch in ON predicate'
       ==
 ::
-::  test-fail-predicate-join-02
-::  ON predicate references alias not in the join (T3 doesn't exist)
+::  rejects ON referencing an alias not in the join
 ++  test-fail-predicate-join-02
   =|  run=@ud
   %-  failon-1
@@ -10888,10 +10746,7 @@
       'is not defined'
       ==
 ::
-::  test-fail-predicate-join-03
-::  ambiguous unqualified column in ON (column exists in both tables)
-::  emp has emp-id, if dept also had emp-id it would be ambiguous
-::  use two tables that share a column name
+::  rejects an unqualified ON column present in both tables
 ++  test-fail-predicate-join-03
   =|  run=@ud
   %-  failon-1
@@ -10918,8 +10773,7 @@
       'column %shared-col is ambiguous in ON predicate'
       ==
 ::
-::  test-fail-predicate-join-04
-::  ON predicate contains inequality operator (not supported in equality+AND path)
+::  rejects an inequality in ON
 ++  test-fail-predicate-join-04
   =|  run=@ud
   %-  failon-1
@@ -10942,8 +10796,7 @@
       'JOIN ON predicate only supports equality and AND conjunctions'
       ==
 ::
-::  test-fail-predicate-join-05
-::  ON predicate contains OR conjunction (not supported in equality+AND path)
+::  rejects OR in ON
 ++  test-fail-predicate-join-05
   =|  run=@ud
   %-  failon-1
@@ -10967,8 +10820,7 @@
       'JOIN ON predicate only supports equality and AND conjunctions'
       ==
 ::
-::  test-fail-predicate-join-06
-::  ON predicate contains BETWEEN (not supported in equality+AND path)
+::  rejects BETWEEN in ON
 ++  test-fail-predicate-join-06
   =|  run=@ud
   %-  failon-1

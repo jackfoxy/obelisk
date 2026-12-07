@@ -16,7 +16,7 @@
 ::
 :: -test /=urql=/tests/lib/parse-alter/hoon ~
 |%
-:: ALTER DATABASE
+::  ALTER DATABASE
 ::
 ::  parses ALTER DATABASE with mixed-case keywords and extra whitespace
 ++  test-alter-database-parse-00
@@ -25,10 +25,9 @@
     !>  %-  parse:parse(default-database 'dummy')
         " aLtEr \0d dataBase  old-db  rename \09 TO  new-db "
 ::
+::  alter namespace
 ::
-:: alter namespace
-::
-:: tests 1, 2, 3, 5, and extra whitespace characters, alter namespace db.ns db.ns2.table ; ns db..table
+::  tests 1, 2, 3, 5, extra whitespace; db.ns db.ns2.table; ns db..table
 ++  test-alter-namespace-00
   =/  expected1
     :*  %alter-namespace
@@ -53,7 +52,7 @@
         "  TaBLE  db.ns2.table \0a;\0a ALTER ".
         "NAMESPACE ns TRANSFER TABLE db..table "
 ::
-:: alter namespace  ns table
+::  alter namespace  ns table
 ++  test-alter-namespace-01
   =/  expected
     :*  %alter-namespace
@@ -68,7 +67,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER NAMESPACE ns TRANSFER TABLE table "
 ::
-:: alter namespace db.ns db.ns2.table as of now
+::  alter namespace db.ns db.ns2.table as of now
 ++  test-alter-namespace-02
   =/  expected
     :*  %alter-namespace
@@ -83,7 +82,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "alter namespace db.ns transfer table db.ns2.table as of now"
 ::
-:: alter namespace db.ns db.ns2.table as of ~2023.12.25..7.15.0..1ef5
+::  alter namespace db.ns db.ns2.table as of ~2023.12.25..7.15.0..1ef5
 ++  test-alter-namespace-03
   =/  expected
     :*  %alter-namespace
@@ -99,7 +98,7 @@
         "alter namespace db.ns transfer table ".
         "db.ns2.table as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: alter namespace db.ns db.ns2.table as of 5 days ago
+::  alter namespace db.ns db.ns2.table as of 5 days ago
 ++  test-alter-namespace-04
   =/  expected
     :*  %alter-namespace
@@ -115,7 +114,7 @@
         "alter namespace db.ns transfer table ".
         "db.ns2.table as of 5 days ago"
 ::
-:: alter namespace ns table as of now
+::  alter namespace ns table as of now
 ++  test-alter-namespace-05
   =/  expected
     :*  %alter-namespace
@@ -130,7 +129,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "alter namespace ns transfer table table as of now"
 ::
-:: alter namespace ns table as of ~2023.12.25..7.15.0..1ef5
+::  alter namespace ns table as of ~2023.12.25..7.15.0..1ef5
 ++  test-alter-namespace-06
   =/  expected
     :*  %alter-namespace
@@ -146,7 +145,7 @@
         "alter namespace ns transfer table table ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: alter namespace ns table as of 5 days ago
+::  alter namespace ns table as of 5 days ago
 ++  test-alter-namespace-07
   =/  expected
     :*  %alter-namespace
@@ -162,7 +161,7 @@
         "alter namespace ns transfer table table ".
         "as of 5 days ago"
 ::
-:: alter namespace ns table as of ~d3.h5.m30.s12
+::  alter namespace ns table as of ~d3.h5.m30.s12
 ++  test-alter-namespace-08
   =/  expected
     :*  %alter-namespace
@@ -178,7 +177,7 @@
         "alter namespace ns transfer table table ".
         "as of ~d3.h5.m30.s12"
 ::
-:: alter namespace ns table as of ~h5.m30.s12
+::  alter namespace ns table as of ~h5.m30.s12
 ++  test-alter-namespace-09
   =/  expected
     :*  %alter-namespace
@@ -194,7 +193,7 @@
         "alter namespace ns transfer table table ".
         "as of ~h5.m30.s12"
 ::
-:: alter namespace ns table as of ~m30.s12
+::  alter namespace ns table as of ~m30.s12
 ++  test-alter-namespace-10
   =/  expected
     :*  %alter-namespace
@@ -210,7 +209,7 @@
         "alter namespace ns transfer table table ".
         "as of ~m30.s12"
 ::
-:: alter namespace ns table as of ~s12
+::  alter namespace ns table as of ~s12
 ++  test-alter-namespace-11
   =/  expected
     :*  %alter-namespace
@@ -226,7 +225,7 @@
         "alter namespace ns transfer table table ".
         "as of ~s12"
 ::
-:: as of date-time, leading zeros and no leading zeros
+::  as of date-time, leading zeros and no leading zeros
 ++  test-alter-namespace-da-00
   =/  expected
     :*  %alter-namespace
@@ -244,19 +243,19 @@
         "alter namespace db.ns transfer table ".
         "db.ns2.table as of ~2023.1.5..7.5.9..1ef5"
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-alter-namespace-12
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db2')
       "ALTER NAMESPACE db.nS TRANSFER TABLE db.ns2.table"
 ::
-:: fail when table name is not a term
+::  fail when table name is not a term
 ++  test-fail-alter-namespace-13
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "ALTER NAMESPACE db.ns TRANSFER TABLE db.ns2.tAble"
 ::
-:: alter namespace accepts view transfers
+::  alter namespace accepts view transfers
 ++  test-alter-namespace-14
   =/  expected
     :*  %alter-namespace
@@ -271,21 +270,20 @@
     !>  %-  parse:parse(default-database 'other-db')
         "ALTER NAMESPACE db.ns TRANSFER VIEW db.ns2.my-view"
 ::
-:: fail on an object type other than table or view
+::  fail on an object type other than table or view
 ++  test-fail-alter-namespace-14
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "ALTER NAMESPACE db.ns TRANSFER INDEX db.ns2.my-view"
 ::
-::
-:: alter table
+::  alter table
 ::
 ::  alter-table fixture slot order:
 ::  qualified-table  new-name  columns  pri-indx  add-columns
 ::  drop-columns  rename-columns  alter-columns  add-foreign-keys
 ::  drop-foreign-keys  as-of
 ::
-:: add column db.ns.table 3 columns ; add column db..table 1 column
+::  add column db.ns.table 3 columns ; add column db..table 1 column
 ++  test-alter-table-00
   =/  expected1
     :*  %alter-table
@@ -322,7 +320,7 @@
         "\0a;\0a ALTER TABLE db..table ADD COLUMN ".
         "(col1 @t) "
 ::
-:: alter column 3 columns
+::  alter column 3 columns
 ++  test-alter-table-01
   =/  expected
     :*  %alter-table
@@ -342,7 +340,7 @@
         "ALTER TABLE table ALTER COLUMN ".
         "(col1 @t, col2 @p, col3 @ud)"
 ::
-:: alter column 1 column
+::  alter column 1 column
 ++  test-alter-table-02
   =/  expected
     :*  %alter-table
@@ -358,7 +356,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table ALTER COLUMN (col1 @t)"
 ::
-:: drop column 3 columns
+::  drop column 3 columns
 ++  test-alter-table-03
   =/  expected
     :*  %alter-table
@@ -373,7 +371,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table DROP COLUMN (col1, col2, col3)"
 ::
-:: drop column 1 column
+::  drop column 1 column
 ++  test-alter-table-04
   =/  expected
     :*  %alter-table
@@ -388,7 +386,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table DROP COLUMN (col1)"
 ::
-:: add 2 foreign keys, extra spaces and mixed case key words
+::  add 2 foreign keys, extra spaces and mixed case key words
 ++  test-alter-table-05
   =/  fk1
     :*  %foreign-key
@@ -431,7 +429,7 @@
     !>  ;;((list command:ast) ~[expected])
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: drop multi-column foreign key, extra spaces
+::  drop multi-column foreign key, extra spaces
 ++  test-alter-table-06
   =/  expected
     :*  %alter-table
@@ -447,7 +445,7 @@
     !>  %-  parse:parse(default-database 'db1')
         " ALTER  TABLE  mytable  DROP  FOREIGN  KEY  ( fk1,  fk2 )  parent"
 ::
-:: drop multi-column foreign key, no extra spaces
+::  drop multi-column foreign key, no extra spaces
 ++  test-alter-table-07
   =/  expected
     :*  %alter-table
@@ -461,7 +459,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE db..mytable DROP FOREIGN KEY (fk1,fk2) parent"
 ::
-:: drop 1 foreign key
+::  drop 1 foreign key
 ++  test-alter-table-08
   =/  expected
     :*  %alter-table
@@ -538,7 +536,7 @@
         " ( col1  @t ,  col2  @p ,  col3  @ud )".
         " as of 1 weeks ago"
 ::
-:: alter column as of now
+::  alter column as of now
 ++  test-alter-table-12
   =/  expected
     :*  %alter-table
@@ -556,7 +554,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "alter table table alter column (col1 @t, col2 @p) as of now"
 ::
-:: alter column as of ~2023.12.25..7.15.0..1ef5
+::  alter column as of ~2023.12.25..7.15.0..1ef5
 ++  test-alter-table-13
   =/  expected
     :*  %alter-table
@@ -577,7 +575,7 @@
         "(col1 @t, col2 @p, col3 @ud) ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: alter column as of 5 days ago
+::  alter column as of 5 days ago
 ++  test-alter-table-14
   =/  expected
     :*  %alter-table
@@ -594,7 +592,7 @@
         "alter table table alter column ".
         "(col1 @t) as of 5 days ago"
 ::
-:: drop column as of now
+::  drop column as of now
 ++  test-alter-table-15
   =/  expected
     :*  %alter-table
@@ -609,7 +607,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "alter table table drop column (col1, col2) as of now"
 ::
-:: drop column as of ~2023.12.25..7.15.0..1ef5
+::  drop column as of ~2023.12.25..7.15.0..1ef5
 ++  test-alter-table-16
   =/  expected
     :*  %alter-table
@@ -626,7 +624,7 @@
         "alter table table drop column (col1) ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: drop column as of 5 days ago
+::  drop column as of 5 days ago
 ++  test-alter-table-17
   =/  expected
     :*  %alter-table
@@ -642,7 +640,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "alter table table drop column (col1, col2, col3) as of 5 days ago"
 ::
-:: add 2 foreign keys as of now
+::  add 2 foreign keys as of now
 ++  test-alter-table-18
   =/  fk1
     :*  %foreign-key
@@ -685,7 +683,7 @@
     !>  ;;((list command:ast) ~[expected])
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: add 2 foreign keys as of ~2023.12.25..7.15.0..1ef5
+::  add 2 foreign keys as of ~2023.12.25..7.15.0..1ef5
 ++  test-alter-table-19
   =/  fk1
     :*  %foreign-key
@@ -729,7 +727,7 @@
     !>  ;;((list command:ast) ~[expected])
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: add 2 foreign keys as of 5 days ago
+::  add 2 foreign keys as of 5 days ago
 ++  test-alter-table-20
   =/  fk1
     :*  %foreign-key
@@ -773,7 +771,7 @@
     !>  ;;((list command:ast) ~[expected])
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: drop multi-column foreign key as of now
+::  drop multi-column foreign key as of now
 ++  test-alter-table-21
   =/  expected
     :*  %alter-table
@@ -789,7 +787,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "alter  table  mytable  drop  foreign  key  ( fk1,  fk2 ) parent as of now"
 ::
-:: drop multi-column foreign key as of ~2023.12.25..7.15.0..1ef5
+::  drop multi-column foreign key as of ~2023.12.25..7.15.0..1ef5
 ++  test-alter-table-22
   =/  expected
     :*  %alter-table
@@ -807,7 +805,7 @@
         " key  ( fk1,  fk2 ) parent ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: drop multi-column foreign key as of 5 days ago
+::  drop multi-column foreign key as of 5 days ago
 ++  test-alter-table-23
   =/  expected
     :*  %alter-table
@@ -824,7 +822,7 @@
         "alter  table  mytable  drop  foreign ".
         " key  ( fk1,  fk2 ) parent as of 5 days ago"
 ::
-:: rename to
+::  rename to
 ++  test-alter-table-25
   =/  expected
     :*  %alter-table
@@ -837,7 +835,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table RENAME TO new-table"
 ::
-:: columns clause sets canonical ordering
+::  columns clause sets canonical ordering
 ++  test-alter-table-26
   =/  expected
     :*  %alter-table
@@ -851,7 +849,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table COLUMNS (col1, col2, col3)"
 ::
-:: primary key without ASC/DESC
+::  primary key without ASC/DESC
 ++  test-alter-table-27
   =/  expected
     :*  %alter-table
@@ -867,7 +865,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table PRIMARY KEY (col1, col2)"
 ::
-:: primary key with ASC/DESC
+::  primary key with ASC/DESC
 ++  test-alter-table-28
   =/  expected
     :*  %alter-table
@@ -883,7 +881,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table PRIMARY KEY (col1 ASC, col2 DESC)"
 ::
-:: rename column single
+::  rename column single
 ++  test-alter-table-29
   =/  expected
     :*  %alter-table
@@ -897,7 +895,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table RENAME COLUMN (col1 TO col1a)"
 ::
-:: rename column multi
+::  rename column multi
 ++  test-alter-table-30
   =/  expected
     :*  %alter-table
@@ -911,7 +909,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table RENAME COLUMN (col1 TO col1a, col2 TO col2a)"
 ::
-:: add foreign key on delete set default on update set default
+::  add foreign key on delete set default on update set default
 ++  test-alter-table-31
   =/  fk
     :*  %foreign-key
@@ -937,7 +935,7 @@
         "(col2) references fk-table (col20) ".
         "on delete set default on update set default"
 ::
-:: add foreign key on delete restrict on update restrict produces empty integrity list
+::  ADD FOREIGN KEY with RESTRICT actions gives an empty integrity list
 ++  test-alter-table-32
   =/  fk
     :*  %foreign-key
@@ -963,7 +961,7 @@
         "(col2) references fk-table (col20) ".
         "on delete restrict on update restrict"
 ::
-:: add foreign key on delete set default on update cascade
+::  add foreign key on delete set default on update cascade
 ++  test-alter-table-33
   =/  fk
     :*  %foreign-key
@@ -989,7 +987,7 @@
         "(col2) references fk-table (col20) ".
         "on delete set default on update cascade"
 ::
-:: mixed ADD FOREIGN KEY and DROP FOREIGN KEY in single statement
+::  mixed ADD FOREIGN KEY and DROP FOREIGN KEY in single statement
 ++  test-alter-table-34
   =/  fk
     :*  %foreign-key
@@ -1016,7 +1014,7 @@
         "(col1) references fk-table (col9), ".
         "DROP FOREIGN KEY (fk-old) fk-table"
 ::
-:: combined many-clause statement covering all clause kinds with trailing AS OF
+::  combined many-clause statement covering all clause kinds with trailing AS OF
 ++  test-alter-table-35
   =/  fk
     :*  %foreign-key
@@ -1056,92 +1054,92 @@
         "DROP FOREIGN KEY (fk-old) fk-table ".
         "AS OF 1 days ago"
 ::
-:: fail when table name not a term
+::  fail when table name not a term
 ++  test-fail-alter-table-24
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE ns.myTable DROP FOREIGN KEY (fk1)"
 ::
-:: fail when no clauses given
+::  fail when no clauses given
 ++  test-fail-alter-table-36
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table"
 ::
-:: fail when no clauses given but as-of present
+::  fail when no clauses given but as-of present
 ++  test-fail-alter-table-37
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table AS OF now"
 ::
-:: fail on duplicate RENAME TO
+::  fail on duplicate RENAME TO
 ++  test-fail-alter-table-38
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table RENAME TO foo, RENAME TO bar"
 ::
-:: fail on duplicate COLUMNS
+::  fail on duplicate COLUMNS
 ++  test-fail-alter-table-39
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table COLUMNS (a, b), COLUMNS (c, d)"
 ::
-:: fail on duplicate PRIMARY KEY
+::  fail on duplicate PRIMARY KEY
 ++  test-fail-alter-table-40
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table PRIMARY KEY (a), PRIMARY KEY (b)"
 ::
-:: fail on duplicate ALTER COLUMN
+::  fail on duplicate ALTER COLUMN
 ++  test-fail-alter-table-41
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table ALTER COLUMN (a @t), ALTER COLUMN (b @t)"
 ::
-:: fail on duplicate ADD COLUMN
+::  fail on duplicate ADD COLUMN
 ++  test-fail-alter-table-42
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table ADD COLUMN (a @t), ADD COLUMN (b @t)"
 ::
-:: fail on duplicate DROP COLUMN
+::  fail on duplicate DROP COLUMN
 ++  test-fail-alter-table-43
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table DROP COLUMN (a), DROP COLUMN (b)"
 ::
-:: fail on duplicate RENAME COLUMN
+::  fail on duplicate RENAME COLUMN
 ++  test-fail-alter-table-44
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table RENAME COLUMN (a TO b), RENAME COLUMN (c TO d)"
 ::
-:: fail on malformed RENAME COLUMN missing TO
+::  fail on malformed RENAME COLUMN missing TO
 ++  test-fail-alter-table-45
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table RENAME COLUMN (a b)"
 ::
-:: fail on retired plural RENAME COLUMNS
+::  fail on retired plural RENAME COLUMNS
 ++  test-fail-alter-table-45-rename-columns
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table RENAME COLUMNS (a TO b)"
 ::
-:: fail on retired NO ACTION keyword
+::  fail on retired NO ACTION keyword
 ++  test-fail-alter-table-46
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table ADD FOREIGN KEY ".
       "(a) references fk-table (a) on delete no action"
 ::
-:: fail when clause appears after AS OF
+::  fail when clause appears after AS OF
 ++  test-fail-alter-table-47
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "ALTER TABLE table ADD COLUMN (a @t) AS OF now, DROP COLUMN (b)"
 ::
-:: drop foreign key with namespace-qualified reference table
+::  drop foreign key with namespace-qualified reference table
 ++  test-alter-table-48
   =/  expected
     :*  %alter-table
@@ -1157,7 +1155,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE mytable DROP FOREIGN KEY (fk1, fk2) ns.parent"
 ::
-:: add column with duration as-of
+::  add column with duration as-of
 ++  test-alter-table-49
   =/  expected
     :*  %alter-table
@@ -1172,7 +1170,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "ALTER TABLE table ADD COLUMN (col1 @t) AS OF ~h5.m30.s12"
 ::
-:: add column as of date-time, leading zeros and no leading zeros
+::  add column as of date-time, leading zeros and no leading zeros
 ++  test-alter-table-da-00
   =/  expected
     :*  %alter-table

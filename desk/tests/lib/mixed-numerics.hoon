@@ -33,6 +33,7 @@
 ::
 ::  +common-aura
 ::
+::  the common aura of two numeric auras, with bit widths
 ++  test-common-aura
   =/  cases=(list [@ta @ta (unit @ta)])
     :~  [~.ud ~.ud `~.ud]
@@ -75,6 +76,7 @@
 ::
 ::  +num-cmp is exact across number systems
 ::
+::  num-cmp compares exactly across number systems, including nan and inf
 ++  test-num-cmp
   %+  expect-eq
     !>  ~[%gt %eq %gt %eq %eq %lt %nan %lt %lt %gt %eq]
@@ -101,6 +103,7 @@
             =((number-key ~.rd .~0) (number-key ~.rd .~-0))
             ==
 ::
+::  convert-number between number systems and sized auras
 ++  test-convert-number
   %+  expect-eq
     !>  ~[--5 .~-3 .~~~1.5 0x10 .~16]
@@ -111,6 +114,7 @@
             (convert-number ~.ux ~.rd 0x10)
             ==
 ::
+::  rejects a conversion that overflows the target bit width
 ++  test-fail-convert-number-width
   %+  expect-fail-message
     '--200 exceeds @sdD'
@@ -118,8 +122,7 @@
 ::
 ::  end to end
 ::
-::  each result takes the common aura of its operands; ^ keeps the base's
-::  aura, @rd for a negative or non-literal signed exponent
+::  results take their operands' common aura; ^ keeps the base aura
 ++  test-mixed-arithmetic
   =|  run=@ud
   %-  exec-0-1
@@ -153,8 +156,7 @@
           ==
       ==
 ::
-::  comparisons are exact: u is 2^53 + 1, r is 2^53, so u > r and u <> r
-::  hold although u converted to @rd equals r
+::  comparisons are exact: 2^53 + 1 > 2^53 though equal as @rd
 ++  test-mixed-comparison
   =|  run=@ud
   %-  exec-0-1
@@ -171,6 +173,7 @@
           ==
       ==
 ::
+::  NOT IN with a signed column and unsigned literals
 ++  test-mixed-not-in
   =|  run=@ud
   %-  exec-0-1
@@ -186,6 +189,7 @@
 ::
 ::  branches and arguments of several types convert to their common aura
 ::
+::  IF branches of different auras take their common aura
 ++  test-mixed-if
   =|  run=@ud
   %-  exec-0-1
@@ -197,6 +201,7 @@
       (mx-results ~[[%vector ~[[%scalar-0 [~.sd --5]]]]])
       ==
 ::
+::  MAX of @ud and @rd arguments
 ++  test-mixed-max
   =|  run=@ud
   %-  exec-0-1
@@ -206,6 +211,7 @@
       (mx-results ~[[%vector ~[[%scalar-0 [~.rd .~5]]]]])
       ==
 ::
+::  MIN of signed and half-float arguments
 ++  test-mixed-min
   =|  run=@ud
   %-  exec-0-1
@@ -215,6 +221,7 @@
       (mx-results ~[[%vector ~[[%scalar-0 [~.rd .~-3]]]]])
       ==
 ::
+::  searched CASE branches of different auras take their common aura
 ++  test-mixed-case-searched
   =|  run=@ud
   %-  exec-0-1
@@ -226,6 +233,7 @@
       (mx-results ~[[%vector ~[[%scalar-0 [~.rq .~~~1.5]]]]])
       ==
 ::
+::  simple CASE compares a hex column with a decimal literal
 ++  test-mixed-case-simple
   =|  run=@ud
   %-  exec-0-1
@@ -238,6 +246,7 @@
       (mx-results ~[[%vector ~[[%scalar-0 [~.t 'sixteen']]]]])
       ==
 ::
+::  COALESCE of @ud and @sd arguments
 ++  test-mixed-coalesce
   =|  run=@ud
   %-  exec-0-1
@@ -300,6 +309,7 @@
       '--200 exceeds @sdD'
       ==
 ::
+::  rejects % on an @rd operand
 ++  test-fail-mixed-remainder
   =|  run=@ud
   %-  failon-1

@@ -287,22 +287,27 @@
   ==
   ==
 ::
+::  rejects COALESCE without arguments
 ++  test-fail-coalesce-00
   %+  fail-coalesce  'check-consistent-types: empty argument list'
                      ~
 ::
+::  rejects COALESCE of a qualified column and an @t literal
 ++  test-fail-coalesce-01
   %+  fail-coalesce  'check-consistent-types: inconsistent types'
                      ~[q-col-1 [~.t 'abc']]
 ::
+::  rejects COALESCE of an @t literal and an unqualified column
 ++  test-fail-coalesce-02
   %+  fail-coalesce  'check-consistent-types: inconsistent types'
                      ~[[~.t 'abc'] u-col-4]
 ::
+::  rejects COALESCE of an unknown scalar
 ++  test-fail-coalesce-03
   %+  fail-coalesce  'scalar %nope not found'
                      ~[[%scalar-name %nope] q-col-1]
 ::
+::  rejects COALESCE of an unqualified column with no table
 ++  test-fail-coalesce-04
   =/  empty-lookup
     ^-  qualifier-lookup

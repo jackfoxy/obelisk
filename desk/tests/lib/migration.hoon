@@ -52,6 +52,7 @@
   ?~  snapshots  !!
   +.i.snapshots
 ::
+::  migration 1 to 2 adds foreign key views only where missing
 ++  test-adds-only-missing-foreign-key-views-00
   =/  legacy  (database-fixture %legacy ~2026.8.10 %.n)
   =/  modern  (database-fixture %modern ~2026.8.11 %.y)
@@ -104,6 +105,7 @@
     ==
   db(content (gas:data-key *((mop @da data) gth) snapshots))
 ::
+::  migration 2 to 3 reorders numeric keys into signed numeric order
 ++  test-reorders-numeric-keys-00
   =/  ag  (exec-agent agent 0 ~2012.4.30 %sys key-order-uql)
   =/  current=server  server:!<(agent-state on-save:ag)

@@ -16,30 +16,30 @@
 ::
 :: -test /=urql=/tests/lib/parse/hoon ~
 |%
-:: current database must be proper face
+::
+::  current database must be proper face
 ++  test-fail-default-database
     %-  expect-fail
     |.  %-  parse:parse(default-database 'oTher-db')
         "cReate\0d\09  namespace my-namespace"
 ::
+::  create database
 ::
-:: create database
-::
-:: tests 1, 3, and extra whitespace characters
+::  tests 1, 3, and extra whitespace characters
 ++  test-create-database-00
   %+  expect-eq
     !>  ~[[%create-database name='my-database' as-of=~]]
     !>  %-  parse:parse(default-database 'dummy')
         "cReate datAbase \0a  my-database "
 ::
-:: as of now
+::  as of now
 ++  test-create-database-01
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=~]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db As   Of now"
 ::
-:: as of date-time
+::  as of date-time
 ++  test-create-database-02
   =/  expected
     [%create-database name='my-db' as-of=[~ [%da ~2023.12.25..7.15.0..1ef5]]]
@@ -49,14 +49,14 @@
         "create database my-db AS OF ".
         "~2023.12.25..7.15.0..1ef5"
 ::
-:: as of seconds ago
+::  as of seconds ago
 ++  test-create-database-03
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%as-of-offset 5 %seconds]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as   of 5 seconds ago"
 ::
-:: as of minutes ago
+::  as of minutes ago
 ++  test-create-database-04
   =/  expected
     [%create-database name='my-db' as-of=[~ [%as-of-offset 15 %minutes]]]
@@ -65,70 +65,70 @@
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of 15 minutes ago"
 ::
-:: as of hours ago
+::  as of hours ago
 ++  test-create-database-05
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%as-of-offset 9 %hours]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of 9 hours ago"
 ::
-:: as of days ago
+::  as of days ago
 ++  test-create-database-06
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%as-of-offset 3 %days]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of 3 days ago"
 ::
-:: as of weeks ago
+::  as of weeks ago
 ++  test-create-database-07
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%as-of-offset 2 %weeks]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of 2 weeks ago"
 ::
-:: as of months ago
+::  as of months ago
 ++  test-create-database-08
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%as-of-offset 7 %months]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of 7 months ago"
 ::
-:: as of years ago
+::  as of years ago
 ++  test-create-database-09
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%as-of-offset 4 %years]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of 4 years ago"
 ::
-:: as of date with leading zero in month and day
+::  as of date with leading zero in month and day
 ++  test-create-database-10
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%da ~2026.7.4]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of ~2026.07.04"
 ::
-:: as of date with leading zero in month only
+::  as of date with leading zero in month only
 ++  test-create-database-11
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%da ~2026.7.14]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of ~2026.07.14"
 ::
-:: as of date with leading zero in day only
+::  as of date with leading zero in day only
 ++  test-create-database-12
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%da ~2026.12.4]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of ~2026.12.04"
 ::
-:: as of date with single digit month and day
+::  as of date with single digit month and day
 ++  test-create-database-da-00
   %+  expect-eq
     !>  ~[[%create-database name='my-db' as-of=[~ [%da ~2026.7.4]]]]
     !>  %-  parse:parse(default-database 'dummy')
         "create database my-db as of ~2026.7.4"
 ::
-:: as of date-time, leading zeros and no leading zeros
+::  as of date-time, leading zeros and no leading zeros
 ++  test-create-database-da-01
   =/  expected
     [%create-database name='my-db' as-of=[~ [%da ~2023.1.5..7.5.9..1ef5]]]
@@ -138,56 +138,56 @@
         "create database my-db as of ~2023.01.05..07.05.09..1ef5; ".
         "create database my-db as of ~2023.1.5..7.5.9..1ef5"
 ::
-:: fail when database name is not a term
+::  fail when database name is not a term
 ++  test-fail-create-database-01
   %-  expect-fail
   |.  (parse:parse(default-database 'dummy') "cReate datAbase  My-database")
 ::
-:: fail when month is zero
+::  fail when month is zero
 ++  test-fail-create-database-da-00
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
           "create database my-db as of ~2026.00.4"
 ::
-:: fail when day is zero
+::  fail when day is zero
 ++  test-fail-create-database-da-01
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
           "create database my-db as of ~2026.7.00"
 ::
-:: fail when month is 13
+::  fail when month is 13
 ++  test-fail-create-database-da-02
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
           "create database my-db as of ~2026.13.4"
 ::
-:: fail when month has two leading zeros
+::  fail when month has two leading zeros
 ++  test-fail-create-database-da-03
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
           "create database my-db as of ~2026.007.4"
 ::
-:: fail when day has two leading zeros
+::  fail when day has two leading zeros
 ++  test-fail-create-database-da-04
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
           "create database my-db as of ~2026.7.004"
 ::
-:: fail when zero-padded day has three digits
+::  fail when zero-padded day has three digits
 ++  test-fail-create-database-da-05
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
           "create database my-db as of ~2026.7.014"
 ::
-:: fail when zero-padded month has three digits
+::  fail when zero-padded month has three digits
 ++  test-fail-create-database-da-06
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
           "create database my-db as of ~2026.012.4"
 ::
-:: create index
+::  create index
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters, create index... db.ns.table, create unique index... db..table
+::  tests 1, 2, 3, 5, whitespace; index on db.ns.table, unique on db..table
 ++  test-create-index-1
   =/  expected1
     :*  %create-index  name='my-index'
@@ -218,7 +218,7 @@
         "unIque INDEX my-index ON db..table ".
         "(col1 , col2 desc, col3 )  "
 ::
-:: leading whitespace characters, end delimiter, create index... ns.table
+::  leading whitespace characters, end delimiter, create index... ns.table
 ++  test-create-index-2
   =/  expected
     :*  %create-index  name='my-index'
@@ -236,7 +236,7 @@
         "  \0d CREATE INDEX my-index ".
         "ON ns.table (col1, col2 desc, col3);"
 ::
-:: create index... table (col1 desc, col2 asc, col3)
+::  create index... table (col1 desc, col2 asc, col3)
 ++  test-create-index-3
   =/  expected
     :*  %create-index  name='my-index'
@@ -254,7 +254,7 @@
         "CREATE INDEX my-index ON table ".
         "(col1 desc, col2 asc, col3)"
 ::
-:: create unique index... table (col1 desc)
+::  create unique index... table (col1 desc)
 ++  test-create-index-4
   =/  expected
     :*  %create-index  name='my-index'
@@ -268,7 +268,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "CREATE uniQue INDEX my-index ON table (col1 desc)"
 ::
-:: create unique index... table (col1)
+::  create unique index... table (col1)
 ++  test-create-index-5
   =/  expected
     :*  %create-index  name='my-index'
@@ -282,27 +282,27 @@
     !>  %-  parse:parse(default-database 'db1')
         "CREATE uniQue INDEX my-index ON table (col1)"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-create-index-6
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db2')
       "create index my-index ON Db.ns.table (col1)"
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-create-index-7
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db2')
       "create index my-index ON db.Ns.table (col1)"
 ::
-:: fail when table name is not a term
+::  fail when table name is not a term
 ++  test-fail-create-index-8
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "create index my-index ON db.ns.Table (col1)"
 ::
-:: create namespace
+::  create namespace
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters
+::  tests 1, 2, 3, 5, and extra whitespace characters
 ++  test-create-namespace-00
   =/  expected1
     [%create-namespace database-name='db1' name='ns1' as-of=~]
@@ -316,27 +316,27 @@
         "cReate\0d\09  namespace ns1 ; ".
         "cReate namesPace my-db.another-namespace"
 ::
-:: leading and trailing whitespace characters, end delimiter not required on single
+::  leading and trailing whitespace; a single command needs no ;
 ++  test-create-namespace-01
   %+  expect-eq
     !>  ~[[%create-namespace database-name='db1' name='ns1' as-of=~]]
     !>  %-  parse:parse(default-database 'db1')
         "   \09cReate\0d\09  namespace ns1 "
 ::
-:: as of now simple name
+::  as of now simple name
 ++  test-create-namespace-02
   %+  expect-eq
     !>  ~[[%create-namespace database-name='db1' name='ns1' as-of=~]]
     !>  (parse:parse(default-database 'db1') "create namespace ns1 aS oF now")
 ::
-:: as of now qualified name
+::  as of now qualified name
 ++  test-create-namespace-03
   %+  expect-eq
     !>  ~[[%create-namespace database-name='db2' name='ns1' as-of=~]]
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1 as   of now"
 ::
-:: as of date-time simple name
+::  as of date-time simple name
 ++  test-create-namespace-04
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -349,7 +349,7 @@
         "create namespace ns1 AS of ".
         "~2023.12.25..7.15.0..1ef5"
 ::
-:: as of date-time qualified name
+::  as of date-time qualified name
 ++  test-create-namespace-05
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -362,7 +362,7 @@
         "create namespace db2.ns1 as   OF ".
         "~2023.12.25..7.15.0..1ef5"
 ::
-:: as of seconds ago simple name
+::  as of seconds ago simple name
 ++  test-create-namespace-06
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -373,7 +373,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1 as of 5 seconds ago"
 ::
-:: as of seconds ago qualified name
+::  as of seconds ago qualified name
 ++  test-create-namespace-07
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -384,7 +384,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1 as of 5 seconds ago"
 ::
-:: as of minutes ago simple name
+::  as of minutes ago simple name
 ++  test-create-namespace-08
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -395,7 +395,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1 as of 15 minutes ago"
 ::
-:: as of minutes ago qualified name
+::  as of minutes ago qualified name
 ++  test-create-namespace-09
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -406,7 +406,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1 as of 15 minutes ago"
 ::
-:: as of hours ago simple name
+::  as of hours ago simple name
 ++  test-create-namespace-10
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -417,7 +417,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1 as of 9 hours ago"
 ::
-:: as of hours ago qualified name
+::  as of hours ago qualified name
 ++  test-create-namespace-11
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -428,7 +428,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1 as of 9 hours ago"
 ::
-:: as of days ago simple name
+::  as of days ago simple name
 ++  test-create-namespace-12
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -439,7 +439,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1  as of3 days ago"
 ::
-:: as of days ago qualified name
+::  as of days ago qualified name
 ++  test-create-namespace-13
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -450,7 +450,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1  as of3 days ago"
 ::
-:: as of weeks ago simple name
+::  as of weeks ago simple name
 ++  test-create-namespace-14
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -461,7 +461,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1 as of 2 weeks ago"
 ::
-:: as of weeks ago qualified name
+::  as of weeks ago qualified name
 ++  test-create-namespace-15
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -472,7 +472,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1 as of 2 weeks ago"
 ::
-:: as of months ago simple name
+::  as of months ago simple name
 ++  test-create-namespace-16
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -483,7 +483,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1 as of 7 months ago"
 ::
-:: as of months ago qualified name
+::  as of months ago qualified name
 ++  test-create-namespace-17
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -494,7 +494,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1 as of 7 months ago"
 ::
-:: as of years ago simple name
+::  as of years ago simple name
 ++  test-create-namespace-18
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -505,7 +505,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1 as of 4 years ago"
 ::
-:: as of years ago qualified name
+::  as of years ago qualified name
 ++  test-create-namespace-19
   =/  expected
     :*  %create-namespace  database-name='db2'
@@ -516,7 +516,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create namespace db2.ns1 as of 4 years ago"
 ::
-:: as of date-time, leading zeros and no leading zeros
+::  as of date-time, leading zeros and no leading zeros
 ++  test-create-namespace-da-00
   =/  expected
     :*  %create-namespace  database-name='db1'
@@ -529,21 +529,21 @@
         "create namespace ns1 as of ~2023.01.05..07.05.09..1ef5; ".
         "create namespace ns1 as of ~2023.1.5..7.5.9..1ef5"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-create-namespace-20
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "cReate namesPace Bad-face.another-namespace"
 ::
-:: fail when namespace is not a term
+::  fail when namespace is not a term
 ++  test-fail-create-namespace-21
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
       "cReate namesPace my-db.Bad-face"
 ::
-:: create table
+::  create table
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters, db.ns.table on delete cascade on update cascade; db..table on update cascade on delete cascade
+::  tests 1, 2, 3, 5, whitespace; db.ns.table and db..table cascades
 ++  test-create-table-00
   =/  cols
     :~  [%column name='col1' type=%t addr=0]
@@ -615,7 +615,7 @@
     !>  %-  parse:parse(default-database 'db1')
         (weld urql1 (weld "\0a;\0a" urql2))
 ::
-:: leading whitespace characters, whitespace after end delimiter, create table... table ... references  ns.fk-table  on update no action on delete no action
+::  leading whitespace and after ;, references ns.fk-table no actions
 ++  test-create-table-01
   =/  my-table
     :*  %qualified-table  ship=~
@@ -658,7 +658,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table with @ta and @tas columns
+::  create table with @ta and @tas columns
 ++  test-create-table-ta-tas-00
   =/  expected
     :*  %create-table
@@ -679,7 +679,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "create table my-table (id @ud, path @ta, term @tas) primary key (id)"
 ::
-:: create table... table ... references  ns.fk-table  on update no action on delete cascade
+::  references ns.fk-table on update no action on delete cascade
 ++  test-create-table-02
   =/  my-table
     :*  %qualified-table  ship=~
@@ -722,7 +722,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table... table ... references fk-table on update cascade on delete no action
+::  references fk-table on update cascade on delete no action
 ++  test-create-table-03
   =/  my-table
     :*  %qualified-table  ship=~
@@ -761,7 +761,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table... table ... single column indices... references fk-table on update cascade
+::  single column keys, references fk-table on update cascade
 ++  test-create-table-04
   =/  my-table
     :*  %qualified-table  ship=~
@@ -801,7 +801,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table... table ... single column indices... references fk-table
+::  create table... table ... single column indices... references fk-table
 ++  test-create-table-05
   =/  my-table
     :*  %qualified-table  ship=~
@@ -840,7 +840,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table...  no foreign key
+::  create table...  no foreign key
 ++  test-create-table-06
   =/  expected
     :*  %create-table
@@ -864,7 +864,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table...  2 foreign keys
+::  create table...  2 foreign keys
 ++  test-create-table-07
   =/  my-table
     :*  %qualified-table  ship=~
@@ -916,9 +916,9 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: fail when database qualifier on foreign key table db.ns.fk-table
+::  fail when database qualifier on foreign key table db.ns.fk-table
 ::
-:: create table as of simple name as of now
+::  create table as of simple name as of now
 ++  test-create-table-08
   =/  expected
     :*  %create-table
@@ -944,7 +944,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table as of ns-qualified name as of datetime
+::  create table as of ns-qualified name as of datetime
 ++  test-create-table-09
   =/  expected
     :*  %create-table
@@ -971,7 +971,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table as of db-qualified name
+::  create table as of db-qualified name
 ++  test-create-table-10
   =/  expected
     :*  %create-table
@@ -998,7 +998,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: create table as of db-ns-qualified name
+::  create table as of db-ns-qualified name
 ++  test-create-table-11
   =/  expected
     :*  %create-table
@@ -1024,6 +1024,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
+::
+::  rejects a foreign key to a table in another database
 ++  test-fail-create-table-12
   =/  urql
     "create table my-table ".
@@ -1034,7 +1036,7 @@
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') urql)
 ::
-:: fail when database qualifier on foreign key table db..fk-table
+::  fail when database qualifier on foreign key table db..fk-table
 ++  test-fail-create-table-13
   =/  urql
     "create table my-table ".
@@ -1045,7 +1047,7 @@
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') urql)
 ::
-:: foreign key on delete set default
+::  foreign key on delete set default
 ++  test-create-table-14
   =/  fk
     :*  %foreign-key
@@ -1074,7 +1076,7 @@
         "primary key (col1) foreign key (col2) ".
         "references fk-table (col20) on delete set default"
 ::
-:: foreign key on update set default
+::  foreign key on update set default
 ++  test-create-table-15
   =/  fk
     :*  %foreign-key
@@ -1103,7 +1105,7 @@
         "primary key (col1) foreign key (col2) ".
         "references fk-table (col20) on update set default"
 ::
-:: foreign key on delete set default on update cascade
+::  foreign key on delete set default on update cascade
 ++  test-create-table-16
   =/  fk
     :*  %foreign-key
@@ -1133,7 +1135,7 @@
         "references fk-table (col20) ".
         "on delete set default on update cascade"
 ::
-:: foreign key on delete restrict on update restrict produces empty integrity list
+::  foreign key with RESTRICT actions gives an empty integrity list
 ++  test-create-table-17
   =/  fk
     :*  %foreign-key
@@ -1163,7 +1165,7 @@
         "references fk-table (col20) ".
         "on delete restrict on update restrict"
 ::
-:: as of date-time, leading zeros and no leading zeros
+::  as of date-time, leading zeros and no leading zeros
 ++  test-create-table-da-00
   =/  expected
     :*  %create-table
@@ -1194,7 +1196,7 @@
     !>  ~[expected expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: fail when no action keyword used (retired)
+::  fail when no action keyword used (retired)
 ++  test-fail-create-table-18
   =/  urql
     "create table my-table (col1 @t, col2 @p) ".
@@ -1295,7 +1297,7 @@
       name='foo'  alias=[~ 'T1']
       ==
 ::
-:: delete with predicate 2X
+::  delete with predicate 2X
 ++  test-delete-00
   =/  expected1  [%crud-txn ctes=~ body=[%delete [%delete scalars=~ table=foo-table ~ delete-pred]]]
   =/  expected2  [%crud-txn ctes=~ body=[%delete [%delete scalars=~ table=foobar-table ~ delete-pred2]]]
@@ -1304,7 +1306,7 @@
     !>  ~[expected1 expected2]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: delete with predicate as of now
+::  delete with predicate as of now
 ++  test-delete-01
   =/  expected  [%crud-txn ctes=~ body=[%delete [%delete scalars=~ table=foo-table ~ delete-pred]]]
   %+  expect-eq
@@ -1312,7 +1314,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "delete from foo as of now where foo=bar"
 ::
-:: delete with predicate as of ~2023.12.25..7.15.0..1ef5
+::  delete with predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-delete-02
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -1329,7 +1331,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "delete from foo as of ~2023.12.25..7.15.0..1ef5 where foo=bar"
 ::
-:: delete with predicate as of 5 seconds ago
+::  delete with predicate as of 5 seconds ago
 ++  test-delete-03
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -1346,7 +1348,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "delete from foo as of 5 seconds ago where foo=bar"
 ::
-:: delete with one cte and predicate
+::  delete with one cte and predicate
 ++  test-delete-04
   =/  expected  [%crud-txn ctes=~[cte-t1] body=[%delete [%delete scalars=~ table=foo-table ~ delete-pred]]]
   %+  expect-eq
@@ -1354,7 +1356,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "with (select *) as t1 delete from foo where foo=bar"
 ::
-:: delete with one cte and predicate as of now
+::  delete with one cte and predicate as of now
 ++  test-delete-05
   =/  expected  [%crud-txn ctes=~[cte-t1] body=[%delete [%delete scalars=~ table=foo-table ~ delete-pred]]]
   %+  expect-eq
@@ -1362,7 +1364,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "with (select *) as t1 delete from foo as of now where foo=bar"
 ::
-:: delete with one cte and predicate as of ~2023.12.25..7.15.0..1ef5
+::  delete with one cte and predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-delete-06
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1]
@@ -1380,7 +1382,7 @@
             "with (select *) as t1 delete from ".
             "foo as of ~2023.12.25..7.15.0..1ef5 where foo=bar"
 ::
-:: delete with one cte and predicate as of 5 seconds ago
+::  delete with one cte and predicate as of 5 seconds ago
 ++  test-delete-07
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1]
@@ -1398,7 +1400,7 @@
             "with (select *) as t1 delete from foo as of 5 seconds ago ".
             "where foo=bar"
 ::
-:: delete with two ctes and predicate
+::  delete with two ctes and predicate
 ++  test-delete-08
   =/  expected  [%crud-txn ctes=~[cte-t1 cte-foobar] body=[%delete [%delete scalars=~ table=foo-table ~ delete-pred]]]
   %+  expect-eq
@@ -1408,7 +1410,7 @@
             "(from foobar where col1=2 select col3, col4) as foobar ".
             "delete from foo where foo=bar"
 ::
-:: delete with two ctes and predicate as of now
+::  delete with two ctes and predicate as of now
 ++  test-delete-09
   =/  expected  [%crud-txn ctes=~[cte-t1 cte-foobar] body=[%delete [%delete scalars=~ table=foo-table ~ delete-pred]]]
   %+  expect-eq
@@ -1418,7 +1420,7 @@
             "(from foobar where col1=2 select col3, col4) as foobar ".
             "delete from foo as of now where foo=bar"
 ::
-:: delete with two ctes and predicate as of ~2023.12.25..7.15.0..1ef5
+::  delete with two ctes and predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-delete-10
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar]
@@ -1437,7 +1439,7 @@
             "(from foobar where col1=2 select col3, col4) as foobar ".
             "delete from foo as of ~2023.12.25..7.15.0..1ef5 where foo=bar"
 ::
-:: delete with two ctes and predicate as of 5 seconds ago
+::  delete with two ctes and predicate as of 5 seconds ago
 ++  test-delete-11
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar]
@@ -1456,7 +1458,7 @@
             "(from foobar where col1=2 select col3, col4) as foobar delete ".
             "from foo as of 5 seconds ago where foo=bar"
 ::
-:: delete with three ctes and predicate
+::  delete with three ctes and predicate
 ++  test-delete-12
   =/  expected  [%crud-txn ctes=~[cte-t1 cte-foobar cte-bar] body=[%delete [%delete scalars=~ foo-table ~ delete-pred]]]
   %+  expect-eq
@@ -1467,7 +1469,7 @@
             "(from bar where col1=col2 select col2) as bar ".
             "delete from foo where foo=bar"
 ::
-:: delete with three ctes and predicate as of now
+::  delete with three ctes and predicate as of now
 ++  test-delete-13
   =/  expected  [%crud-txn ctes=~[cte-t1 cte-foobar cte-bar] body=[%delete [%delete scalars=~ foo-table ~ delete-pred]]]
   %+  expect-eq
@@ -1478,7 +1480,7 @@
             "(from bar where col1=col2 select col2) as bar ".
             "delete from foo aS  Of    NOw where foo=bar"
 ::
-:: delete with three ctes and predicate as of ~2023.12.25..7.15.0..1ef5
+::  delete with three ctes and predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-delete-14
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar cte-bar]
@@ -1498,7 +1500,7 @@
             "(from bar where col1=col2 select col2) as bar ".
             "delete from foo as of ~2023.12.25..7.15.0..1ef5 where foo=bar"
 ::
-:: delete with three ctes and predicate as of 5 seconds ago
+::  delete with three ctes and predicate as of 5 seconds ago
 ++  test-delete-15
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar cte-bar]
@@ -1518,7 +1520,7 @@
             "(from bar where col1=col2 select col2) as bar ".
             "delete from foo as of 5 seconds ago where foo=bar"
 ::
-:: delete with 2 scalars, no cte
+::  delete with 2 scalars, no cte
 ++  test-delete-16
   =/  sc1  :*  %scalar
                name='add-10'
@@ -1552,7 +1554,7 @@
             "scalars add-10 col3 + 10 end add-20 col3 + 20 end ".
             "delete from foo where foo=bar"
 ::
-:: delete with 2 scalars and 1 cte
+::  delete with 2 scalars and 1 cte
 ++  test-delete-17
   =/  sc1  :*  %scalar
                name='add-10'
@@ -1587,8 +1589,7 @@
             "scalars add-10 col3 + 10 end add-20 col3 + 20 end ".
             "delete from foo where foo=bar"
 ::
-:: as of date-time and predicate date literal,
-:: leading zeros and no leading zeros
+::  DELETE AS OF and WHERE dates, with and without leading zeros
 ++  test-delete-da-00
   =/  pred  [%eq [column-foo ~ ~] [[%da ~2024.1.5] ~ ~]]
   =/  expected  :*  %crud-txn
@@ -1609,9 +1610,9 @@
             "delete from foo as of ~2023.1.5..7.5.9..1ef5 ".
             "where foo = ~2024.1.5"
 ::
-:: drop database
+::  drop database
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters, force db.name, name
+::  tests 1, 2, 3, 5, and extra whitespace characters, force db.name, name
 ++  test-drop-database-1
   =/  expected1  [%drop-database name='name' force=%.n]
   =/  expected2  [%drop-database name='name' force=%.y]
@@ -1621,21 +1622,21 @@
         "droP  Database  name;".
         "droP \0d\09 DataBase FORce  \0a name"
 ::
-:: leading and trailing whitespace characters, end delimiter not required on single, force name
+::  leading and trailing whitespace; single command needs no ;, FORCE name
 ++  test-drop-database-2
   %+  expect-eq
     !>  ~[[%drop-database name='name' force=%.y]]
     !>  %-  parse:parse(default-database 'other-db')
         "   \09drOp\0d\09  dAtabaSe\0a force name "
 ::
-:: fail when database is not a term
+::  fail when database is not a term
 ++  test-fail-drop-database-3
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP DATABASE nAme")
 ::
-:: drop index
+::  drop index
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters, db.ns.name, db..name
+::  tests 1, 2, 3, 5, and extra whitespace characters, db.ns.name, db..name
 ++  test-drop-index-1
   =/  expected1
     :*  %drop-index  name='my-index'
@@ -1659,7 +1660,7 @@
         "droP  inDex my-index On db.ns.name;".
         "droP  index my-index oN \0a db..name"
 ::
-:: leading and trailing whitespace characters, end delimiter not required on single, ns.name
+::  leading and trailing whitespace; single command needs no ;, ns.name
 ++  test-drop-index-2
   %+  expect-eq
     !>  :~  :*  %drop-index  name='my-index'
@@ -1675,39 +1676,39 @@
         "   \09drop\0d\09  index\0d ".
         "my-index \0a On ns.name   "
 ::
-:: :: fail when database qualifier is not a term
+::  :: fail when database qualifier is not a term
 ++  test-fail-drop-index-3
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "DROP index my-index on Db.ns.name"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-drop-index-4
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "DROP index my-index on Db.ns.name"
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-drop-index-5
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "DROP index my-index on db.nS.name"
 ::
-:: fail when index name is not a term
+::  fail when index name is not a term
 ++  test-fail-drop-index-6
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "DROP index my-index on db.ns.nAme"
 ::
-:: fail when index name is qualified with ship
+::  fail when index name is qualified with ship
 ++  test-fail-drop-index-7
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
       "DROP index my-index on ~zod.db.ns.nAme"
 ::
-:: drop namespace
+::  drop namespace
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters, force db.name, name
+::  tests 1, 2, 3, 5, and extra whitespace characters, force db.name, name
 ++  test-drop-namespace-00
   =/  expected1
     :*  %drop-namespace  database-name='db'
@@ -1723,7 +1724,7 @@
         "droP  Namespace  db.name;".
         "droP \0d\09 Namespace FORce  \0a name"
 ::
-:: leading and trailing whitespace characters, end delimiter not required on single, force name
+::  leading and trailing whitespace; single command needs no ;, FORCE
 ++  test-drop-namespace-01
   =/  expected
     :*  %drop-namespace  database-name='other-db'
@@ -1734,7 +1735,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "   \09drOp\0d\09  naMespace\0a force name "
 ::
-:: db.name
+::  db.name
 ++  test-drop-namespace-02
   %+  expect-eq
     !>  ~[[%drop-namespace database-name='db' name='name' force=%.n as-of=~]]
@@ -1813,14 +1814,14 @@
         "drop namespace force ns1 ".
         "as of 5 seconds ago"
 ::
-:: db name as of now
+::  db name as of now
 ++  test-drop-namespace-09
   %+  expect-eq
     !>  ~[[%drop-namespace database-name='db1' name='ns1' force=%.n as-of=~]]
     !>  %-  parse:parse(default-database 'other-db')
         "drop namespace db1.ns1 as of now"
 ::
-:: db name as of date
+::  db name as of date
 ++  test-drop-namespace-10
   =/  expected
     :*  %drop-namespace  database-name='db1'
@@ -1833,7 +1834,7 @@
         "drop namespace db1.ns1 ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: db name as of 5 seconds ago
+::  db name as of 5 seconds ago
 ++  test-drop-namespace-11
   =/  expected
     :*  %drop-namespace  database-name='db1'
@@ -1846,14 +1847,14 @@
         "drop namespace db1.ns1 ".
         "as of 5 seconds ago"
 ::
-:: force db name as of now
+::  force db name as of now
 ++  test-drop-namespace-12
   %+  expect-eq
     !>  ~[[%drop-namespace database-name='db1' name='ns1' force=%.y as-of=~]]
     !>  %-  parse:parse(default-database 'other-db')
         "drop namespace force db1.ns1 as of now"
 ::
-:: force db name as of ~2023.12.25..7.15.0..1ef5
+::  force db name as of ~2023.12.25..7.15.0..1ef5
 ++  test-drop-namespace-13
   =/  expected
     :*  %drop-namespace  database-name='db1'
@@ -1866,7 +1867,7 @@
         "drop namespace force db1.ns1 ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: force db name as of 15 minutes ago
+::  force db name as of 15 minutes ago
 ++  test-drop-namespace-14
   =/  expected
     :*  %drop-namespace  database-name='db1'
@@ -1879,7 +1880,7 @@
         "drop namespace force db1.ns1 ".
         "as of 15 minutes ago"
 ::
-:: as of date-time, leading zeros and no leading zeros
+::  as of date-time, leading zeros and no leading zeros
 ++  test-drop-namespace-da-00
   =/  expected
     :*  %drop-namespace  database-name='other-db'
@@ -1892,19 +1893,19 @@
         "drop namespace ns1 as of ~2023.01.05..07.05.09..1ef5; ".
         "drop namespace ns1 as of ~2023.1.5..7.5.9..1ef5"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-drop-namespace-15
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP NAMESPACE Db.name")
 ::
-:: fail when namespace is not a term
+::  fail when namespace is not a term
 ++  test-fail-drop-namespace-16
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP NAMESPACE nAme")
 ::
-:: drop table
+::  drop table
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters
+::  tests 1, 2, 3, 5, and extra whitespace characters
 ++  test-drop-table-00
   =/  qt
     :*  %qualified-table  ship=~
@@ -1921,7 +1922,7 @@
         "droP  table FORce db.ns.name;".
         "droP  table  \0a db.ns.name"
 ::
-:: leading and trailing whitespace characters, end delimiter not required on single, force db..name
+::  leading and trailing whitespace; single command needs no ;, FORCE db..
 ++  test-drop-table-01
   =/  expected
     :*  %drop-table
@@ -1936,7 +1937,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "   \09drop\0d\09  table\0aforce db..name "
 ::
-:: db..name
+::  db..name
 ++  test-drop-table-02
   =/  expected
     :*  %drop-table
@@ -1951,7 +1952,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop table db..name"
 ::
-:: force ns.name
+::  force ns.name
 ++  test-drop-table-03
   =/  expected
     :*  %drop-table
@@ -1966,7 +1967,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop table force ns.name"
 ::
-:: ns.name
+::  ns.name
 ++  test-drop-table-04
   =/  expected
     :*  %drop-table
@@ -1981,7 +1982,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop table ns.name"
 ::
-:: force name
+::  force name
 ++  test-drop-table-05
   =/  expected
     :*  %drop-table
@@ -1996,7 +1997,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "DROP table FORCE name"
 ::
-:: name
+::  name
 ++  test-drop-table-06
   =/  expected
     :*  %drop-table
@@ -2011,7 +2012,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "DROP table name"
 ::
-:: force db.ns.name as of now
+::  force db.ns.name as of now
 ++  test-drop-table-07
   =/  expected
     :*  %drop-table
@@ -2026,7 +2027,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop table force db.ns.name as of now"
 ::
-:: force db..name as of date
+::  force db..name as of date
 ++  test-drop-table-08
   =/  expected
     :*  %drop-table
@@ -2043,7 +2044,7 @@
         "drop table force db..name ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: force ns.name as of weeks ago
+::  force ns.name as of weeks ago
 ++  test-drop-table-09
   =/  expected
     :*  %drop-table
@@ -2060,7 +2061,7 @@
         "drop table force ns.name ".
         "as of 10 weeks ago"
 ::
-:: name as of now
+::  name as of now
 ++  test-drop-table-10
   =/  expected
     :*  %drop-table
@@ -2075,7 +2076,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop table db.ns.name as of now"
 ::
-:: db..name as of date
+::  db..name as of date
 ++  test-drop-table-11
   =/  expected
     :*  %drop-table
@@ -2092,7 +2093,7 @@
         "drop table db..name ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: name as of weeks ago
+::  name as of weeks ago
 ++  test-drop-table-12
   =/  expected
     :*  %drop-table
@@ -2108,7 +2109,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop table name as of 10 weeks ago"
 ::
-:: as of date-time, leading zeros and no leading zeros
+::  as of date-time, leading zeros and no leading zeros
 ++  test-drop-table-da-00
   =/  expected
     :*  %drop-table
@@ -2125,29 +2126,29 @@
         "drop table force db..name as of ~2023.01.05..07.05.09..1ef5; ".
         "drop table force db..name as of ~2023.1.5..7.5.9..1ef5"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-drop-table-13
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP table Db.ns.name")
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-drop-table-14
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP table db.nS.name")
 ::
-:: fail when table name is not a term
+::  fail when table name is not a term
 ++  test-fail-drop-table-15
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP table db.ns.nAme")
 ::
-:: fail when table name is qualified with ship
+::  fail when table name is qualified with ship
 ++  test-fail-drop-table-16
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP table ~zod.db.ns.name")
 ::
-:: drop view
+::  drop view
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters
+::  tests 1, 2, 3, 5, and extra whitespace characters
 ++  test-drop-view-1
   =/  qt
     :*  %qualified-table  ship=~
@@ -2162,7 +2163,7 @@
         "droP  View FORce db.ns.name;".
         "droP  View  \0a db.ns.name"
 ::
-:: leading and trailing whitespace characters, end delimiter not required on single, force db..name
+::  leading and trailing whitespace; single command needs no ;, FORCE db..
 ++  test-drop-view-2
   =/  expected
     :*  %drop-view
@@ -2178,7 +2179,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "   \09drop\0d\09  vIew\0aforce db..name "
 ::
-:: db..name
+::  db..name
 ++  test-drop-view-3
   =/  expected
     :*  %drop-view
@@ -2194,7 +2195,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop view db..name"
 ::
-:: force ns.name
+::  force ns.name
 ++  test-drop-view-4
   =/  expected
     :*  %drop-view
@@ -2210,7 +2211,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop view force ns.name"
 ::
-:: ns.name
+::  ns.name
 ++  test-drop-view-5
   =/  expected
     :*  %drop-view
@@ -2226,7 +2227,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "drop view ns.name"
 ::
-:: force name
+::  force name
 ++  test-drop-view-6
   =/  expected
     :*  %drop-view
@@ -2242,7 +2243,7 @@
     !>  %-  parse:parse(default-database 'other-db')
         "DROP VIEW FORCE name"
 ::
-:: name
+::  name
 ++  test-drop-view-7
   =/  expected
     :*  %drop-view
@@ -2258,29 +2259,29 @@
     !>  %-  parse:parse(default-database 'other-db')
         "DROP VIEW name"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-drop-view-8
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP VIEW Db.ns.name")
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-drop-view-9
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP VIEW db.nS.name")
 ::
-:: fail when view name is not a term
+::  fail when view name is not a term
 ++  test-fail-drop-view-10
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP VIEW db.ns.nAme")
 ::
-:: fail when view name is qualified with ship
+::  fail when view name is qualified with ship
 ++  test-fail-drop-view-11
   %-  expect-fail
   |.  (parse:parse(default-database 'other-db') "DROP view ~zod.db.ns.name")
 ::
-:: truncate table
+::  truncate table
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters
+::  tests 1, 2, 3, 5, and extra whitespace characters
 ++  test-truncate-table-01
   =/  expected1
     :*  %truncate-table
@@ -2306,7 +2307,7 @@
         "~zod.db.ns.name\0a; ".
         "truncate table ~sampel-palnet.db..name"
 ::
-:: leading and trailing whitespace characters, end delimiter not required on single, db.ns.name
+::  leading and trailing whitespace; single command needs no ;, db.ns.name
 ++  test-truncate-table-02
   =/  expected
     :*  %truncate-table
@@ -2321,7 +2322,7 @@
     !>  %-  parse:parse(default-database 'dummy')
         "   \09truncate\0d\09  TaBle\0a db.ns.name "
 ::
-:: db..name
+::  db..name
 ++  test-truncate-table-03
   =/  expected
     :*  %truncate-table
@@ -2336,7 +2337,7 @@
     !>  %-  parse:parse(default-database 'dummy')
         "truncate table db..name"
 ::
-:: ns.name
+::  ns.name
 ++  test-truncate-table-04
   =/  expected
     :*  %truncate-table
@@ -2351,7 +2352,7 @@
     !>  %-  parse:parse(default-database 'dummy')
         "truncate table ns.name"
 ::
-:: name
+::  name
 ++  test-truncate-table-05
   =/  expected
     :*  %truncate-table
@@ -2366,7 +2367,7 @@
     !>  %-  parse:parse(default-database 'dummy')
         "truncate table name"
 ::
-:: truncate as of now
+::  truncate as of now
 ++  test-truncate-table-06
   =/  expected
     :*  %truncate-table
@@ -2381,7 +2382,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "truncate table tbl1 as of now"
 ::
-:: utruncate as of ~2023.12.25..7.15.0..1ef5
+::  utruncate as of ~2023.12.25..7.15.0..1ef5
 ++  test-truncate-table-07
   =/  expected
     :*  %truncate-table
@@ -2397,7 +2398,7 @@
         "truncate table tbl1 ".
         "as of ~2023.12.25..7.15.0..1ef5"
 ::
-:: truncate as of 4 seconds ago
+::  truncate as of 4 seconds ago
 ++  test-truncate-table-08
   =/  expected
     :*  %truncate-table
@@ -2412,7 +2413,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "truncate table tbl1 as of 4 seconds ago"
 ::
-:: as of date-time, leading zeros and no leading zeros
+::  as of date-time, leading zeros and no leading zeros
 ++  test-truncate-table-da-00
   =/  expected
     :*  %truncate-table
@@ -2428,27 +2429,27 @@
         "truncate table tbl1 as of ~2023.01.05..07.05.09..1ef5; ".
         "truncate table tbl1 as of ~2023.1.5..7.5.9..1ef5"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-truncate-table-01
   %-  expect-fail
   |.  (parse:parse(default-database 'dummy') "truncate table Db.ns.name")
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-truncate-table-02
   %-  expect-fail
   |.  (parse:parse(default-database 'dummy') "truncate table db.nS.name")
 ::
-:: fail when table name is not a term
+::  fail when table name is not a term
 ++  test-fail-truncate-table-03
   %-  expect-fail
   |.  (parse:parse(default-database 'dummy') "truncate table db.ns.nAme")
 ::
-:: fail when table name is not a term
+::  fail when table name is not a term
 ++  test-fail-truncate-table-04
   %-  expect-fail
   |.  (parse:parse(default-database 'dummy') "truncate table db.ns.nAme")
 ::
-:: fail when ship is invalid
+::  fail when ship is invalid
 ++  test-fail-truncate-table-05
   %-  expect-fail
   |.  %-  parse:parse(default-database 'dummy')
@@ -2898,8 +2899,8 @@
   %+  expect-eq
     !>  ~[[%crud-txn ctes=~ body=[%query query]]]
     !>  (parse:parse(default-database 'db1') select)
-::::
-::::  , top, mixed all, object all, object alias all, column, aliased column, no whitespace
+::
+::  TOP, mixed *, object.*, alias.*, column and aliased column, no whitespace
 ++  test-select-13
   =/  select  "from t1 T1 select top 10  db..t1.*,foo as foobar,bar,*,T1.* ".
               "order by T1.bar asc, 12"
@@ -2920,49 +2921,50 @@
     !>  ~[[%crud-txn ctes=~ body=[%query query]]]
     !>  (parse:parse(default-database 'db1') select)
 
-:: fail top, no top parameter, trailing whitespace
+::
+::  fail top, no top parameter, trailing whitespace
 ++  test-fail-select-16
     =/  select  "select top   * "
     %-  expect-fail
     |.  (parse:parse(default-database 'db1') select)
 ::
-:: fail top, no column crud-txn, trailing whitespace
+::  fail top, no column crud-txn, trailing whitespace
 ++  test-fail-select-01
     =/  select  "select top 10   "
     %-  expect-fail
     |.  (parse:parse(default-database 'db1') select)
 ::
-:: fail top, no column crud-txn, trailing whitespace
+::  fail top, no column crud-txn, trailing whitespace
 ++  test-fail-select-02
     =/  select  "select top 10    "
     %-  expect-fail
     |.  (parse:parse(default-database 'db1') select)
 ::
-:: fail top, no top parameter, trailing whitespace
+::  fail top, no top parameter, trailing whitespace
 ++  test-fail-select-03
     =/  select  "select top   * "
     %-  expect-fail
     |.  (parse:parse(default-database 'db1') select)
 ::
-:: fail top, no top parameter
+::  fail top, no top parameter
 ++  test-fail-select-04
     =/  select  "select top   *"
     %-  expect-fail
     |.  (parse:parse(default-database 'db1') select)
 ::
-:: fail no column crud-txn, trailing whitespace
+::  fail no column crud-txn, trailing whitespace
 ++  test-fail-select-05
     =/  select  "select         "
     %-  expect-fail
     |.  (parse:parse(default-database 'db1') select)
 ::
-:: fail top, no column crud-txn
+::  fail top, no column crud-txn
 ++  test-fail-select-06
     =/  select  "select top 10"
     %-  expect-fail
     |.  (parse:parse(default-database 'db1') select)
 ::
-:: fail no column crud-txn
+::  fail no column crud-txn
 ++  test-fail-select-07
     =/  select  "select"
     %-  expect-fail
@@ -3078,8 +3080,7 @@
     !>  ~[[%crud-txn ctes=~ body=[%query query]]]
     !>  (parse:parse(default-database 'db1') select)
 ::
-::  order by of the last query of a set query orders the combined result;
-::  an earlier query may have TOP with its own order by
+::  a set query's last ORDER BY sorts the result; an earlier TOP has its own
 ++  test-order-by-04
   =/  select  "FROM foo SELECT TOP 2 * ORDER BY 1 UNION ".
               "FROM bar SELECT * ORDER BY col DESC, 2"
@@ -3161,7 +3162,7 @@
 ++  upd-col4  [%qualified-column foo-table name='col4' alias=~]
 ++  unqlf-2   [%unqualified-column name=%col2 alias=~]
 ::
-:: update with cord-like literal forms
+::  update with cord-like literal forms
 ++  test-update-cord-literal-forms-00
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3183,7 +3184,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo set col1='foo', col2=%foo, col3=~.foo-bar"
 ::
-:: update one column, no predicate
+::  update one column, no predicate
 ++  test-update-00
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3202,7 +3203,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo set col1='hello'"
 ::
-:: update one column, no predicate as of now
+::  update one column, no predicate as of now
 ++  test-update-01
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3221,7 +3222,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo as of now set col1='hello'"
 ::
-:: update one column, no predicate as of ~2023.12.25..7.15.0..1ef5
+::  update one column, no predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-update-02
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3240,7 +3241,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo as of ~2023.12.25..7.15.0..1ef5 set col1='hello'"
 ::
-:: update one column, no predicate as of 4 seconds ago
+::  update one column, no predicate as of 4 seconds ago
 ++  test-update-03
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3259,7 +3260,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo as of 4 seconds ago set col1='hello'"
 ::
-:: update two columns, no predicate
+::  update two columns, no predicate
 ++  test-update-04
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3278,7 +3279,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo set col1=col2, col3 = 'hello'"
 ::
-:: update three columns, no predicate, end of command marker
+::  update three columns, no predicate, end of command marker
 ++  test-update-04a
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3302,7 +3303,7 @@
                   "                    col3=44, ".
                   "                    col4=DEFAULT; "
 ::
-:: update two columns, no predicate as of now
+::  update two columns, no predicate as of now
 ++  test-update-05
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3321,7 +3322,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo as of now set col1=col2, col3 = 'hello'"
 ::
-:: update two columns, no predicate as of ~2023.12.25..7.15.0..1ef5
+::  update two columns, no predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-update-06
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3341,7 +3342,7 @@
             "update foo as of ~2023.12.25..7.15.0..1ef5 ".
             "set col1=col2, col3 = 'hello'"
 ::
-:: update two columns, no predicate as of 4 seconds ago
+::  update two columns, no predicate as of 4 seconds ago
 ++  test-update-07
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3360,7 +3361,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo as of 4 seconds ago set col1=col2, col3 = 'hello'"
 ::
-:: update two columns, with predicate
+::  update two columns, with predicate
 ++  test-update-08
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3379,7 +3380,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "update foo set col1=col2, col3 = 'hello' where 1 = 1 and col2 = 4"
 ::
-:: update two columns, with predicate as of now
+::  update two columns, with predicate as of now
 ++  test-update-09
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3399,7 +3400,7 @@
             "update foo as of now set col1=col2, col3 = 'hello' ".
             "where 1 = 1 and col2 = 4"
 ::
-:: update two columns, with predicate as of ~2023.12.25..7.15.0..1ef5
+::  update two columns, with predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-update-10
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3419,7 +3420,7 @@
             "update foo as of ~2023.12.25..7.15.0..1ef5 ".
             "set col1=col2, col3 = 'hello' where 1 = 1 and col2 = 4"
 ::
-:: update two columns, with predicate as of 4 seconds ago
+::  update two columns, with predicate as of 4 seconds ago
 ++  test-update-11
   =/  expected  :*  %crud-txn
                     ctes=~
@@ -3439,7 +3440,7 @@
             "update foo as of 4 seconds ago set col1=col2, col3 = 'hello' ".
             "where 1 = 1 and col2 = 4"
 ::
-:: update with one cte and predicate
+::  update with one cte and predicate
 ++  test-update-12
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1]
@@ -3459,7 +3460,7 @@
             "with (select *) as t1 update foo set col1=col2, col3 = 'hello' ".
             "where 1 = 1 and col2 = 4"
 ::
-:: update with one cte and predicate as of now
+::  update with one cte and predicate as of now
 ++  test-update-13
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1]
@@ -3479,7 +3480,7 @@
             "with (select *) as t1 update foo as of now ".
             "set col1=col2, col3 = 'hello' where 1 = 1 and col2 = 4"
 ::
-:: update with one cte and predicate as of ~2023.12.25..7.15.0..1ef5
+::  update with one cte and predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-update-14
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1]
@@ -3500,7 +3501,7 @@
             "set col1=col2, col3 = 'hello' ".
             "where 1 = 1 and col2 = 4"
 ::
-:: update with one cte and predicate as of 4 seconds ago
+::  update with one cte and predicate as of 4 seconds ago
 ++  test-update-15
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1]
@@ -3521,9 +3522,7 @@
             "set col1=col2, col3 = 'hello' ".
             "where 1 = 1 and col2 = 4"
 ::
-:: update with three ctes and predicate
-:: if we remove the from statements after the with the test passes
-:: with the parse-scalar rule present
+::  UPDATE with three CTEs and a predicate
 ++  test-update-16
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar cte-bar]
@@ -3545,7 +3544,7 @@
             "(from bar where col1=col2 select col2) as bar ".
             "update foo set col1=col2, col3 = 'hello' where 1 = 1 and col2 = 4"
 ::
-:: update with three ctes and predicate as of now
+::  update with three ctes and predicate as of now
 ++  test-update-17
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar cte-bar]
@@ -3568,7 +3567,7 @@
             "update foo as of now set col1=col2, col3 = 'hello' ".
             "where 1 = 1 and col2 = 4"
 ::
-:: update with three ctes and predicate as of ~2023.12.25..7.15.0..1ef5
+::  update with three ctes and predicate as of ~2023.12.25..7.15.0..1ef5
 ++  test-update-18
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar cte-bar]
@@ -3591,7 +3590,7 @@
             "update foo as of ~2023.12.25..7.15.0..1ef5 ".
             "set col1=col2, col3 = 'hello' where 1 = 1 and col2 = 4"
 ::
-:: update with three ctes and predicate as of 4 seconds ago
+::  update with three ctes and predicate as of 4 seconds ago
 ++  test-update-19
   =/  expected  :*  %crud-txn
                     ctes=~[cte-t1 cte-foobar cte-bar]
@@ -3614,7 +3613,7 @@
             "update foo as of 4 seconds ago set col1=col2, col3 = 'hello' ".
             "where 1 = 1 and col2 = 4"
 ::
-:: update with 2 scalars, no cte
+::  update with 2 scalars, no cte
 ++  test-update-20
   =/  sc1  :*  %scalar
                name='add-10'
@@ -3650,7 +3649,7 @@
             "scalars add-10 col3 + 10 end add-20 col3 + 20 end ".
             "update foo set col1='hello' where 1 = 1 and col2 = 4"
 ::
-:: update with 2 scalars and 1 cte
+::  update with 2 scalars and 1 cte
 ++  test-update-21
   =/  sc1  :*  %scalar
                name='add-10'
@@ -3687,8 +3686,7 @@
             "scalars add-10 col3 + 10 end add-20 col3 + 20 end ".
             "update foo set col1='hello' where 1 = 1 and col2 = 4"
 ::
-:: as of date-time, set date literals, and predicate date literal,
-:: leading zeros and no leading zeros
+::  UPDATE AS OF, SET and WHERE dates, with and without leading zeros
 ++  test-update-da-00
   =/  pred  [%eq [upd-col2 ~ ~] [[%da ~2024.1.5] ~ ~]]
   =/  expected  :*  %crud-txn
@@ -3715,7 +3713,7 @@
             "set col1=~2024.1.5, col2=~2024.1.5..7.5.9 ".
             "where col2 = ~2024.1.5"
 ::
-:: selected date literals, leading zeros and no leading zeros
+::  selected date literals, leading zeros and no leading zeros
 ++  test-select-da-00
   =/  query
     :*  %query  from=~  scalars=~
@@ -3873,8 +3871,9 @@
 ::    !>  ~[expected]
 ::    !>  (parse:parse(default-database 'db1') query)
 ::
-:: block comment
+::  block comment
 ::
+::  an empty script parses to no commands
 ++  test-block-cmnt-00
   %+  expect-eq
     !>  ~
@@ -3884,10 +3883,13 @@
 ++  m-cmnt-2  "\0a/* linea\0a  lineb \0a linec \0a*/"
 ++  m-cmnt-3  "\0a/* linea1 \0a lineb2 \0a linec3 \0a*/"
 ::
+::  a lone block comment parses to no commands
 ++  test-block-cmnt-01
   %+  expect-eq
     !>  ~
     !>  %-  parse:parse(default-database 'other-db')  %-  zing  ~[m-cmnt-1]
+::
+::  block comments before, inside the first command, and at the end
 ++  test-block-cmnt-02
   =/  expected1  [%create-namespace database-name='other-db' name='ns1' as-of=~]
   =/  expected2  [%create-namespace database-name='db1' name='db1-ns1' as-of=~]
@@ -3903,6 +3905,8 @@
                               "cReate namesPace db1.db1-ns1\0a"
                               m-cmnt-3
                               ==
+::
+::  block comments inside the first command, before ; and between commands
 ++  test-block-cmnt-03
   =/  expected1  [%create-namespace database-name='other-db' name='ns1' as-of=~]
   =/  expected2  [%create-namespace database-name='db1' name='db1-ns1' as-of=~]
@@ -3918,6 +3922,8 @@
                               m-cmnt-3
                               "cReate namesPace db1.db1-ns1\0a"
                               ==
+::
+::  a block comment before the script and two before ;
 ++  test-block-cmnt-04
   =/  expected1  [%create-namespace database-name='other-db' name='ns1' as-of=~]
   =/  expected2  [%create-namespace database-name='db1' name='db1-ns1' as-of=~]
@@ -3933,6 +3939,8 @@
                               "; \0a"
                               "cReate namesPace db1.db1-ns1\0a"
                               ==
+::
+::  block comments before ;, between commands and at the end
 ++  test-block-cmnt-05
   =/  expected1  [%create-namespace database-name='other-db' name='ns1' as-of=~]
   =/  expected2  [%create-namespace database-name='db1' name='db1-ns1' as-of=~]
@@ -3948,6 +3956,8 @@
                               "cReate namesPace db1.db1-ns1\0a"
                               m-cmnt-3
                               ==
+::
+::  block comments before ;, between commands and at the end, no newlines
 ++  test-block-cmnt-06
   =/  expected1  [%create-namespace database-name='other-db' name='ns1' as-of=~]
   =/  expected2  [%create-namespace database-name='db1' name='db1-ns1' as-of=~]
@@ -3963,6 +3973,8 @@
                               "cReate namesPace db1.db1-ns1"
                               m-cmnt-3
                               ==
+::
+::  line comments start anywhere on a line; block comments span lines
 ++  test-block-cmnt-07
   %+  expect-eq
     !>  ~[[%create-database database-name='db3' as-of=~]]
@@ -4011,6 +4023,7 @@
 ++  t2  [%crud-txn ctes=~ body=[%query q2]]
 ++  t3  [%crud-txn ctes=~ body=[%query q3]]
 ::
+::  comment markers inside quoted cords are text
 ++  test-block-cmnt-08
   %+  expect-eq
     !>  ~[t1 t2 t3]
@@ -4061,23 +4074,32 @@
 ++  t3a  [%crud-txn ctes=~ body=[%query q3a]]
 ++  t3b  [%crud-txn ctes=~ body=[%query q3b]]
 ::
+::  an empty script parses to no commands
 ++  test-line-cmnt-00
   %+  expect-eq
     !>  ~
     !>  %-  parse:parse(default-database 'other-db')  ~
+::
+::  a lone line comment parses to no commands
 ++  test-line-cmnt-01
   %+  expect-eq
     !>  ~
     !>  %-  parse:parse(default-database 'other-db')  %-  zing  ~["::line cmnt"]
+::
+::  a line comment on the line after a command
 ++  test-line-cmnt-02
   %+  expect-eq
     !>  ~[[%create-namespace database-name='db1' name='ns1' as-of=~]]
     !>  %-  parse:parse(default-database 'db1')
         "create namespace ns1 \0a::line cmnt"
+::
+::  a line comment after a command on its line
 ++  test-line-cmnt-03
   %+  expect-eq
     !>  ~[[%create-namespace database-name='db1' name='ns1' as-of=~]]
     !>  (parse:parse(default-database 'db1') "create namespace ns1 ::line cmnt")
+::
+::  :: after a cord ends the first of three SELECT lines
 ++  test-line-cmnt-04
   %+  expect-eq
     !>  ~[t1a t2 t3]
@@ -4091,6 +4113,8 @@
                 "select ' *\2f ', ' :: ', '\2f\2a', '*\2f', '::', ' \2f\2a '"
                 m-cmnt-3
                 ==
+::
+::  :: directly after a cord ends the second SELECT line
 ++  test-line-cmnt-05
   %+  expect-eq
     !>  ~[t1 t2a t3]
@@ -4104,6 +4128,8 @@
                 "select ' *\2f ', ' :: ', '\2f\2a', '*\2f', '::', ' \2f\2a '"
                 m-cmnt-3
                 ==
+::
+::  :: after a cord ends the third SELECT line
 ++  test-line-cmnt-06
   %+  expect-eq
     !>  ~[t1 t2 t3a]
@@ -4117,6 +4143,8 @@
                 "select ' *\2f ', ' :: ', '\2f\2a', '*\2f' ::, ' \2f\2a '"
                 m-cmnt-3
                 ==
+::
+::  :: after cords ends the second and third SELECT lines
 ++  test-line-cmnt-07
   %+  expect-eq
     !>  ~[t1 t2a t3b]
@@ -4128,9 +4156,9 @@
                 "select ' *\2f '  :: ', '\2f\2a', '*\2f', '::', ' \2f\2a '"
                 ==
 ::
-:: cte validation
+::  cte validation
 ::
-:: cte columns may appear in a select list outside the from clause
+::  cte columns may appear in a select list outside the from clause
 ++  test-cte-column-select-00
   =/  first-cte-query
     :*  %query
@@ -4178,7 +4206,7 @@
         "FROM foo2 ".
         "SELECT col3, col4, first.col1, first.col2 AS my-col2"
 ::
-:: cte columns may be re-selected by later ctes and re-referenced with aliases
+::  cte columns may be re-selected by later ctes and re-referenced with aliases
 ++  test-cte-column-select-01
   =/  first-cte-query
     :*  %query
@@ -4299,6 +4327,7 @@
       select-all-columns
       ~
       ==
+::
 ::  UNION: basic two-query union
 ++  test-set-op-union-00
   =/  expected
@@ -4312,6 +4341,7 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') "FROM foo SELECT * UNION FROM bar SELECT *")
+::
 ::  UNION: mixed case keyword
 ++  test-set-op-union-01
   =/  expected
@@ -4325,6 +4355,7 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') "FROM foo SELECT * uNiOn FROM bar SELECT *")
+::
 ::  EXCEPT
 ++  test-set-op-except-00
   =/  expected
@@ -4338,6 +4369,7 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') "FROM foo SELECT * EXCEPT FROM bar SELECT *")
+::
 ::  INTERSECT
 ++  test-set-op-intersect-00
   =/  expected
@@ -4351,6 +4383,7 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') "FROM foo SELECT * INTERSECT FROM bar SELECT *")
+::
 ::  DIVIDED BY (mixed case)
 ++  test-set-op-divided-by-00
   =/  expected
@@ -4364,6 +4397,7 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') "FROM foo SELECT * DiViDeD bY FROM bar SELECT *")
+::
 ::  DIVIDED BY WITH REMAINDER
 ++  test-set-op-divide-with-remainder-00
   =/  expected
@@ -4377,6 +4411,7 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') "FROM foo SELECT * DIVIDED BY WITH REMAINDER FROM bar SELECT *")
+::
 ::  Three-query chain: q1 UNION q2 EXCEPT q3
 ++  test-set-op-chain-00
   =/  expected
@@ -4393,6 +4428,7 @@
     !>  ~[expected]
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT * UNION FROM bar SELECT * EXCEPT FROM baz SELECT *"
+::
 ::  CTE with set-op body: WITH (q1 UNION q2) AS cte FROM cte SELECT *
 ++  test-set-op-cte-union-00
   =/  cte-body=cte-body:ast
@@ -4427,6 +4463,7 @@
     !>  ~[expected]
     !>  %-  parse:parse(default-database 'db1')
             "WITH (FROM foo SELECT * UNION FROM bar SELECT *) AS u1 FROM u1 SELECT *"
+::
 ::  DIVIDED BY: lower case, extra whitespace and newline between keywords
 ++  test-set-op-divided-by-01
   =/  expected
@@ -4441,6 +4478,7 @@
     !>  ~[expected]
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT * divided  \0a by\0aFROM bar SELECT *"
+::
 ::  DIVIDED BY WITH REMAINDER: mixed case, extra whitespace, newlines
 ++  test-set-op-divide-with-remainder-01
   =/  expected
@@ -4456,6 +4494,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT * Divided\0aBy   wITh\0a  ReMainder ".
             "FROM bar SELECT *"
+::
 ::  DIVIDED BY with column lists on dividend and divisor
 ++  test-set-op-divided-by-02
   =/  dividend
@@ -4494,6 +4533,7 @@
     !>  ~[expected]
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT col1, col2 DIVIDED BY FROM bar SELECT col2"
+::
 ::  DIVIDED BY WITH REMAINDER with column lists on dividend and divisor
 ++  test-set-op-divide-with-remainder-02
   =/  dividend
@@ -4533,6 +4573,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT col1, col2 ".
             "DIVIDED BY WITH REMAINDER FROM bar SELECT col2"
+::
 ::  DIVIDED BY a literal-only divisor without FROM
 ++  test-set-op-divided-by-03
   =/  dividend
@@ -4573,6 +4614,7 @@
     !>  ~[expected]
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT col1, col2 DIVIDED BY SELECT 'a' AS col2"
+::
 ::  literal-only dividend without FROM DIVIDED BY WITH REMAINDER
 ++  test-set-op-divide-with-remainder-03
   =/  dividend
@@ -4612,6 +4654,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "SELECT 'a' AS col1, 'b' AS col2 ".
             "DIVIDED BY WITH REMAINDER FROM bar SELECT col2"
+::
 ::  chain: q1 DIVIDED BY q2 UNION q3
 ++  test-set-op-chain-03
   =/  expected
@@ -4629,6 +4672,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT * DIVIDED BY FROM bar SELECT * ".
             "UNION FROM baz SELECT *"
+::
 ::  chain: q1 EXCEPT q2 DIVIDED BY WITH REMAINDER q3
 ++  test-set-op-chain-04
   =/  expected
@@ -4646,6 +4690,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT * EXCEPT FROM bar SELECT * ".
             "DIVIDED BY WITH REMAINDER FROM baz SELECT *"
+::
 ::  chain: q1 DIVIDED BY WITH REMAINDER q2 DIVIDED BY q3
 ++  test-set-op-chain-05
   =/  expected
@@ -4663,6 +4708,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo SELECT * DIVIDED BY WITH REMAINDER FROM bar SELECT * ".
             "DIVIDED BY FROM baz SELECT *"
+::
 ::  chain: q1 DIVIDED BY q2 INTERSECT q3 DIVIDED BY WITH REMAINDER q1
 ++  test-set-op-chain-06
   =/  expected
@@ -4682,6 +4728,7 @@
             "FROM foo SELECT * DIVIDED BY FROM bar SELECT * ".
             "INTERSECT FROM baz SELECT * ".
             "DIVIDED BY WITH REMAINDER FROM foo SELECT *"
+::
 ::  CTE with DIVIDED BY body
 ++  test-set-op-cte-divided-by-00
   =/  cte-body=cte-body:ast
@@ -4709,6 +4756,7 @@
     !>  %-  parse:parse(default-database 'db1')
             "WITH (FROM foo SELECT * DIVIDED BY FROM bar SELECT *) AS q1 ".
             "FROM q1 SELECT *"
+::
 ::  CTE with DIVIDED BY WITH REMAINDER body
 ++  test-set-op-cte-divide-with-remainder-00
   =/  cte-body=cte-body:ast
@@ -4792,21 +4840,20 @@
   |.  %-  parse:parse(default-database 'db1')
           "FROM foo SELECT * WITH REMAINDER FROM bar SELECT *"
 ::
-:: fail: cte name conflicts with from alias (case-insensitive)
+::  fail: cte name conflicts with from alias (case-insensitive)
 ++  test-fail-cte-alias-conflict-00
   %^  failon-parse  'db1'
                     "with (select *) as t1 from foo T1 select *"
                     'FROM alias conflicts with CTE name'
 ::
-:: fail: predicate column qualifier is not a known from alias or cte name
+::  fail: predicate column qualifier is not a known from alias or cte name
 ++  test-fail-cte-unknown-qualifier-01
   %^  failon-parse  'db1'
                     "with (select *) as t1 from foo where ".
                     "unknown.col = col1 select *"
                     (crip "table alias or CTE name 'unknown' is not defined")
 ::
-:: fail: predicate column qualifier matches cte name
-:: column not in cte select list
+::  rejects a CTE-qualified column the CTE does not select
 ++  test-fail-cte-column-not-in-cte-02
   %^  failon-parse  'db1'
                     "with (from foobar where col1 = col2 ".

@@ -867,6 +867,7 @@
   =^  mov  agent  (~(on-watch agent (bowl [run ~2000.1.1])) /server)
   (expect-eq !>(`(list card:agent:gall)`~) !>(mov))
 ::
+::  rejects a /server watch from a foreign ship
 ++  test-watch-server-foreign
   =|  run=@ud
   =/  bol  (bowl [run ~2000.1.1])
@@ -875,6 +876,7 @@
 ::
 ::  Create namespace
 ::
+::  CREATE NAMESPACE from a tape action
 ++  test-tape-create-ns
   =|  run=@ud
   =^  mov1  agent
@@ -899,6 +901,7 @@
           !>  expected-ns-dbs
           !>  server.state
 ::
+::  CREATE NAMESPACE from a command action
 ++  test-cmd-create-ns
   =|  run=@ud
   =^  mov1  agent
@@ -948,6 +951,7 @@
           !>  expected-1-col-dbs
           !>  server.state
 ::
+::  CREATE TABLE with one column from a tape action
 ++  test-tape-create-1-col-tbl
   =|  run=@ud
   =^  mov1  agent
@@ -974,6 +978,7 @@
           !>  expected-1-col-dbs
           !>  server.state
 ::
+::  CREATE TABLE with a two-column key from a command action
 ++  test-cmd-create-2-col-tbl
   =|  run=@ud
   =^  mov1  agent
@@ -1002,6 +1007,7 @@
           !>  expected-1-2-col-dbs
           !>  server.state
 ::
+::  CREATE TABLE with a two-column key from a tape action
 ++  test-tape-create-2-col-tbl
   =|  run=@ud
   =^  mov1  agent
@@ -1036,6 +1042,7 @@
           !>  expected-1-2-col-dbs
           !>  server.state
 ::
+::  two CREATE TABLEs in one command action
 ++  test-cmd-create-comb-2-col-tbl
   =|  run=@ud
   =^  mov1  agent
@@ -1067,6 +1074,7 @@
           !>  expected-2-col-dbs
           !>  server.state
 ::
+::  two CREATE TABLEs in one tape script
 ++  test-tape-create-comb-2-col-tbl
   =|  run=@ud
   =^  mov1  agent
@@ -1102,12 +1110,11 @@
           !>  expected-2-col-dbs
           !>  server.state
 
-:: to do: create table with foreign keys
+::  to do: create table with foreign keys
 ::        fail on referenced table does not exist
 ::        fail on referenced table columns not a unique key
 ::        fail on fk columns not in table def columns
 ::        fail on fk column auras do not match referenced column auras
-::
 ::
 ::  Drop table
 ::
@@ -1346,7 +1353,6 @@
         %+  expect-eq
           !>  expected-drop-1-col-dbs
           !>  server.state
-::
 ::
 ::  Truncate table
 ::

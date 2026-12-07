@@ -447,6 +447,7 @@
       result-abcd-chain
       ==
 ::
+::  CTE body is a UNION
 ++  test-set-op-cte-union-00
   =|  run=@ud
   %-  exec-0-1
@@ -466,6 +467,7 @@
       result-ab-union
       ==
 ::
+::  CTE body is an EXCEPT
 ++  test-set-op-cte-except-00
   =|  run=@ud
   %-  exec-0-1
@@ -485,6 +487,7 @@
       result-ab-except
       ==
 ::
+::  CTE body is an INTERSECT
 ++  test-set-op-cte-intersect-00
   =|  run=@ud
   %-  exec-0-1
@@ -610,6 +613,7 @@
               ==
       ==
 ::
+::  CTE body chains UNION, EXCEPT and INTERSECT
 ++  test-set-op-cte-chain-00
   =|  run=@ud
   %-  exec-0-1
@@ -635,6 +639,7 @@
       result-abcd-chain
       ==
 ::
+::  UNION with an empty left query
 ++  test-set-op-empty-00
   =|  run=@ud
   %-  exec-0-1
@@ -664,6 +669,7 @@
               ==
       ==
 ::
+::  UNION with an empty right query
 ++  test-set-op-empty-01
   =|  run=@ud
   %-  exec-0-1
@@ -693,6 +699,7 @@
               ==
       ==
 ::
+::  EXCEPT with an empty right query
 ++  test-set-op-empty-02
   =|  run=@ud
   %-  exec-0-1
@@ -722,6 +729,7 @@
               ==
       ==
 ::
+::  EXCEPT with an empty left query
 ++  test-set-op-empty-03
   =|  run=@ud
   %-  exec-0-1
@@ -740,6 +748,7 @@
       result-ab-empty
       ==
 ::
+::  INTERSECT with an empty left query
 ++  test-set-op-empty-04
   =|  run=@ud
   %-  exec-0-1
@@ -758,6 +767,7 @@
       result-ab-empty
       ==
 ::
+::  INTERSECT with an empty right query
 ++  test-set-op-empty-05
   =|  run=@ud
   %-  exec-0-1
@@ -776,6 +786,7 @@
       result-ab-empty
       ==
 ::
+::  UNION of queries whose columns differ in name, order or type
 ++  test-set-op-row-type-00
   =|  run=@ud
   %-  exec-0-1
@@ -817,6 +828,7 @@
               ==
       ==
 ::
+::  EXCEPT of queries whose columns differ in name, order or type
 ++  test-set-op-row-type-01
   =|  run=@ud
   %-  exec-0-1
@@ -859,6 +871,7 @@
               ==
       ==
 ::
+::  INTERSECT of queries whose column names differ
 ++  test-set-op-row-type-02
   =|  run=@ud
   %-  exec-0-1
@@ -888,6 +901,7 @@
               ==
       ==
 ::
+::  INTERSECT of queries whose column order differs
 ++  test-set-op-row-type-03
   =|  run=@ud
   %-  exec-0-1
@@ -917,6 +931,7 @@
               ==
       ==
 ::
+::  INTERSECT of queries whose column types differ
 ++  test-set-op-row-type-04
   =|  run=@ud
   %-  exec-0-1
@@ -1426,8 +1441,7 @@
                           ~[(name-row 'Humphrey')]
       ==
 ::
-::  exact: two-column quotient around the divisor column; the divisor
-::  projection has duplicate rows
+::  exact: two-column quotient; the divisor projection has duplicate rows
 ++  test-set-op-divided-by-02
   =|  run=@ud
   %-  exec-0-1
@@ -1447,8 +1461,7 @@
                           rows-rabies-name-species-exact
       ==
 ::
-::  remainder: two-column quotient around the divisor column; the divisor
-::  projection has duplicate rows
+::  remainder: two-column quotient; divisor projection has duplicate rows
 ++  test-set-op-divide-with-remainder-02
   =|  run=@ud
   %-  exec-0-1
@@ -1489,8 +1502,7 @@
                           rows-dog-adeno-rabies-exact
       ==
 ::
-::  remainder: two-column divisor in a different column order than the
-::  dividend
+::  remainder: two-column divisor in a different order from the dividend
 ++  test-set-op-divide-with-remainder-03
   =|  run=@ud
   %-  exec-0-1
@@ -1639,8 +1651,7 @@
                           ~
       ==
 ::
-::  exact: literal divisor column; several source rows project to one
-::  divisor row
+::  exact: literal divisor column; several rows project to one divisor row
 ++  test-set-op-divided-by-07
   =|  run=@ud
   %-  exec-0-1
@@ -1660,8 +1671,7 @@
                           rows-rabies-names-exact
       ==
 ::
-::  remainder: literal divisor column; several source rows project to one
-::  divisor row
+::  remainder: literal divisor column; rows project to one divisor row
 ++  test-set-op-divide-with-remainder-07
   =|  run=@ud
   %-  exec-0-1
@@ -1910,8 +1920,7 @@
                           ~[(name-row 'Baloo')]
       ==
 ::
-::  <query> DIVIDED BY WITH REMAINDER <query> DIVIDED BY <query>;
-::  the first quotient is the second dividend
+::  DIVIDED BY WITH REMAINDER then DIVIDED BY; first quotient is the dividend
 ++  test-set-op-chain-07
   =|  run=@ud
   %-  exec-0-1
@@ -2057,8 +2066,7 @@
                           rows-dog-adeno-rabies
       ==
 ::
-::  exact: each dividend row type is divided by the divisor row type
-::  it contains
+::  exact: each dividend row type is divided by the divisor row type it has
 ++  test-set-op-row-type-05
   =|  run=@ud
   %-  exec-0-1
@@ -2095,8 +2103,7 @@
                               ==
       ==
 ::
-::  remainder: each dividend row type is divided by the divisor row type
-::  it contains
+::  remainder: each dividend row type is divided by its divisor row type
 ++  test-set-op-row-type-06
   =|  run=@ud
   %-  exec-0-1

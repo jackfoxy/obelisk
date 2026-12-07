@@ -17,7 +17,7 @@
                   ==
           ==
 ::
-:: INSERT
+::  INSERT
 ::
 ::  insert rows to table
 ::
@@ -823,7 +823,7 @@
               ==
       ==
 ::
-:: insert then insert to previous AS OF time
+::  insert then insert to previous AS OF time
 ++  test-insert-17
   =|  run=@ud
   %-  exec-3-1
@@ -873,7 +873,7 @@
               ==
       ==
 ::
-:: create table, then insert AS OF
+::  create table, then insert AS OF
 ++  test-insert-18
   =|  run=@ud
   %-  exec-1-1
@@ -903,7 +903,6 @@
               [%vector-count 2]
               ==
       ==
-::
 ::
 ::  create db, create tbl, 2X insert more unordered rows
 ++  test-insert-19
@@ -1110,7 +1109,7 @@
               ==
       ==
 ::
-:: UPSERT
+::  UPSERT
 ::
 ::  upsert inserts rows into an empty table
 ++  test-upsert-01
@@ -1467,7 +1466,7 @@
               ==
       ==
 ::
-:: UPSERT error messages
+::  UPSERT error messages
 ::
 ::  upsert fails on bad columns
 ++  test-fail-upsert-01
@@ -1596,9 +1595,9 @@
       'UPSERT: state change after query in script'
       ==
 ::
-:: INSERT error messages
+::  INSERT error messages
 ::
-:: insert rejects invalid @ta atom from command API
+::  insert rejects invalid @ta atom from command API
 ++  test-fail-insert-ta-sane-00
   =|  run=@ud
   %-  failon-c
@@ -1631,7 +1630,7 @@
       'INSERT: value of column %path does not match aura ~.ta'
       ==
 ::
-:: insert rejects @ta literal for @tas column
+::  insert rejects @ta literal for @tas column
 ++  test-fail-insert-tas-type-00
   =|  run=@ud
   %-  failon-2
@@ -1653,7 +1652,7 @@
           "does not match input value type ~.ta"
       ==
 ::
-:: insert rows without columns, fail on col wrong type
+::  insert rows without columns, fail on col wrong type
 ++  test-fail-insert-01
   =|  run=@ud
   %-  failon-2
@@ -1675,7 +1674,7 @@
           "does not match input value type ~.ud"
       ==
 ::
-:: fail on dup rows
+::  fail on dup rows
 ++  test-fail-insert-02
   =|  run=@ud
   %-  failon-3
@@ -1701,7 +1700,7 @@
       'INSERT: cannot add duplicate key: ~[1.685.221.219]'
       ==
 ::
-:: fail on dup col names
+::  fail on dup col names
 ++  test-fail-insert-03
   =|  run=@ud
   %-  failon-2
@@ -1722,7 +1721,7 @@
       'INSERT: incorrect columns specified: [~ u=~[%col1 %col2 %col2]]'
       ==
 ::
-:: fail on too few cols
+::  fail on too few cols
 ++  test-fail-insert-04
   =|  run=@ud
   %-  failon-2
@@ -1743,7 +1742,7 @@
       'INSERT: incorrect columns specified: [~ u=~[%col1 %col2]]'
       ==
 ::
-:: fail on too many cols
+::  fail on too many cols
 ++  test-fail-insert-05
   =|  run=@ud
   %-  failon-2
@@ -1764,7 +1763,7 @@
       'INSERT: incorrect columns specified: [~ u=~[%col1 %col2 %col3 %col4]]'
       ==
 ::
-:: insert rows with columns specified, fail on col wrong type
+::  insert rows with columns specified, fail on col wrong type
 ++  test-fail-insert-06
   =|  run=@ud
   %-  failon-2
@@ -1787,7 +1786,7 @@
           "does not match input value type ~.ud"
       ==
 ::
-:: fail on bad column name
+::  fail on bad column name
 ++  test-fail-insert-07
   =|  run=@ud
   %-  failon-2
@@ -1808,7 +1807,7 @@
       'INSERT: invalid column: \'col1a\''
       ==
 ::
-:: fail on bad table name
+::  fail on bad table name
 ++  test-fail-insert-08
   =|  run=@ud
   %-  failon-2
@@ -1829,7 +1828,7 @@
       'INSERT: table [%dbo %my-table-2] does not exist'
       ==
 ::
-:: fail on bad namespace name
+::  fail on bad namespace name
 ++  test-fail-insert-09
   =|  run=@ud
   %-  failon-2

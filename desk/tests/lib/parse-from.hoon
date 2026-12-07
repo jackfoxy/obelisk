@@ -1791,8 +1791,7 @@
   |=  [b=$-(as-of query) time=as-of]
   ~[[%crud-txn ctes=~ body=[%query (b time)]]]
 ::
-::
-:: JOIN queries
+::  JOIN queries
 ::
 ::  from foo (un-aliased)
 ++  test-join-01
@@ -2546,8 +2545,7 @@
             "FROM ~nec.db2..foo AS OF NOW join ~nec.db2..bar AS OF NOW ".
             "on 1 = 1 SELECT *"
 ::
-::  from ~nec.db2.ns1.foo %now (un-aliased)
-::       join ~nec.db2.ns1.bar %now (un-aliased)
+::  ~nec.db2.ns1. tables: foo join bar, both AS OF NOW, unaliased
 ++  test-as-of-09
   %+  expect-eq
       !>  %-  expected
@@ -2632,8 +2630,7 @@
               "join ~nec.db2.ns1.bar AS OF NOW B1 on 1 = 1 ".
               "SELECT *"
 ::
-::  from foo %now (un-aliased) join bar %now (un-aliased)
-::                             left join baz %now (un-aliased)
+::  foo left join bar join baz, all AS OF NOW, unaliased
 ++  test-as-of-18
   %+  expect-eq
       !>  (expected [simple-from-join-bar-baz [%as-of-offset 0 %seconds]])
@@ -2694,8 +2691,7 @@
       !>  %-  parse:parse(default-database 'db1')
               "FROM foo AS OF 2 minutes AGO as F1 SELECT *"
 ::
-::  from foo as-of 2 minutes ago (un-aliased) 
-::  join bar as-of 2 minutes ago (un-aliased)
+::  foo join bar AS OF 2 minutes AGO, unaliased
 ++  test-as-of-26
   %+  expect-eq
       !>  (expected [simple-from-join-bar [%as-of-offset 2 %minutes]])
@@ -2703,8 +2699,7 @@
               "FROM foo AS OF 2 minutes AGO ".
               "join bar AS OF 2 minutes AGO on 1 = 1 SELECT *"
 ::
-::  from foo as-of 2 minutes ago (un-aliased) 
-::  join bar as-of 2 minutes ago (aliased)
+::  foo join bar AS OF 2 minutes AGO, bar aliased
 ++  test-as-of-27
   %+  expect-eq
       !>  (expected [simple-from-join-bar-aliased [%as-of-offset 2 %minutes]])
@@ -2712,8 +2707,7 @@
               "FROM foo AS OF 2 minutes AGO ".
               "join bar AS OF 2 minutes AGO B1 on 1 = 1 SELECT *"
 ::
-::  from foo as-of 2 minutes ago (un-aliased) 
-::  join bar as-of 2 minutes ago (aliased as)
+::  foo join bar AS OF 2 minutes AGO, bar aliased with AS
 ++  test-as-of-28
   %+  expect-eq
       !>  (expected [simple-from-join-bar-aliased [%as-of-offset 2 %minutes]])
@@ -2722,8 +2716,7 @@
               "join bar AS OF 2 minutes AGO  as  B1 on 1 = 1 ".
               "SELECT *"
 ::
-::  from foo as-of 2 minutes ago (aliased) 
-::  join bar as-of 2 minutes ago (aliased as)
+::  foo join bar AS OF 2 minutes AGO, both aliased
 ++  test-as-of-29
   %+  expect-eq
       !>  %-  expected
@@ -2733,9 +2726,7 @@
               "join bar AS OF 2 minutes AGO B1 on 1 = 1 ".
               "SELECT *"
 ::
-::  from foo as-of 2 minutes ago (un-aliased) 
-::                             join bar as-of 2 minutes ago (un-aliased)
-::                             left join baz as-of 2 minutes ago (un-aliased)
+::  three-way join AS OF 2 minutes AGO, unaliased
 ++  test-as-of-30
   %+  expect-eq
       !>  (expected [simple-from-join-bar-baz [%as-of-offset 2 %minutes]])
@@ -2744,9 +2735,7 @@
               "left join bar AS OF 2 minutes AGO on 1 = 1 ".
               "join baz AS OF 2 minutes AGO on 1 = 1 SELECT *"
 ::
-::  from ns1.foo as-of 2 minutes ago (un-aliased) 
-::       join ns1.bar as-of 2 minutes ago (un-aliased)
-::       left join ns1.baz as-of 2 minutes ago (un-aliased)
+::  ns1. tables: three-way join AS OF 2 minutes AGO, unaliased
 ++  test-as-of-31
   %+  expect-eq
       !>  (expected [simple-from-join-bar-baz-ns1 [%as-of-offset 2 %minutes]])
@@ -2755,9 +2744,7 @@
               "left join ns1.bar AS OF 2 minutes AGO on 1 = 1 ".
               "join ns1.baz AS OF 2 minutes AGO on 1 = 1 SELECT *"
 ::
-::  from db2..foo as-of 2 minutes ago (un-aliased) 
-::       join db2..bar as-of 2 minutes ago (un-aliased)
-::       left join db2..baz as-of 2 minutes ago (un-aliased)
+::  db2.. tables: three-way join AS OF 2 minutes AGO, unaliased
 ++  test-as-of-32
   %+  expect-eq
       !>  (expected [simple-from-join-bar-baz-db2 [%as-of-offset 2 %minutes]])
@@ -2766,9 +2753,7 @@
               "left join db2..bar AS OF 2 minutes AGO on 1 = 1 ".
               "join db2..baz AS OF 2 minutes AGO on 1 = 1 SELECT *"
 ::
-::  from db2.ns1.foo as-of 2 minutes ago (un-aliased) 
-::       join db2.ns1.bar as-of 2 minutes ago (un-aliased)
-::       left join db2.ns1.baz as-of 2 minutes ago (un-aliased)
+::  db2.ns1. tables: three-way join AS OF 2 minutes AGO, unaliased
 ++  test-as-of-33
   %+  expect-eq
       !>  %-  expected
@@ -2778,9 +2763,7 @@
               "left join db2.ns1.bar AS OF 2 minutes AGO on 1 = 1 ".
               "join db2.ns1.baz AS OF 2 minutes AGO on 1 = 1 SELECT *"
 ::
-::  from ~nec.db2..foo as-of 2 minutes ago (un-aliased) 
-::       join ~nec.db2..bar as-of 2 minutes ago (un-aliased)
-::       left join ~nec.db2..baz as-of 2 minutes ago (un-aliased)
+::  ~nec.db2.. tables: three-way join AS OF 2 minutes AGO, unaliased
 ++  test-as-of-34
   %+  expect-eq
       !>  %-  expected
@@ -2790,9 +2773,7 @@
               "left join ~nec.db2..bar AS OF 2 minutes AGO on 1 = 1 ".
               "join ~nec.db2..baz AS OF 2 minutes AGO on 1 = 1 SELECT *"
 ::
-::  from ~nec.db2.ns1.foo as-of 2 minutes ago (un-aliased) 
-::       join ~nec.db2.ns1.bar as-of 2 minutes ago (un-aliased)
-::       left ~nec.db2.ns1.join baz as-of 2 minutes ago (un-aliased)
+::  ~nec.db2.ns1. tables: three-way join AS OF 2 minutes AGO, unaliased
 ++  test-as-of-35
   %+  expect-eq
       !>  %-  expected
@@ -2803,9 +2784,7 @@
               "join ~nec.db2.ns1.baz AS OF 2 minutes AGO on 1 = 1 ".
               "SELECT *"
 ::
-::  from foo as-of 2 minutes ago (aliased) 
-::                             join bar as-of 2 minutes ago (aliased) 
-::                             left join baz as-of 2 minutes ago (aliased)
+::  three-way join AS OF 2 minutes AGO, all aliased
 ++  test-as-of-36
   %+  expect-eq
       !>  %-  expected
@@ -2815,9 +2794,7 @@
               "join bar AS OF 2 minutes AGO as B1 on 1 = 1 ".
               "left join baz AS OF 2 minutes AGO b2 on 1 = 1 SELECT *"
 ::
-::  from ns1.foo as-of 2 minutes ago (aliased) 
-::                             join ns1.bar as-of 2 minutes ago (aliased) 
-::                             left join ns1.baz as-of 2 minutes ago (aliased)
+::  ns1. tables: three-way join AS OF 2 minutes AGO, all aliased
 ++  test-as-of-37
   %+  expect-eq
       !>  %-  expected
@@ -2828,9 +2805,7 @@
               "left join  ns1.baz AS OF 2 minutes AGO b2 on 1 = 1 ".
               "SELECT *"
 ::
-::  from db2..foo as-of 2 minutes ago (aliased) 
-::                             join db2..bar as-of 2 minutes ago (aliased) 
-::                             left join db2..baz as-of 2 minutes ago (aliased)
+::  db2.. tables: three-way join AS OF 2 minutes AGO, all aliased
 ++  test-as-of-38
   %+  expect-eq
       !>  %-  expected
@@ -2841,9 +2816,7 @@
               "left join db2..baz AS OF 2 minutes AGO b2 on 1 = 1 ".
               "SELECT *"
 ::
-::  from db2.ns1.foo as-of 2 minutes ago (aliased) 
-::       join db2.ns1.bar as-of 2 minutes ago (aliased) 
-::       left join db2.ns1.baz as-of 2 minutes ago (aliased)
+::  db2.ns1. tables: three-way join AS OF 2 minutes AGO, all aliased
 ++  test-as-of-39
   %+  expect-eq
       !>  %-  expected
@@ -2855,9 +2828,7 @@
               "left join db2.ns1.baz AS OF 2 minutes AGO b2 on 1 = 1 ".
               "SELECT *"
 ::
-::  from ~nec.db2..foo as-of 2 minutes ago (aliased) 
-::       join ~nec.db2..bar as-of 2 minutes ago (aliased) 
-::       left join ~nec.db2..baz as-of 2 minutes ago (aliased)
+::  ~nec.db2.. tables: three-way join AS OF 2 minutes AGO, all aliased
 ++  test-as-of-40
   %+  expect-eq
       !>  %-  expected
@@ -2869,9 +2840,7 @@
               "left join ~nec.db2..baz AS OF 2 minutes AGO b2 on 1 = 1 ".
               "SELECT *"
 ::
-::  from ~nec.db2.ns1.foo as-of 2 minutes ago (aliased) 
-::       join ~nec.db2.ns1.bar as-of 2 minutes ago (aliased) 
-::       left ~nec.db2.ns1.join baz as-of 2 minutes ago (aliased)
+::  ~nec.db2.ns1. tables: three-way join AS OF 2 minutes AGO, all aliased
 ++  test-as-of-41
   %+  expect-eq
       !>  %-  expected
@@ -2883,8 +2852,7 @@
               "left join ~nec.db2.ns1.baz AS OF 2 minutes AGO b2 on 1 = 1 ".
               "SELECT *"
 ::
-::  from foo as-of 2 minutes ago as (aliased) 
-::  cross join bar 4as-of 2 minutes ago (aliased)
+::  foo cross join bar AS OF 2 minutes AGO, foo aliased with AS, bar aliased
 ++  test-as-of-42
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar [%as-of-offset 2 %minutes]])
@@ -2900,8 +2868,7 @@
               "FROM foo AS OF 2 minutes AGO ".
               "cross join bar AS OF 2 minutes AGO SELECT *"
 ::
-::  from foo as-of 2 minutes ago (aliased) 
-::  cross join bar as-of 2 minutes ago as (aliased)
+::  foo cross join bar AS OF 2 minutes AGO, foo aliased, bar aliased with AS
 ++  test-as-of-44
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar [%as-of-offset 2 %minutes]])
@@ -2930,8 +2897,7 @@
       !>  %-  parse:parse(default-database 'db1')
               "FROM foo As Of ~2000.1.1 as F1 SELECT *"
 ::
-::  from foo as-of ~2000.1.1 (un-aliased) 
-::  join bar as-of ~2000.1.1 (un-aliased)
+::  foo join bar AS OF ~2000.1.1, unaliased
 ++  test-as-of-48
   %+  expect-eq
       !>  (expected [simple-from-join-bar [%da ~2000.1.1]])
@@ -2939,8 +2905,7 @@
               "FROM foo As Of ~2000.1.1 ".
               "join bar As Of ~2000.1.1 on 1 = 1 SELECT *"
 ::
-::  from ns1.foo as-of ~2000.1.1 (un-aliased) 
-::  join ns1.bar as-of ~2000.1.1 (un-aliased)
+::  ns1. tables: foo join bar AS OF ~2000.1.1, unaliased
 ++  test-as-of-49
   %+  expect-eq
       !>  (expected [simple-from-join-bar-ns1 [%da ~2000.1.1]])
@@ -2948,8 +2913,7 @@
               "FROM ns1.foo As Of ~2000.1.1 ".
               "join ns1.bar As Of ~2000.1.1 on 1 = 1 SELECT *"
 ::
-::  from db2..foo as-of ~2000.1.1 (un-aliased) 
-::  join db2..bar as-of ~2000.1.1 (un-aliased)
+::  db2.. tables: foo join bar AS OF ~2000.1.1, unaliased
 ++  test-as-of-50
   %+  expect-eq
       !>  (expected [simple-from-join-bar-db2 [%da ~2000.1.1]])
@@ -2957,8 +2921,7 @@
               "FROM db2..foo As Of ~2000.1.1 ".
               "join db2..bar As Of ~2000.1.1 on 1 = 1 SELECT *"
 ::
-::  from db2.ns1.foo as-of ~2000.1.1 (un-aliased) 
-::  join db2.ns1.bar as-of ~2000.1.1 (un-aliased)
+::  db2.ns1. tables: foo join bar AS OF ~2000.1.1, unaliased
 ++  test-as-of-51
   %+  expect-eq
       !>  (expected [simple-from-join-bar-db2-ns1 [%da ~2000.1.1]])
@@ -2966,8 +2929,7 @@
               "FROM db2.ns1.foo As Of ~2000.1.1 ".
               "join db2.ns1.bar As Of ~2000.1.1 on 1 = 1 SELECT *"
 ::
-::  from ~nec.db2..foo as-of ~2000.1.1 (un-aliased) 
-::  join ~nec.db2..bar as-of ~2000.1.1 (un-aliased)
+::  ~nec.db2.. tables: foo join bar AS OF ~2000.1.1, unaliased
 ++  test-as-of-52
   %+  expect-eq
       !>  (expected [simple-from-join-bar-nec-db2 [%da ~2000.1.1]])
@@ -2975,8 +2937,7 @@
               "FROM ~nec.db2..foo As Of ~2000.1.1 ".
               "join ~nec.db2..bar As Of ~2000.1.1 on 1 = 1 SELECT *"
 ::
-::  from ~nec.db2.ns1.foo as-of ~2000.1.1 (un-aliased) 
-::  join ~nec.db2.ns1.bar as-of ~2000.1.1 (un-aliased)
+::  ~nec.db2.ns1. tables: foo join bar AS OF ~2000.1.1, unaliased
 ++  test-as-of-53
   %+  expect-eq
       !>  (expected [simple-from-join-bar-nec-db2-ns1 [%da ~2000.1.1]])
@@ -2984,8 +2945,7 @@
               "FROM ~nec.db2.ns1.foo As Of ~2000.1.1 ".
               "join ~nec.db2.ns1.bar As Of ~2000.1.1 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~2000.1.1 (un-aliased) 
-::  join bar as-of ~2000.1.1 (aliased)
+::  foo join bar AS OF ~2000.1.1, bar aliased
 ++  test-as-of-54
   %+  expect-eq
       !>  (expected [simple-from-join-bar-aliased [%da ~2000.1.1]])
@@ -2993,8 +2953,7 @@
               "FROM foo As Of ~2000.1.1 ".
               "join bar As Of ~2000.1.1 B1 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~2000.1.1 (un-aliased) 
-::  join bar as-of ~2000.1.1 (aliased as)
+::  foo join bar AS OF ~2000.1.1, bar aliased with AS
 ++  test-as-of-55
   %+  expect-eq
       !>  (expected [simple-from-join-bar-aliased [%da ~2000.1.1]])
@@ -3003,8 +2962,7 @@
               "join bar As Of ~2000.1.1  as  B1 on 1 = 1 ".
               "SELECT *"
 ::
-::  from foo as-of ~2000.1.1 (aliased) 
-::  join bar as-of ~2000.1.1 (aliased as)
+::  foo join bar AS OF ~2000.1.1, both aliased
 ++  test-as-of-56
   %+  expect-eq
       !>  %-  expected
@@ -3013,9 +2971,7 @@
             "FROM foo As Of ~2000.1.1 F1 join bar As Of ~2000.1.1 B1 on 1 = 1 ".
             "SELECT *"
 ::
-::  from foo as-of ~2000.1.1 (un-aliased) 
-::                             join bar as-of ~2000.1.1 (un-aliased)
-::                             left join baz as-of ~2000.1.1 (un-aliased)
+::  foo left join bar join baz AS OF ~2000.1.1, unaliased
 ++  test-as-of-57
   %+  expect-eq
       !>  (expected [simple-from-join-bar-baz [%da ~2000.1.1]])
@@ -3024,9 +2980,7 @@
               "left join bar As Of ~2000.1.1 on 1 = 1 ".
               "join baz As Of ~2000.1.1 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~2000.1.1 (aliased) 
-::                             join bar as-of ~2000.1.1 (aliased) 
-::                             left join baz as-of ~2000.1.1 (aliased)
+::  foo join bar left join baz AS OF ~2000.1.1, all aliased
 ++  test-as-of-58
   %+  expect-eq
       !>  %-  expected
@@ -3036,8 +2990,7 @@
               "join bar As Of ~2000.1.1 as B1 on 1 = 1 ".
               "left join baz As Of ~2000.1.1 b2 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~2000.1.1 as (aliased) 
-::  cross join bar as-of ~2000.1.1 (aliased)
+::  cross join AS OF ~2000.1.1, foo aliased with AS
 ++  test-as-of-59
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar [%da ~2000.1.1]])
@@ -3045,8 +2998,7 @@
               "FROM foo As Of ~2000.1.1 as F1 ".
               "cross join bar As Of ~2000.1.1 B1 SELECT *"
 ::
-::  from ns1.foo as-of ~2000.1.1 as (aliased) 
-::  cross join ns1.bar as-of ~2000.1.1 (aliased)
+::  ns1. tables: cross join AS OF ~2000.1.1, foo aliased with AS
 ++  test-as-of-60
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar-ns1 [%da ~2000.1.1]])
@@ -3054,8 +3006,7 @@
               "FROM ns1.foo As Of ~2000.1.1 as F1 ".
               "cross join ns1.bar As Of ~2000.1.1 B1 SELECT *"
 ::
-::  from db2..foo as-of ~2000.1.1 as (aliased) 
-::  cross join db2..bar as-of ~2000.1.1 (aliased)
+::  db2.. tables: cross join AS OF ~2000.1.1, foo aliased with AS
 ++  test-as-of-61
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar-db2 [%da ~2000.1.1]])
@@ -3063,8 +3014,7 @@
               "FROM db2..foo As Of ~2000.1.1 as F1 ".
               "cross join db2..bar As Of ~2000.1.1 B1 SELECT *"
 ::
-::  from db2.ns1.foo as-of ~2000.1.1 as (aliased) 
-::  cross join db2.ns1.bar as-of ~2000.1.1 (aliased)
+::  db2.ns1. tables: cross join AS OF ~2000.1.1, foo aliased with AS
 ++  test-as-of-62
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar-db2-ns1 [%da ~2000.1.1]])
@@ -3072,8 +3022,7 @@
               "FROM db2.ns1.foo As Of ~2000.1.1 as F1 ".
               "cross join db2.ns1.bar As Of ~2000.1.1 B1 SELECT *"
 ::
-::  from ~nec.db2..foo as-of ~2000.1.1 as (aliased) 
-::  cross join ~nec.db2..bar as-of ~2000.1.1 (aliased)
+::  ~nec.db2.. tables: cross join AS OF ~2000.1.1, foo aliased with AS
 ++  test-as-of-63
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar-nec-db2 [%da ~2000.1.1]])
@@ -3081,8 +3030,7 @@
               "FROM ~nec.db2..foo As Of ~2000.1.1 as F1 ".
               "cross join ~nec.db2..bar As Of ~2000.1.1 B1 SELECT *"
 ::
-::  from ~nec.db2.ns1.foo as-of ~2000.1.1 as (aliased) 
-::  cross join ~nec.db2.ns1.bar as-of ~2000.1.1 (aliased)
+::  ~nec.db2.ns1. tables: cross join AS OF ~2000.1.1, foo aliased with AS
 ++  test-as-of-64
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar-nec-db2-ns1 [%da ~2000.1.1]])
@@ -3097,8 +3045,7 @@
       !>  %-  parse:parse(default-database 'db1')
               "FROM foo As Of ~2000.1.1 cross join bar As Of ~2000.1.1 SELECT *"
 ::
-::  from foo as-of ~2000.1.1 (aliased) 
-::  cross join bar as-of ~2000.1.1 as (aliased)
+::  foo cross join bar AS OF ~2000.1.1, bar aliased with AS
 ++  test-as-of-66
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar [%da ~2000.1.1]])
@@ -3127,8 +3074,7 @@
       !>  %-  parse:parse(default-database 'db1')
               "FROM foo As Of ~h5.m30.s12 as F1 SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 (un-aliased) 
-::  join bar as-of ~h5.m30.s12 (un-aliased)
+::  foo join bar AS OF ~h5.m30.s12, unaliased
 ++  test-as-of-70
   %+  expect-eq
       !>  (expected [simple-from-join-bar [%dr ~h5.m30.s12]])
@@ -3136,8 +3082,7 @@
               "FROM foo As Of ~h5.m30.s12 ".
               "join bar As Of ~h5.m30.s12 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 (un-aliased) 
-::  join bar as-of ~h5.m30.s12 (aliased)
+::  foo join bar AS OF ~h5.m30.s12, bar aliased
 ++  test-as-of-71
   %+  expect-eq
       !>  (expected [simple-from-join-bar-aliased [%dr ~h5.m30.s12]])
@@ -3145,8 +3090,7 @@
               "FROM foo As Of ~h5.m30.s12 ".
               "join bar As Of ~h5.m30.s12 B1 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 (un-aliased) 
-::  join bar as-of ~h5.m30.s12 (aliased as)
+::  foo join bar AS OF ~h5.m30.s12, bar aliased with AS
 ++  test-as-of-72
   %+  expect-eq
       !>  (expected [simple-from-join-bar-aliased [%dr ~h5.m30.s12]])
@@ -3155,8 +3099,7 @@
               "join bar As Of ~h5.m30.s12  as  B1 on 1 = 1 ".
               "SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 (aliased) 
-::  join bar as-of ~h5.m30.s12 (aliased as)
+::  foo join bar AS OF ~h5.m30.s12, both aliased
 ++  test-as-of-73
   %+  expect-eq
       !>  %-  expected
@@ -3165,9 +3108,7 @@
               "FROM foo As Of ~h5.m30.s12 F1 join bar As Of ~h5.m30.s12 B1 ".
               "on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 (un-aliased) 
-::                             join bar as-of ~h5.m30.s12 (un-aliased)
-::                             left join baz as-of ~h5.m30.s12 (un-aliased)
+::  foo left join bar join baz AS OF ~h5.m30.s12, unaliased
 ++  test-as-of-74
   %+  expect-eq
       !>  (expected [simple-from-join-bar-baz [%dr ~h5.m30.s12]])
@@ -3176,9 +3117,7 @@
               "left join bar As Of ~h5.m30.s12 on 1 = 1 ".
               "join baz As Of ~h5.m30.s12 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 (aliased) 
-::                             join bar as-of ~h5.m30.s12 (aliased) 
-::                             left join baz as-of ~h5.m30.s12 (aliased)
+::  foo join bar left join baz AS OF ~h5.m30.s12, all aliased
 ++  test-as-of-75
   %+  expect-eq
       !>  %-  expected
@@ -3188,8 +3127,7 @@
               "join bar As Of ~h5.m30.s12 as B1 on 1 = 1 ".
               "left join baz As Of ~h5.m30.s12 b2 on 1 = 1 SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 as (aliased) 
-::  cross join bar as-of ~h5.m30.s12 (aliased)
+::  foo cross join bar AS OF ~h5.m30.s12, foo aliased with AS
 ++  test-as-of-76
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar [%dr ~h5.m30.s12]])
@@ -3205,8 +3143,7 @@
               "FROM foo As Of ~h5.m30.s12 ".
               "cross join bar As Of ~h5.m30.s12 SELECT *"
 ::
-::  from foo as-of ~h5.m30.s12 (aliased) 
-::  cross join bar as-of ~h5.m30.s12 as (aliased)
+::  foo cross join bar AS OF ~h5.m30.s12, bar aliased with AS
 ++  test-as-of-78
   %+  expect-eq
       !>  (expected [simple-from-aliased-cross-bar [%dr ~h5.m30.s12]])
@@ -3245,32 +3182,28 @@
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF NOW F1 join bar AS OF NOW B1 SELECT *"
 ::
-::  (natural join) from foo as-of 2 minutes ago (un-aliased) 
-::                 join bar as-of 2 minutes ago (un-aliased)
+::  natural join foo bar AS OF 2 minutes AGO, unaliased
 ++  test-as-of-83
   %+  expect-eq
       !>  (expected [natural-from-join-bar [%as-of-offset 2 %minutes]])
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF 2 minutes AGO join bar AS OF 2 minutes AGO SELECT *"
 ::
-::  (natural join) from foo as-of 2 minutes ago (un-aliased) 
-::                 join bar as-of 2 minutes ago (aliased)
+::  natural join foo bar AS OF 2 minutes AGO, bar aliased
 ++  test-as-of-84
   %+  expect-eq
       !>  (expected [natural-from-join-bar-aliased [%as-of-offset 2 %minutes]])
       !>  %-  parse:parse(default-database 'db1')
          "FROM foo AS OF 2 minutes AGO join bar AS OF 2 minutes AGO B1 SELECT *"
 ::
-::  (natural join) from foo as-of 2 minutes ago (un-aliased) 
-::                 join bar as-of 2 minutes ago (aliased as)
+::  natural join foo bar AS OF 2 minutes AGO, bar aliased with AS
 ++  test-as-of-85
   %+  expect-eq
       !>  (expected [natural-from-join-bar-aliased [%as-of-offset 2 %minutes]])
       !>  %-  parse:parse(default-database 'db1')
       "FROM foo AS OF 2 minutes AGO join bar AS OF 2 minutes AGO as B1 SELECT *"
 ::
-::  (natural join) from foo as-of 2 minutes ago (aliased) 
-::                 join bar as-of 2 minutes ago (aliased as)
+::  natural join foo bar AS OF 2 minutes AGO, both aliased
 ++  test-as-of-86
   %+  expect-eq
       !>  %-  expected
@@ -3278,32 +3211,28 @@
       !>  %-  parse:parse(default-database 'db1')
       "FROM foo AS OF 2 minutes AGO F1 join bar AS OF 2 minutes AGO B1 SELECT *"
 ::
-::  (natural join) from foo as-of ~2000.1.1 (un-aliased) 
-::                 join bar as-of ~2000.1.1 (un-aliased)
+::  natural join foo bar AS OF ~2000.1.1, unaliased
 ++  test-as-of-87
   %+  expect-eq
       !>  (expected [natural-from-join-bar [%da ~2000.1.1]])
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF ~2000.1.1 join bar AS OF ~2000.1.1 SELECT *"
 ::
-::  (natural join) from foo as-of ~2000.1.1 (un-aliased) 
-::                 join bar as-of ~2000.1.1 (aliased)
+::  natural join foo bar AS OF ~2000.1.1, bar aliased
 ++  test-as-of-88
   %+  expect-eq
       !>  (expected [natural-from-join-bar-aliased [%da ~2000.1.1]])
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF ~2000.1.1 join bar AS OF ~2000.1.1 B1 SELECT *"
 ::
-::  (natural join) from foo as-of ~2000.1.1 (un-aliased) 
-::                 join bar as-of ~2000.1.1 (aliased as)
+::  natural join foo bar AS OF ~2000.1.1, bar aliased with AS
 ++  test-as-of-89
   %+  expect-eq
       !>  (expected [natural-from-join-bar-aliased [%da ~2000.1.1]])
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF ~2000.1.1 join bar AS OF ~2000.1.1 as B1 SELECT *"
 ::
-::  (natural join) from foo as-of ~2000.1.1 (aliased) 
-::                 join bar as-of ~2000.1.1 (aliased as)
+::  natural join foo bar AS OF ~2000.1.1, both aliased
 ++  test-as-of-90
   %+  expect-eq
       !>  %-  expected
@@ -3311,32 +3240,28 @@
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF ~2000.1.1 F1 join bar AS OF ~2000.1.1 B1 SELECT *"
 ::
-::  (natural join) from foo as-of ~h5.m30.s12 (un-aliased) 
-::                 join bar as-of ~h5.m30.s12 (un-aliased)
+::  natural join foo bar AS OF ~h5.m30.s12, unaliased
 ++  test-as-of-91
   %+  expect-eq
       !>  (expected [natural-from-join-bar [%dr ~h5.m30.s12]])
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF ~h5.m30.s12 join bar AS OF ~h5.m30.s12 SELECT *"
 ::
-::  (natural join) from foo as-of ~h5.m30.s12 (un-aliased) 
-::                 join bar as-of ~h5.m30.s12 (aliased)
+::  natural join foo bar AS OF ~h5.m30.s12, bar aliased
 ++  test-as-of-92
   %+  expect-eq
       !>  (expected [natural-from-join-bar-aliased [%dr ~h5.m30.s12]])
       !>  %-  parse:parse(default-database 'db1')
             "FROM foo AS OF ~h5.m30.s12 join bar AS OF ~h5.m30.s12 B1 SELECT *"
 ::
-::  (natural join) from foo as-of ~h5.m30.s12 (un-aliased) 
-::                 join bar as-of ~h5.m30.s12 (aliased as)
+::  natural join foo bar AS OF ~h5.m30.s12, bar aliased with AS
 ++  test-as-of-93
   %+  expect-eq
       !>  (expected [natural-from-join-bar-aliased [%dr ~h5.m30.s12]])
       !>  %-  parse:parse(default-database 'db1')
           "FROM foo AS OF ~h5.m30.s12 join bar AS OF ~h5.m30.s12 as B1 SELECT *"
 ::
-::  (natural join) from foo as-of ~h5.m30.s12 (aliased) 
-::                 join bar as-of ~h5.m30.s12 (aliased as)
+::  natural join foo bar AS OF ~h5.m30.s12, both aliased
 ++  test-as-of-94
   %+  expect-eq
       !>  %-  expected
@@ -3366,8 +3291,7 @@
               "FROM foo As Of ~2000.01.01 SELECT *; ".
               "FROM foo As Of ~2000.1.1 SELECT *"
 ::
-::  from foo as-of date-time join bar as-of date-time,
-::  leading zeros and no leading zeros
+::  join AS OF date-time, with and without leading zeros
 ++  test-as-of-da-01
   =/  exp  (expected [simple-from-join-bar [%da ~2000.1.1..1.2.3]])
   %+  expect-eq

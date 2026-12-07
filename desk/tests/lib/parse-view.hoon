@@ -200,6 +200,7 @@
 ::
 ::  ALTER VIEW
 ::
+::  ALTER VIEW of a namespace-qualified view, lower case
 ++  test-alter-view-00
   =/  query  "FROM my-table SELECT col2"
   %+  expect-eq
@@ -214,6 +215,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "alter  view ns1.v1 as FROM my-table SELECT col2"
 ::
+::  ALTER VIEW db..view AS OF a date
 ++  test-alter-view-01
   =/  query  "FROM my-table SELECT col2"
   %+  expect-eq
@@ -230,6 +232,7 @@
 ::
 ::  DROP VIEW AS OF
 ::
+::  DROP VIEW AS OF a date and NOW, with FORCE
 ++  test-drop-view-as-of-00
   %+  expect-eq
     !>  ^-  (list command:ast)
@@ -244,6 +247,7 @@
 ::
 ::  ALTER NAMESPACE TRANSFER VIEW
 ::
+::  ALTER NAMESPACE TRANSFER VIEW, with and without AS OF
 ++  test-alter-namespace-view-00
   %+  expect-eq
     !>  ^-  (list command:ast)

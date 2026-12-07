@@ -6,13 +6,12 @@
 |%
 
 ::
-:: insert
+::  insert
 ::
-:: tests 1, 2, 3, 5, and extra whitespace characters, db.ns.table, db..table, colum list, two value rows, one value row, no space around ; delimeter
-:: NOTE: the parser does not check:
-::       1) validity of columns re parent table
-::       2) match column count to values count
-::       3) enforce consistent value counts across rows
+::  The parser does not check columns against the table, that column count
+::  matches value count, or that rows have consistent value counts.
+::
+::  tests 1, 2, 3, 5, whitespace, qualified tables, column list, row counts
 ++  test-insert-00
   =/  expected1
     :+  %crud-txn
@@ -104,7 +103,7 @@
     !>  ~[expected1 expected2]
     !>  (parse:parse(default-database 'other-db') (weld urql1 (weld ";" urql2)))
 ::
-:: no columns, 3 rows
+::  no columns, 3 rows
 ++  test-insert-01
   =/  expected
     :+  %crud-txn
@@ -160,7 +159,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: no columns, 3 rows, as of now
+::  no columns, 3 rows, as of now
 ++  test-insert-02
   =/  expected
     :+  %crud-txn
@@ -216,7 +215,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: no columns, 3 rows, as of ~2023.12.25..7.15.0..1ef5
+::  no columns, 3 rows, as of ~2023.12.25..7.15.0..1ef5
 ++  test-insert-03
   =/  expected
     :+  %crud-txn
@@ -272,7 +271,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: no columns, 3 rows, as of 5 days ago
+::  no columns, 3 rows, as of 5 days ago
 ++  test-insert-04
   =/  expected
     :+  %crud-txn
@@ -328,7 +327,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: no columns, 3 rows, as of now
+::  no columns, 3 rows, as of now
 ++  test-insert-05
   =/  expected
     :+  %crud-txn
@@ -380,7 +379,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'other-db') urql)
 ::
-:: no columns, 3 rows, as of now
+::  no columns, 3 rows, as of now
 ++  test-insert-06
   =/  expected
     :+  %crud-txn
@@ -432,7 +431,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'other-db') urql)
 ::
-:: no columns, 3 rows, as of offset
+::  no columns, 3 rows, as of offset
 ++  test-insert-07
   =/  expected
     :+  %crud-txn
@@ -484,7 +483,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'other-db') urql)
 ::
-:: every column type, no spaces around values
+::  every column type, no spaces around values
 ++  test-insert-08
   =/  row1
     :~  [~.t 1.685.221.219]
@@ -540,7 +539,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: every column type, spaces on all sides of values, comma inside cord
+::  every column type, spaces on all sides of values, comma inside cord
 ++  test-insert-09
   =/  row1
     :~  [~.t 430.242.426.723]
@@ -597,7 +596,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') urql)
 ::
-:: every numeric type, no spaces around values
+::  every numeric type, no spaces around values
 ++  test-insert-10
   =/  expected
     :~
@@ -639,7 +638,7 @@
       !>  expected
       !>  (parse:parse(default-database 'db1') urql)
 ::
-:: upsert, explicit columns and DEFAULT
+::  upsert, explicit columns and DEFAULT
 ++  test-upsert-01
   =/  expected
     :+  %crud-txn
@@ -664,7 +663,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "UPSERT INTO my-table (id, value) VALUES (1, DEFAULT)"
 ::
-:: upsert without explicit columns
+::  upsert without explicit columns
 ++  test-upsert-02
   =/  expected
     :+  %crud-txn
@@ -687,7 +686,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "upsert into my-table values (1, 2)"
 ::
-:: upsert with fully qualified table
+::  upsert with fully qualified table
 ++  test-upsert-03
   =/  expected
     :+  %crud-txn
@@ -710,7 +709,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "upsert into db.ns.my-table values (1)"
 ::
-:: upsert with db..table qualified table
+::  upsert with db..table qualified table
 ++  test-upsert-04
   =/  expected
     :+  %crud-txn
@@ -733,7 +732,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "upsert into db..my-table values (1)"
 ::
-:: upsert as of now
+::  upsert as of now
 ++  test-upsert-05
   =/  expected
     :+  %crud-txn
@@ -756,7 +755,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "upsert into my-table as of now values (1)"
 ::
-:: upsert as of concrete date
+::  upsert as of concrete date
 ++  test-upsert-06
   =/  expected
     :+  %crud-txn
@@ -779,7 +778,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "upsert into my-table as of ~2023.12.25..7.15.0..1ef5 values (1)"
 ::
-:: upsert as of offset
+::  upsert as of offset
 ++  test-upsert-07
   =/  expected
     :+  %crud-txn
@@ -802,7 +801,7 @@
     !>  %-  parse:parse(default-database 'db1')
         "upsert into my-table as of 5 days ago values (1)"
 ::
-:: upsert multiple rows
+::  upsert multiple rows
 ++  test-upsert-08
   =/  expected
     :+  %crud-txn
@@ -843,6 +842,7 @@
   "values (~2024.01.05, ~2024.1.5, ~2024.01.05..07.05.09, ".
   "~2024.1.5..7.5.9, 2024.01.05, 2024.1.5)"
 ::
+::  INSERT AS OF date-time, with and without leading zeros
 ++  test-insert-da-00
   =/  expected
     :+  %crud-txn
@@ -870,6 +870,7 @@
             da-values
             ==
 ::
+::  UPSERT AS OF date-time, with and without leading zeros
 ++  test-upsert-da-00
   =/  expected
     :+  %crud-txn
@@ -897,22 +898,25 @@
             da-values
             ==
 ::
-:: fail on invalid month and day forms
+::  fail on invalid month and day forms
 ++  test-fail-insert-da-00
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
           "insert into my-table values (~2024.00.5)"
 ::
+::  rejects an INSERT date with day 00
 ++  test-fail-insert-da-01
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
           "insert into my-table values (~2024.1.00)"
 ::
+::  rejects an INSERT date with month 13
 ++  test-fail-insert-da-02
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
           "insert into my-table values (~2024.13.5)"
 ::
+::  rejects an INSERT date with a zero-padded three-digit month
 ++  test-fail-insert-da-03
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')

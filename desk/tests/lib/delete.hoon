@@ -600,10 +600,7 @@
               ==
       ==
 ::
-::::  CTE column predicate
-::::
-::  DELETE with CTE predicate
-::  (cte-column = cte-column, matching: all rows deleted)
+::  DELETE WHERE cte-column = cte-column matches: every row deleted
 ++  test-delete-09
   =|  run=@ud
   %-  exec-0-1
@@ -640,8 +637,7 @@
           ==
       ==
 ::
-::  DELETE with CTE predicate
-::  (cte-column = cte-column, not matching: no rows deleted)
+::  DELETE WHERE cte-column = cte-column fails: no row deleted
 ++  test-delete-10
   =|  run=@ud
   %-  exec-0-1
@@ -705,8 +701,7 @@
           ==
       ==
 ::
-::  DELETE with CTE predicate
-::  (column = cte-column singleton: only matching rows deleted)
+::  DELETE WHERE column = singleton cte-column: matching rows deleted
 ++  test-delete-12
   =|  run=@ud
   %-  exec-0-1
@@ -742,8 +737,7 @@
           ==
       ==
 ::
-::  DELETE with CTE predicate
-::  (column IN cte-column: only matching rows deleted)
+::  DELETE WHERE column IN cte-column: matching rows deleted
 ++  test-delete-13
   =|  run=@ud
   %-  exec-0-1

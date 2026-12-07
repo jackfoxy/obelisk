@@ -26,8 +26,7 @@
           [%vector-count (lent rows)]
           ==
 ::
-::  sized values keep their aura; arithmetic with an unsized literal takes
-::  the sized aura; predicates compare a sized signed aura as signed
+::  sized values keep their aura through arithmetic; sized @sd compares signed
 ++  test-sized-select
   =|  run=@ud
   %-  exec-0-1
@@ -75,6 +74,7 @@
           ==
       ==
 ::
+::  rejects INSERT of a value too wide for @udD
 ++  test-fail-sized-insert-ud
   =|  run=@ud
   %-  failon-1
@@ -84,6 +84,7 @@
       '256 exceeds @udD'
       ==
 ::
+::  rejects INSERT of a value too wide for @sdD
 ++  test-fail-sized-insert-sd
   =|  run=@ud
   %-  failon-1
@@ -93,6 +94,7 @@
       '--128 exceeds @sdD'
       ==
 ::
+::  rejects INSERT of a value too wide for @uxF
 ++  test-fail-sized-insert-ux
   =|  run=@ud
   %-  failon-1
@@ -102,6 +104,7 @@
       '0x1.0000.0000 exceeds @uxF'
       ==
 ::
+::  rejects UPDATE SET of a value too wide for @udD
 ++  test-fail-sized-update
   =|  run=@ud
   %-  failon-1
@@ -111,6 +114,7 @@
       '300 exceeds @udD'
       ==
 ::
+::  rejects arithmetic overflowing a sized aura
 ++  test-fail-sized-arithmetic-overflow
   =|  run=@ud
   %-  failon-1
@@ -130,6 +134,7 @@
       '--128 exceeds @sdD'
       ==
 ::
+::  rejects an IF branch overflowing a sized aura
 ++  test-fail-sized-if-overflow
   =|  run=@ud
   %-  failon-1
@@ -160,6 +165,7 @@
           ==
       ==
 ::
+::  rejects ALTER COLUMN to a width existing values exceed
 ++  test-fail-sized-alter-column
   =|  run=@ud
   %-  failon-1
@@ -169,6 +175,7 @@
       'ALTER TABLE: %sz column %c has values outside @uxD'
       ==
 ::
+::  rejects a bit width on a text aura
 ++  test-fail-sized-text-aura
   =|  run=@ud
   %-  failon-1

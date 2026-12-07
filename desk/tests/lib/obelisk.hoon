@@ -200,16 +200,19 @@
 ++  aor-ordering    " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVW".
                     "XYZ[\\]^_`abcdefghijklmnopqrstuvwxyz\{|}~"
 ::
+::  alpha sorts printable ASCII
 ++  test-alpha-01
   %+  expect-eq
     !>  alpha-ordering
     !>  (sort printable-ascii alpha:utils)
 ::
+::  aor sorts printable ASCII
 ++  test-alpha-02
   %+  expect-eq
     !>  aor-ordering
     !>  (sort printable-ascii aor)
 ::
+::  alpha sorts a scrambled printable ASCII tape
 ++  test-alpha-03
   =/  foo  "ijklmnopqrs0123YZ[]^_`abcde456EFGHIJK !#$%&'()*+,-./".
            "LMNOPQR789:;<=>?@ABCDSTUVWXfghtuvwxyz|}~\{\"\\"
@@ -217,16 +220,20 @@
     !>  alpha-ordering
     !>  (sort foo alpha:utils)
 ::
+::  alpha sorts printable ASCII from aor order
 ++  test-alpha-04
   %+  expect-eq
     !>  alpha-ordering
     !>  (sort aor-ordering alpha:utils)
 ::
+::  alpha keeps a list already in alpha order
 ++  test-alpha-05
   %+  expect-eq
     !>  alpha-ordering
     !>  (sort alpha-ordering alpha:utils)
-  ++  test-alpha-06
+::
+::  alpha sorts cords of mixed case
+++  test-alpha-06
   =/  the-list  :~  'abc'
                     'aBc'
                     'ab'
@@ -745,7 +752,7 @@
       'CREATE NAMESPACE: database %db does not exist'
       ==
 ::
-:: fail on time, create ns = schema
+::  fail on time, create ns = schema
 ++  test-fail-create-namespace-03
   =|  run=@ud
   %-  failon-1
@@ -761,7 +768,7 @@
       'CREATE NAMESPACE: namespace %ns1 as-of schema time out of order'
       ==
 ::
-:: fail on time, create ns lt schema
+::  fail on time, create ns lt schema
 ++  test-fail-create-namespace-04
   =|  run=@ud
   %-  failon-1
@@ -1286,9 +1293,7 @@
 ::
 ::  Drop table
 ::
-::  drop table with data force, not default DB
-::  Would need exec-4-1 (init + 4 actions + 1 resolve) which doesn't exist
-::  drop table with data force, not default DB
+::  DROP TABLE FORCE of a table with data, not in the default database
 ++  test-drop-tbl-force
   =|  run=@ud
   %-  exec-3-1
@@ -1414,8 +1419,7 @@
       'DROP TABLE: %my-table as-of data time out of order'
       ==
 ::
-::  fail drop table with data no force
-::  Mixes tape-based actions (init, action-1, action-2) with command-based failing action
+::  rejects DROP TABLE without FORCE on a table with data
 ++  test-fail-drop-table-05
   =|  run=@ud
   =/  cmd

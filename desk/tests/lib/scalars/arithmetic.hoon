@@ -301,6 +301,7 @@
 ::
 ::  tests
 ::
+::  @rd addition (+) of literals, qualified columns and scalar names
 ++  test-addition-qual-rd
   %:  run-scalar-tests
     ctes
@@ -347,6 +348,7 @@
   ==
   ==
 ::
+::  @sd addition (+) of literals, qualified columns and scalar names
 ++  test-addition-qual-sd
   %:  run-scalar-tests
     ctes
@@ -393,6 +395,7 @@
   ==
   ==
 ::
+::  @ud addition (+) of literals, qualified columns and scalar names
 ++  test-addition-qual-ud
   %:  run-scalar-tests
     ctes
@@ -439,6 +442,7 @@
   ==
   ==
 ::
+::  @rd subtraction (-) of literals, qualified columns and scalar names
 ++  test-subtraction-qual-rd
   %:  run-scalar-tests
     ctes
@@ -485,6 +489,7 @@
   ==
   ==
 ::
+::  @sd subtraction (-) of literals, qualified columns and scalar names
 ++  test-subtraction-qual-sd
   %:  run-scalar-tests
     ctes
@@ -531,6 +536,7 @@
   ==
   ==
 ::
+::  @ud subtraction (-) of literals, qualified columns and scalar names
 ++  test-subtraction-qual-ud
   %:  run-scalar-tests
     ctes
@@ -577,6 +583,7 @@
   ==
   ==
 ::
+::  @rd multiplication (*) of literals, qualified columns and scalar names
 ++  test-multiplication-qual-rd
   %:  run-scalar-tests
     ctes
@@ -623,6 +630,7 @@
   ==
   ==
 ::
+::  @sd multiplication (*) of literals, qualified columns and scalar names
 ++  test-multiplication-qual-sd
   %:  run-scalar-tests
     ctes
@@ -669,6 +677,7 @@
   ==
   ==
 ::
+::  @ud multiplication (*) of literals, qualified columns and scalar names
 ++  test-multiplication-qual-ud
   %:  run-scalar-tests
     ctes
@@ -715,6 +724,7 @@
   ==
   ==
 ::
+::  @rd division (/) of literals, qualified columns and scalar names
 ++  test-division-qual-rd
   %:  run-scalar-tests
     ctes
@@ -761,6 +771,7 @@
   ==
   ==
 ::
+::  @sd division (/) of literals, qualified columns and scalar names
 ++  test-division-qual-sd
   %:  run-scalar-tests
     ctes
@@ -807,6 +818,7 @@
   ==
   ==
 ::
+::  @ud division (/) of literals, qualified columns and scalar names
 ++  test-division-qual-ud
   %:  run-scalar-tests
     ctes
@@ -853,6 +865,7 @@
   ==
   ==
 ::
+::  @rd exponentiation (^) of literals, qualified columns and scalar names
 ++  test-exponentiation-qual-rd
   %:  run-scalar-tests
     ctes
@@ -927,6 +940,7 @@
   ==
   ==
 ::
+::  @ud exponentiation (^) of literals, qualified columns and scalar names
 ++  test-exponentiation-qual-ud
   %:  run-scalar-tests
     ctes
@@ -1001,6 +1015,7 @@
   ==
   ==
 ::
+::  @sd exponentiation (^) of literals, qualified columns and scalar names
 ++  test-exponentiation-qual-sd
   %:  run-scalar-tests
     ctes
@@ -1089,6 +1104,7 @@
   ==
   ==
 ::
+::  @sd remainder (%) of literals, qualified columns and scalar names
 ++  test-remainder-qual-sd
   %:  run-scalar-tests
     ctes
@@ -1128,6 +1144,7 @@
   ==
   ==
 ::
+::  @ud remainder (%) of literals, qualified columns and scalar names
 ++  test-remainder-qual-ud
   %:  run-scalar-tests
     ctes
@@ -1167,6 +1184,7 @@
   ==
   ==
 ::
+::  @rd addition (+) of literals, unqualified columns and scalar names
 ++  test-addition-unqual-rd
   %:  run-scalar-tests
     ctes
@@ -1192,6 +1210,7 @@
   ==
   ==
 ::
+::  @sd addition (+) of literals, unqualified columns and scalar names
 ++  test-addition-unqual-sd
   %:  run-scalar-tests
     ctes
@@ -1217,6 +1236,7 @@
   ==
   ==
 ::
+::  @ud addition (+) of literals, unqualified columns and scalar names
 ++  test-addition-unqual-ud
   %:  run-scalar-tests
     ctes
@@ -1242,6 +1262,7 @@
   ==
   ==
 ::
+::  @rd subtraction (-) of literals, unqualified columns and scalar names
 ++  test-subtraction-unqual-rd
   %:  run-scalar-tests
     ctes
@@ -1267,6 +1288,7 @@
   ==
   ==
 ::
+::  @sd subtraction (-) of literals, unqualified columns and scalar names
 ++  test-subtraction-unqual-sd
   %:  run-scalar-tests
     ctes
@@ -1292,6 +1314,7 @@
   ==
   ==
 ::
+::  @ud subtraction (-) of literals, unqualified columns and scalar names
 ++  test-subtraction-unqual-ud
   %:  run-scalar-tests
     ctes
@@ -1317,6 +1340,7 @@
   ==
   ==
 ::
+::  @rd multiplication (*) of literals, unqualified columns and scalar names
 ++  test-multiplication-unqual-rd
   %:  run-scalar-tests
     ctes
@@ -1342,6 +1366,7 @@
   ==
   ==
 ::
+::  @sd multiplication (*) of literals, unqualified columns and scalar names
 ++  test-multiplication-unqual-sd
   %:  run-scalar-tests
     ctes
@@ -1367,6 +1392,7 @@
   ==
   ==
 ::
+::  @ud multiplication (*) of literals, unqualified columns and scalar names
 ++  test-multiplication-unqual-ud
   %:  run-scalar-tests
     ctes
@@ -1392,6 +1418,7 @@
   ==
   ==
 ::
+::  @rd division (/) of literals, unqualified columns and scalar names
 ++  test-division-unqual-rd
   %:  run-scalar-tests
     ctes
@@ -1417,6 +1444,7 @@
   ==
   ==
 ::
+::  @sd division (/) of literals, unqualified columns and scalar names
 ++  test-division-unqual-sd
   %:  run-scalar-tests
     ctes
@@ -1442,6 +1470,7 @@
   ==
   ==
 ::
+::  @ud division (/) of literals, unqualified columns and scalar names
 ++  test-division-unqual-ud
   %:  run-scalar-tests
     ctes
@@ -1467,6 +1496,7 @@
   ==
   ==
 ::
+::  @rd exponentiation (^) of literals, unqualified columns and scalar names
 ++  test-exponentiation-unqual-rd
   %:  run-scalar-tests
     ctes
@@ -1541,6 +1571,7 @@
   ==
   ==
 ::
+::  @ud exponentiation (^) of literals, unqualified columns and scalar names
 ++  test-exponentiation-unqual-ud
   %:  run-scalar-tests
     ctes
@@ -1594,6 +1625,7 @@
   ==
   ==
 ::
+::  @sd exponentiation (^) of literals, unqualified columns and scalar names
 ++  test-exponentiation-unqual-sd
   %:  run-scalar-tests
     ctes
@@ -1682,6 +1714,7 @@
   ==
   ==
 ::
+::  @sd remainder (%) of literals, unqualified columns and scalar names
 ++  test-remainder-unqual-sd
   %:  run-scalar-tests
     ctes
@@ -1721,6 +1754,7 @@
   ==
   ==
 ::
+::  @ud remainder (%) of literals, unqualified columns and scalar names
 ++  test-remainder-unqual-ud
   %:  run-scalar-tests
     ctes
@@ -1760,6 +1794,7 @@
   ==
   ==
 ::
+::  arithmetic on a scalar referenced by name
 ++  test-embedded-by-name-arithmetic
   %:  run-scalar-tests
     ctes
@@ -1846,6 +1881,7 @@
   ==
   ==
 ::
+::  arithmetic on an embedded IF scalar node
 ++  test-embedded-by-node-arithmetic
   %:  run-scalar-tests
     ctes
@@ -2142,6 +2178,7 @@
   ==
   ==
 ::
+::  arithmetic on a CTE column value
 ++  test-embedded-by-cte-column-arithmetic
   %:  run-scalar-tests
     ctes
@@ -2228,8 +2265,9 @@
   ==
   ==
 ::
-:: builtin scalar functions permitted as arithmetic operands
+::  builtin scalar functions permitted as arithmetic operands
 ::
+::  arithmetic on builtin function results
 ++  test-builtin-operands-arithmetic
   %:  run-scalar-tests
     ctes
@@ -2321,8 +2359,9 @@
   ==
   ==
 ::
-:: parser-migrated arithmetic fail tests now belong at scalar preparation time
+::  parser-migrated arithmetic fail tests now belong at scalar preparation time
 ::
+::  rejects arithmetic on a CONCAT result and a number
 ++  test-fail-arithmetic-00
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2337,6 +2376,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a LEFT result and a number
 ++  test-fail-arithmetic-01
   %+  expect-fail-message
     'number system conflict: ~.t %hep ~.ud'
@@ -2349,6 +2389,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a RIGHT result and a number
 ++  test-fail-arithmetic-02
   %+  expect-fail-message
     'number system conflict: ~.ud %tar ~.t'
@@ -2361,6 +2402,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a SUBSTRING result and a number
 ++  test-fail-arithmetic-03
   %+  expect-fail-message
     'number system conflict: ~.t %fas ~.ud'
@@ -2375,6 +2417,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a TRIM result and a number
 ++  test-fail-arithmetic-04
   %+  expect-fail-message
     'number system conflict: ~.ud %ket ~.t'
@@ -2387,6 +2430,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a GETUTCDATE result and a number
 ++  test-fail-arithmetic-05
   %+  expect-fail-message
     'number system conflict: ~.getutcdate %lus ~.ud'
@@ -2399,6 +2443,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects + of two @t function results
 ++  test-fail-arithmetic-06
   %+  expect-fail-message
     %-  crip  "~.t %lus ~.t : ~.t not a supported number system, ".
@@ -2415,6 +2460,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects nested arithmetic whose inner result is @t
 ++  test-fail-arithmetic-07
   %+  expect-fail-message
     'number system conflict: ~.ud %lus ~.t'
@@ -2431,6 +2477,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a LOWER result and a number
 ++  test-fail-arithmetic-08
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2443,6 +2490,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a UPPER result and a number
 ++  test-fail-arithmetic-09
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2455,6 +2503,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a REVERSE result and a number
 ++  test-fail-arithmetic-10
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2467,6 +2516,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a LTRIM result and a number
 ++  test-fail-arithmetic-11
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2479,6 +2529,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a RTRIM result and a number
 ++  test-fail-arithmetic-12
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2491,6 +2542,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a REPLACE result and a number
 ++  test-fail-arithmetic-13
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2505,6 +2557,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a REPLICATE result and a number
 ++  test-fail-arithmetic-14
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2517,6 +2570,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a QUOTESTRING result and a number
 ++  test-fail-arithmetic-15
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2529,6 +2583,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a STRING result and a number
 ++  test-fail-arithmetic-16
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2541,6 +2596,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a STRING-CONCAT result and a number
 ++  test-fail-arithmetic-17
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2555,6 +2611,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects arithmetic on a STUFF result and a number
 ++  test-fail-arithmetic-18
   %+  expect-fail-message
     'number system conflict: ~.t %lus ~.ud'
@@ -2574,6 +2631,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects + of an @rd and an @t literal
 ++  test-fail-arithmetic-ns-conflict
   %+  expect-fail-message
     'number system conflict: ~.rd %lus ~.t'
@@ -2586,6 +2644,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects + of two @t literals
 ++  test-fail-arithmetic-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t %lus ~.t : ~.t not a supported number system, ".
@@ -2614,6 +2673,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  a negative @sd exponent gives an @rd result
 ++  test-arithmetic-neg-exp-runtime
   =/  fn
     %:  prepare-scalar
@@ -2628,6 +2688,7 @@
     !>  `dime`[~.rd .~0.5]
     !>  (apply-scalar rd-table-row +.fn)
 ::
+::  0 ^ -1 fails as division by zero
 ++  test-fail-arithmetic-neg-exp-runtime
   =/  fn
     %:  prepare-scalar
@@ -2643,6 +2704,7 @@
     'division by zero'
     |.  (apply-scalar rd-table-row +.fn)
 ::
+::  rejects % of @rd literals when prepared
 ++  test-fail-arithmetic-remainder-rd-prepare
   %+  expect-fail-message
     'remainder not implemented for @rd'
@@ -2655,6 +2717,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects % of @rd columns when applied
 ++  test-fail-arithmetic-remainder-rd-runtime
   =/  fn
     %:  prepare-scalar
@@ -2669,6 +2732,7 @@
     'remainder not implemented for @rd'
     |.  (apply-scalar rd-table-row +.fn)
 ::
+::  rejects @ud division by a zero literal
 ++  test-fail-arithmetic-div-zero-ud-literal
   %+  expect-fail-message
     'division by zero'
@@ -2681,6 +2745,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @rd division by a zero literal
 ++  test-fail-arithmetic-div-zero-rd-literal
   %+  expect-fail-message
     'division by zero'
@@ -2693,6 +2758,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @sd division by a zero literal
 ++  test-fail-arithmetic-div-zero-sd-literal
   %+  expect-fail-message
     'division by zero'
@@ -2705,6 +2771,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @ud division by a zero column
 ++  test-fail-arithmetic-div-zero-ud-column
   =/  fn
     %:  prepare-scalar
@@ -2719,6 +2786,7 @@
     'division by zero'
     |.  (apply-scalar table-row +.fn)
 ::
+::  rejects @rd division by a zero column
 ++  test-fail-arithmetic-div-zero-rd-column
   =/  fn
     %:  prepare-scalar
@@ -2733,6 +2801,7 @@
     'division by zero'
     |.  (apply-scalar rd-table-row +.fn)
 ::
+::  rejects @sd division by a zero column
 ++  test-fail-arithmetic-div-zero-sd-column
   =/  fn
     %:  prepare-scalar
@@ -2747,6 +2816,7 @@
     'division by zero'
     |.  (apply-scalar sd-table-row +.fn)
 ::
+::  rejects @ud literal subtraction below zero
 ++  test-fail-arithmetic-sub-underflow-literal
   %+  expect-fail-message
     'subtraction underflow'
@@ -2759,6 +2829,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @ud column subtraction below zero
 ++  test-fail-arithmetic-sub-underflow-column
   =/  fn
     %:  prepare-scalar
