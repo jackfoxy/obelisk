@@ -142,7 +142,9 @@
   =/  needles=(list tape)
     :~  "const assets = options.assets"
         "window.ace.edit(host)"
-        "session.setMode(options.mode"
+        "let aceMode = options.mode || assets.mode"
+        "session.setMode(aceMode)"
+        "setMode(next)"
         "session.setUseWorker(assets.useWorker)"
         "showPrintMargin: false"
         "tabSize: 2"
@@ -373,6 +375,7 @@
         "docs-help-link"
         "doc.toc"
         "text/plain"
+        "x-docs-version"
     ==
   =/  tree-needles=(list tape)
     :~  "explorer-file-row"

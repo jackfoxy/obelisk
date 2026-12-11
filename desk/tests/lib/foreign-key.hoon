@@ -735,7 +735,7 @@
               ==
       ==
 ::
-::  self-referential RESTRICT FK accepted; multi-row insert references same batch
+::  self-referencing RESTRICT key; a multi-row insert references its batch
 ++  test-foreign-key-15
   =|  run=@ud
   %-  exec-1-1
@@ -926,7 +926,7 @@
               ==
       ==
 ::
-::  constrained-values follows child PK UPDATE; parent freed when updated child deleted
+::  references follow a child key UPDATE; deleting the child frees parent
 ++  test-foreign-key-20
   =|  run=@ud
   %-  exec-5-1
@@ -1173,7 +1173,7 @@
               ==
       ==
 ::
-::  TRUNCATE child table clears outbound references and advances parent data time
+::  TRUNCATE child clears its references and advances parent data time
 ++  test-foreign-key-26
   =|  run=@ud
   %-  exec-3-1
@@ -1687,7 +1687,7 @@
               ==
       ==
 ::
-::  composite TRUNCATE child clears outbound references and advances parent data time
+::  composite TRUNCATE child clears references, advances parent data time
 ++  test-foreign-key-42
   =|  run=@ud
   %-  exec-3-1
@@ -1851,7 +1851,7 @@
               ==
       ==
 ::
-::  ALTER TABLE ADD FOREIGN KEY AS OF sets schema time and advances parent data time
+::  ADD FOREIGN KEY AS OF sets schema time, advances parent data time
 ++  test-foreign-key-47
   =|  run=@ud
   %-  exec-3-2
@@ -3741,7 +3741,7 @@
       'DELETE: FOREIGN KEY restrict violation'
       ==
 ::
-::  UPDATE RESTRICT enforced after ALTER TABLE ADD FOREIGN KEY seeds existing rows
+::  UPDATE RESTRICT holds on rows existing before ADD FOREIGN KEY
 ++  test-fail-foreign-key-40
   =|  run=@ud
   %-  failon-5
@@ -3900,7 +3900,7 @@
       'UPDATE: FOREIGN KEY restrict violation'
       ==
 ::
-::  composite RESTRICT enforced after ALTER TABLE ADD FOREIGN KEY seeds existing rows
+::  composite RESTRICT holds on rows existing before ADD FOREIGN KEY
 ++  test-fail-foreign-key-47
   =|  run=@ud
   %-  failon-4
@@ -4089,7 +4089,7 @@
       'UPDATE: FOREIGN KEY restrict violation'
       ==
 ::
-::  rejects mixed two-table cycle with existing CASCADE edge and candidate RESTRICT
+::  rejects a two-table cycle of an existing CASCADE and a new RESTRICT
 ++  test-fail-foreign-key-54
   =|  run=@ud
   %-  failon-1
@@ -4109,7 +4109,7 @@
       'ALTER TABLE: cascading foreign-key cycle not allowed'
       ==
 ::
-::  rejects mixed two-table cycle with existing SET DEFAULT edge and candidate RESTRICT
+::  rejects a two-table cycle of existing SET DEFAULT and a new RESTRICT
 ++  test-fail-foreign-key-55
   =|  run=@ud
   %-  failon-1

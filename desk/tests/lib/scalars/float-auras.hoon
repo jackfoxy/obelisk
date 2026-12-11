@@ -112,6 +112,7 @@
 ::
 ::  @rh
 ::
+::  @rh arithmetic over literals and qualified columns
 ++  test-arithmetic-qual-rh
   %:  run-scalar-tests
     ~
@@ -184,6 +185,7 @@
     ==
   ==
 ::
+::  @rh arithmetic over literals and unqualified columns
 ++  test-arithmetic-unqual-rh
   %:  run-scalar-tests
     ~
@@ -211,6 +213,7 @@
     ==
   ==
 ::
+::  nested @rh arithmetic
 ++  test-arithmetic-nested-rh
   %:  run-scalar-tests
     ~
@@ -230,6 +233,7 @@
     ==
   ==
 ::
+::  numeric builtin functions of @rh
 ++  test-numeric-functions-rh
   %:  run-scalar-tests
     ~
@@ -299,6 +303,7 @@
     ==
   ==
 ::
+::  trigonometric and log functions of @rh
 ++  test-trig-log-rh
   %:  run-scalar-tests
     ~
@@ -366,6 +371,7 @@
     ==
   ==
 ::
+::  rejects % of @rh literals
 ++  test-fail-remainder-literal-rh
   %+  expect-fail-message
     'remainder not implemented for @rh'
@@ -378,6 +384,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects % of @rh columns
 ++  test-fail-remainder-col-rh
   =/  fn
     %:  prepare-scalar
@@ -392,6 +399,7 @@
     'remainder not implemented for @rh'
     |.  (apply-scalar rh-row +.fn)
 ::
+::  rejects @rh division by a zero literal
 ++  test-fail-div-zero-literal-rh
   %+  expect-fail-message
     'division by zero'
@@ -404,6 +412,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @rh division by a negative zero literal
 ++  test-fail-div-negative-zero-literal-rh
   %+  expect-fail-message
     'division by zero'
@@ -416,6 +425,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @rh division by a zero column
 ++  test-fail-div-zero-col-rh
   =/  fn
     %:  prepare-scalar
@@ -430,6 +440,7 @@
     'division by zero'
     |.  (apply-scalar rh-row +.fn)
 ::
+::  rejects + of an @rh and an @t
 ++  test-fail-ns-conflict-rh
   %+  expect-fail-message
     'number system conflict: ~.rh %lus ~.t'
@@ -456,6 +467,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a negative @rh
 ++  test-fail-log-negative-rh
   %+  expect-fail-message
     'log(.~~-1) is not a number'
@@ -468,6 +480,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SQRT of a negative @rh
 ++  test-fail-sqrt-negative-rh
   %+  expect-fail-message
     'sqrt(.~~-1) is not a number'
@@ -495,6 +508,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  @rh end to end: WHERE, arithmetic, SQRT and ^ in SELECT
 ++  test-select-rh
   =|  run=@ud
   %-  exec-0-1
@@ -526,6 +540,7 @@
 ::
 ::  @rs
 ::
+::  @rs arithmetic over literals and qualified columns
 ++  test-arithmetic-qual-rs
   %:  run-scalar-tests
     ~
@@ -598,6 +613,7 @@
     ==
   ==
 ::
+::  @rs arithmetic over literals and unqualified columns
 ++  test-arithmetic-unqual-rs
   %:  run-scalar-tests
     ~
@@ -625,6 +641,7 @@
     ==
   ==
 ::
+::  nested @rs arithmetic
 ++  test-arithmetic-nested-rs
   %:  run-scalar-tests
     ~
@@ -644,6 +661,7 @@
     ==
   ==
 ::
+::  numeric builtin functions of @rs
 ++  test-numeric-functions-rs
   %:  run-scalar-tests
     ~
@@ -713,6 +731,7 @@
     ==
   ==
 ::
+::  trigonometric and log functions of @rs
 ++  test-trig-log-rs
   %:  run-scalar-tests
     ~
@@ -780,6 +799,7 @@
     ==
   ==
 ::
+::  rejects % of @rs literals
 ++  test-fail-remainder-literal-rs
   %+  expect-fail-message
     'remainder not implemented for @rs'
@@ -792,6 +812,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects % of @rs columns
 ++  test-fail-remainder-col-rs
   =/  fn
     %:  prepare-scalar
@@ -806,6 +827,7 @@
     'remainder not implemented for @rs'
     |.  (apply-scalar rs-row +.fn)
 ::
+::  rejects @rs division by a zero literal
 ++  test-fail-div-zero-literal-rs
   %+  expect-fail-message
     'division by zero'
@@ -818,6 +840,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @rs division by a negative zero literal
 ++  test-fail-div-negative-zero-literal-rs
   %+  expect-fail-message
     'division by zero'
@@ -830,6 +853,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @rs division by a zero column
 ++  test-fail-div-zero-col-rs
   =/  fn
     %:  prepare-scalar
@@ -844,6 +868,7 @@
     'division by zero'
     |.  (apply-scalar rs-row +.fn)
 ::
+::  rejects + of an @rs and an @t
 ++  test-fail-ns-conflict-rs
   %+  expect-fail-message
     'number system conflict: ~.rs %lus ~.t'
@@ -870,6 +895,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a negative @rs
 ++  test-fail-log-negative-rs
   %+  expect-fail-message
     'log(.-1) is not a number'
@@ -882,6 +908,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SQRT of a negative @rs
 ++  test-fail-sqrt-negative-rs
   %+  expect-fail-message
     'sqrt(.-1) is not a number'
@@ -909,6 +936,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  @rs end to end: WHERE, arithmetic, SQRT and ^ in SELECT
 ++  test-select-rs
   =|  run=@ud
   %-  exec-0-1
@@ -940,6 +968,7 @@
 ::
 ::  @rq
 ::
+::  @rq arithmetic over literals and qualified columns
 ++  test-arithmetic-qual-rq
   %:  run-scalar-tests
     ~
@@ -1012,6 +1041,7 @@
     ==
   ==
 ::
+::  @rq arithmetic over literals and unqualified columns
 ++  test-arithmetic-unqual-rq
   %:  run-scalar-tests
     ~
@@ -1039,6 +1069,7 @@
     ==
   ==
 ::
+::  nested @rq arithmetic
 ++  test-arithmetic-nested-rq
   %:  run-scalar-tests
     ~
@@ -1058,6 +1089,7 @@
     ==
   ==
 ::
+::  numeric builtin functions of @rq
 ++  test-numeric-functions-rq
   %:  run-scalar-tests
     ~
@@ -1127,6 +1159,7 @@
     ==
   ==
 ::
+::  trigonometric and log functions of @rq
 ++  test-trig-log-rq
   %:  run-scalar-tests
     ~
@@ -1194,6 +1227,7 @@
     ==
   ==
 ::
+::  rejects % of @rq literals
 ++  test-fail-remainder-literal-rq
   %+  expect-fail-message
     'remainder not implemented for @rq'
@@ -1206,6 +1240,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects % of @rq columns
 ++  test-fail-remainder-col-rq
   =/  fn
     %:  prepare-scalar
@@ -1220,6 +1255,7 @@
     'remainder not implemented for @rq'
     |.  (apply-scalar rq-row +.fn)
 ::
+::  rejects @rq division by a zero literal
 ++  test-fail-div-zero-literal-rq
   %+  expect-fail-message
     'division by zero'
@@ -1232,6 +1268,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @rq division by a negative zero literal
 ++  test-fail-div-negative-zero-literal-rq
   %+  expect-fail-message
     'division by zero'
@@ -1244,6 +1281,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects @rq division by a zero column
 ++  test-fail-div-zero-col-rq
   =/  fn
     %:  prepare-scalar
@@ -1258,6 +1296,7 @@
     'division by zero'
     |.  (apply-scalar rq-row +.fn)
 ::
+::  rejects + of an @rq and an @t
 ++  test-fail-ns-conflict-rq
   %+  expect-fail-message
     'number system conflict: ~.rq %lus ~.t'
@@ -1284,6 +1323,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a negative @rq
 ++  test-fail-log-negative-rq
   %+  expect-fail-message
     'log(.~~~-1) is not a number'
@@ -1296,6 +1336,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SQRT of a negative @rq
 ++  test-fail-sqrt-negative-rq
   %+  expect-fail-message
     'sqrt(.~~~-1) is not a number'
@@ -1323,6 +1364,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  @rq end to end: WHERE, arithmetic, SQRT and ^ in SELECT
 ++  test-select-rq
   =|  run=@ud
   %-  exec-0-1

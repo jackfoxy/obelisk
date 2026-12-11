@@ -1289,10 +1289,7 @@
                               ==
             ==
 ::
-::::  CTE column predicate
-::::
-::  UPDATE with CTE predicate
-:: (cte-column = cte-column, matching: all rows updated)
+::  UPDATE WHERE cte-column = cte-column matches: every row updated
 ++  test-update-15
   =|  run=@ud
   %-  exec-0-2
@@ -1368,8 +1365,7 @@
                               ==
             ==
 ::
-::  UPDATE with CTE predicate
-::  (cte-column = cte-column, not matching: no rows updated)
+::  UPDATE WHERE cte-column = cte-column fails: no row updated
 ++  test-update-16
   =|  run=@ud
   %-  exec-0-2
@@ -1591,8 +1587,7 @@
                               ==
             ==
 ::
-::  UPDATE with CTE predicate
-::  (column = cte-column singleton: only matching rows updated)
+::  UPDATE WHERE column = singleton cte-column: matching rows updated
 ++  test-update-19
   =|  run=@ud
   %-  exec-0-2
@@ -1667,8 +1662,7 @@
                               ==
             ==
 ::
-::  UPDATE with CTE predicate
-::  (column IN cte-column: only matching rows updated)
+::  UPDATE WHERE column IN cte-column: matching rows updated
 ++  test-update-20
   =|  run=@ud
   %-  exec-0-2

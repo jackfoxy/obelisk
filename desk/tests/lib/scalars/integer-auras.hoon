@@ -589,70 +589,143 @@
 ::
 ::  @sb
 ::
+::  @sb arithmetic
 ++  test-arithmetic-sb  (signed-arithmetic ~.sb)
+::
+::  builtin functions of @sb
 ++  test-functions-sb   (signed-functions ~.sb)
+::
+::  trigonometric and log functions of @sb
 ++  test-trig-log-sb    (integer-trig-log ~.sb --1 --2 s-row)
+::
+::  RAND in a signed @sb range
 ++  test-rand-sb        (rand-in-range ~.sb -2 --2 %.y)
+::
+::  @sb failures
 ++  test-fail-sb        (signed-failures ~.sb "-0b1")
 ::
 ::  @sv
 ::
+::  @sv arithmetic
 ++  test-arithmetic-sv  (signed-arithmetic ~.sv)
+::
+::  builtin functions of @sv
 ++  test-functions-sv   (signed-functions ~.sv)
+::
+::  trigonometric and log functions of @sv
 ++  test-trig-log-sv    (integer-trig-log ~.sv --1 --2 s-row)
+::
+::  RAND in a signed @sv range
 ++  test-rand-sv        (rand-in-range ~.sv -2 --2 %.y)
+::
+::  @sv failures
 ++  test-fail-sv        (signed-failures ~.sv "-0v1")
 ::
 ::  @sw
 ::
+::  @sw arithmetic
 ++  test-arithmetic-sw  (signed-arithmetic ~.sw)
+::
+::  builtin functions of @sw
 ++  test-functions-sw   (signed-functions ~.sw)
+::
+::  trigonometric and log functions of @sw
 ++  test-trig-log-sw    (integer-trig-log ~.sw --1 --2 s-row)
+::
+::  RAND in a signed @sw range
 ++  test-rand-sw        (rand-in-range ~.sw -2 --2 %.y)
+::
+::  @sw failures
 ++  test-fail-sw        (signed-failures ~.sw "-0w1")
 ::
 ::  @sx
 ::
+::  @sx arithmetic
 ++  test-arithmetic-sx  (signed-arithmetic ~.sx)
+::
+::  builtin functions of @sx
 ++  test-functions-sx   (signed-functions ~.sx)
+::
+::  trigonometric and log functions of @sx
 ++  test-trig-log-sx    (integer-trig-log ~.sx --1 --2 s-row)
+::
+::  RAND in a signed @sx range
 ++  test-rand-sx        (rand-in-range ~.sx -2 --2 %.y)
+::
+::  @sx failures
 ++  test-fail-sx        (signed-failures ~.sx "-0x1")
 ::
 ::  @ub
 ::
+::  @ub arithmetic
 ++  test-arithmetic-ub  (unsigned-arithmetic ~.ub)
+::
+::  builtin functions of @ub
 ++  test-functions-ub   (unsigned-functions ~.ub)
+::
+::  trigonometric and log functions of @ub
 ++  test-trig-log-ub    (integer-trig-log ~.ub 1 2 u-row)
+::
+::  RAND in an unsigned @ub range
 ++  test-rand-ub        (rand-in-range ~.ub 3 9 %.n)
+::
+::  @ub failures
 ++  test-fail-ub        (unsigned-failures ~.ub)
 ::
 ::  @uv
 ::
+::  @uv arithmetic
 ++  test-arithmetic-uv  (unsigned-arithmetic ~.uv)
+::
+::  builtin functions of @uv
 ++  test-functions-uv   (unsigned-functions ~.uv)
+::
+::  trigonometric and log functions of @uv
 ++  test-trig-log-uv    (integer-trig-log ~.uv 1 2 u-row)
+::
+::  RAND in an unsigned @uv range
 ++  test-rand-uv        (rand-in-range ~.uv 3 9 %.n)
+::
+::  @uv failures
 ++  test-fail-uv        (unsigned-failures ~.uv)
 ::
 ::  @uw
 ::
+::  @uw arithmetic
 ++  test-arithmetic-uw  (unsigned-arithmetic ~.uw)
+::
+::  builtin functions of @uw
 ++  test-functions-uw   (unsigned-functions ~.uw)
+::
+::  trigonometric and log functions of @uw
 ++  test-trig-log-uw    (integer-trig-log ~.uw 1 2 u-row)
+::
+::  RAND in an unsigned @uw range
 ++  test-rand-uw        (rand-in-range ~.uw 3 9 %.n)
+::
+::  @uw failures
 ++  test-fail-uw        (unsigned-failures ~.uw)
 ::
 ::  @ux
 ::
+::  @ux arithmetic
 ++  test-arithmetic-ux  (unsigned-arithmetic ~.ux)
+::
+::  builtin functions of @ux
 ++  test-functions-ux   (unsigned-functions ~.ux)
+::
+::  trigonometric and log functions of @ux
 ++  test-trig-log-ux    (integer-trig-log ~.ux 1 2 u-row)
+::
+::  RAND in an unsigned @ux range
 ++  test-rand-ux        (rand-in-range ~.ux 3 9 %.n)
+::
+::  @ux failures
 ++  test-fail-ux        (unsigned-failures ~.ux)
 ::
 ::  all
 ::
+::  rejects ABS of @t
 ++  test-fail-unsupported-number-system
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %abs, ".
@@ -698,8 +771,7 @@
               ==
       ==
 ::
-::  end to end: @sx literals in INSERT, WHERE and SELECT; b < --0x0
-::  only holds comparing as signed
+::  @sx end to end in INSERT, WHERE and SELECT; compares as signed
 ++  test-select-sx
   =|  run=@ud
   %-  exec-0-1

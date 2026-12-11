@@ -189,6 +189,9 @@
   [-.r +<.r (drop-view-caches +>-.r -.pre) +>+.r]
 ::
 ++  run-crud-txn
+  ::  Run one crud-txn: a direct read of a simple table query, else the
+  ::  statement of its body.  A state change after a query in the script
+  ::  crashes.  The flag is %.y when the crud-txn is a query.
   |=  $:  =crud-txn:ast
           query-has-run=?
           next-data=(map @tas @da)
@@ -288,6 +291,10 @@
   ==
 ::
 ++  materialize-view
+  ::  Populate the cache of the user-defined view qt reads at time.  A view
+  ::  that is not cacheable is evaluated at time and its cache key listed for
+  ::  removal; a cacheable view fills its cache entry in effect at time.
+  ::  Remote, sys, hidden, and absent relations are left alone.
   |=  [qt=qualified-table:ast time=@da]
   ^-  [(list [@tas ns-rel-key]) server]
   ?^  ship.qt  [~ state]
@@ -329,6 +336,7 @@
   [~ (put-view-content -.r database.qt -.u.entry +>.r)]
 ::
 ++  put-view-content
+  ::  Store the rows of a view as its cache at key in database db-name
   |=  [srv=server db-name=@tas key=ns-rel-key rows=(list (map @tas @))]
   ^-  server
   =/  db=database  (~(got by srv) db-name)
@@ -337,6 +345,7 @@
   (~(put by srv) db-name db)
 ::
 ++  drop-view-caches
+  ::  Remove the view cache entries of keys, each [database ns-rel-key]
   |=  [srv=server keys=(list [@tas ns-rel-key])]
   ^-  server
   |-
@@ -434,7 +443,7 @@
   $(formats t.formats, out (weld (flop added) out))
 ::
 ++  crud-txn-has-scalar
-  ::  whether a scalar of a query of the crud-txn, or within one, is a
+  ::  Whether a scalar of a query of the crud-txn, or within one, is a
   ::  function of tags
   |=  [tags=(set @tas) =crud-txn:ast]
   ^-  ?
@@ -445,6 +454,7 @@
   (node-has-tag tags `scalar-node:ast`f.s)
 ::
 ++  node-has-tag
+  ::  %.y when a scalar node, or a node within it, is tagged by tags
   |=  [tags=(set @tas) sn=scalar-node:ast]
   ^-  ?
   ?:  (~(has in tags) -.sn)  %.y
@@ -739,6 +749,9 @@
       !!
 ::
 ++  do-delete
+  ::  DELETE the rows of a table matching the predicate, enforcing ON DELETE
+  ::  RESTRICT, CASCADE, and SET DEFAULT, and maintaining the constrained
+  ::  values of the parents the deleted rows reference.
   |=  $:  d=delete:ast
           =named-ctes
           next-schemas=(map @tas @da)
@@ -915,6 +928,10 @@
           ==
 ::
 ++  do-update
+  ::  UPDATE the rows of a table matching the predicate with values and
+  ::  scalars, enforcing ON UPDATE RESTRICT, CASCADE, and SET DEFAULT and the
+  ::  FOREIGN KEYs of the table, and maintaining the constrained values of
+  ::  the parents the updated rows reference.
   |=  $:  u=update:ast
           =named-ctes
           next-schemas=(map @tas @da)
@@ -1263,7 +1280,9 @@
   ==
 +$  group-row  [types=(map @tas @ta) data=(map @tas @)]
 ::
-++  group-relation-name  `@tas`'group.relation'
+++  group-relation-name
+  ::  The name of the group relation, the CTE of a grouped outer query
+  `@tas`'group.relation'
 ::
 ++  grouped-query
   ::  %.y when q groups its rows: GROUP BY, HAVING, or an aggregate
@@ -1275,6 +1294,8 @@
   ==
 ::
 ++  do-grouped-query
+  ::  Run a grouped query: the inner query, its rows grouped into the group
+  ::  relation, then the outer query of that relation.  See +|  grouping.
   |=  [q=query:ast =named-ctes]
   ^-  join-return
   ?~  from.q
@@ -1450,7 +1471,7 @@
   ==
 ::
 ++  resolve-group-source
-  ::  what a GROUP BY column groups by: a SELECT output column (an output
+  ::  What a GROUP BY column groups by: a SELECT output column (an output
   ::  name first, as for ORDER BY, or an ordinal), a scalar, or a source
   ::  column
   |=  $:  g=grouping-column:ast
@@ -1490,7 +1511,7 @@
   ~|("GROUP BY: cannot group by an aggregate function" !!)
 ::
 ++  selected-output-name
-  ::  the lower case output name of a SELECT column, if it has one
+  ::  The lower case output name of a SELECT column, if it has one
   |=  s=selected-column:ast
   ^-  (unit @t)
   =/  out=(unit @t)
@@ -1505,13 +1526,14 @@
   `(crip (cass (trip u.out)))
 ::
 ++  alias-column
+  ::  A column reference selected under alias
   |=  [c=column-ref alias=@tas]
   ^-  selected-column:ast
   ?:  ?=(qualified-column:ast c)  c(alias `alias)
   c(alias `alias)
 ::
 ++  argument-selection
-  ::  the inner query column, aliased name, of an aggregate argument, and
+  ::  The inner query column, aliased name, of an aggregate argument, and
   ::  the scalar computing it when it is a scalar function
   |=  [name=@tas argument=(unit scalar-node:ast)]
   ^-  [(unit selected-column:ast) (unit scalar:ast)]
@@ -1536,12 +1558,13 @@
   `[%scalar name ;;(scalar-function:ast raw)]
 ::
 ++  indexed-name
+  ::  The name prefix.i, as group.0 or aggregate.1
   |=  [prefix=tape i=@ud]
   ^-  @tas
   (crip "{prefix}.{<i>}")
 ::
 ++  scalar-refs
-  ::  the scalar names a scalar function, predicate, or other noun uses
+  ::  The scalar names a scalar function, predicate, or other noun uses
   |=  n=*
   ^-  (set @tas)
   ?@  n  ~
@@ -1552,7 +1575,7 @@
   (~(uni in head) tail)
 ::
 ++  aggregate-dependent
-  ::  the aggregate scalars and the scalars using them
+  ::  The aggregate scalars and the scalars using them
   |=  scalars=(list scalar:ast)
   ^-  (set @tas)
   =/  dependent  *(set @tas)
@@ -1565,7 +1588,7 @@
   $(scalars t.scalars)
 ::
 ++  needed-scalars
-  ::  the scalars of roots and the scalars they use, short of the scalars
+  ::  The scalars of roots and the scalars they use, short of the scalars
   ::  of stop, which read the group relation
   |=  [scalars=(list scalar:ast) roots=(set @tas) stop=(set @tas)]
   ^-  (set @tas)
@@ -1580,7 +1603,7 @@
   $(rest t.rest, needed (~(uni in needed) (scalar-refs f.i.rest)))
 ::
 ++  group-column
-  ::  the group relation column of a grouped column reference
+  ::  The group relation column of a grouped column reference
   |=  $:  ref=column-ref
           groups=(list [@tas column-ref])
           ==
@@ -1604,13 +1627,13 @@
   i.hits
 ::
 ++  column-name
-  ::  the name of a column reference
+  ::  The name of a column reference
   |=  c=column-ref
   ^-  @tas
   ?:(?=(qualified-column:ast c) name.c name.c)
 ::
 ++  rewrite-group-columns
-  ::  n with each column reference reading its group relation column
+  ::  Rewrite n so each column reference reads its group relation column
   |=  $:  n=*
           groups=(list [@tas column-ref])
           ==
@@ -1623,7 +1646,7 @@
   [$(n -.n) $(n +.n)]
 ::
 ++  leading-result-tables
-  ::  the result set-tables leading the source set-tables
+  ::  The result set-tables leading the source set-tables
   |=  set-tables=(list set-table)
   ^-  (list set-table)
   ?~  set-tables  ~
@@ -1631,7 +1654,7 @@
   [i.set-tables $(set-tables t.set-tables)]
 ::
 ++  group-rows
-  ::  the group relation of the inner query rows: a row per group of rows of
+  ::  The group relation of the inner query rows: a row per group of rows of
   ::  equal group values, of the group values and the aggregate results.
   ::  Without GROUP BY all rows, even none, are one group.
   |=  $:  jr=join-return
@@ -1707,7 +1730,7 @@
   ==
 ::
 ++  group-set-table
-  ::  a group relation set-table, of the times of base, a source of its rows,
+  ::  A group relation set-table, of the times of base, a source of its rows,
   ::  as a CTE's tables carry them
   |=  [base=(unit set-table) cols=(list column:ast) rows=(list indexed-row)]
   ^-  set-table
@@ -1721,7 +1744,7 @@
   ==
 ::
 ++  full-group-columns
-  ::  every group relation column, typed by the inner query column of its
+  ::  Every group relation column, typed by the inner query column of its
   ::  group value or aggregate argument
   |=  $:  tables=(list set-table)
           group-names=(list @tas)
@@ -1747,6 +1770,7 @@
   [%column name.a (aggregate-aura function.a arg) 0]
 ::
 ++  row-value
+  ::  The value of column name in a group row, ~ when absent
   |=  [r=group-row name=@tas]
   ^-  (unit dime)
   =/  v  (~(get by data.r) name)
@@ -1754,14 +1778,14 @@
   `[(~(got by types.r) name) u.v]
 ::
 ++  value-key
-  ::  an atom equal for equal values: numbers across number systems
+  ::  An atom equal for equal values: numbers across number systems
   |=  d=dime
   ^-  @
   ?.  (number-aura p.d)  q.d
   (number-key p.d q.d)
 ::
 ++  name-values
-  ::  the present values of names
+  ::  The present values of names
   |=  [names=(list @tas) values=(list (unit dime))]
   ^-  (list [@tas dime])
   ?~  names  ~
@@ -1770,7 +1794,7 @@
   ?~(i.values rest [[i.names u.i.values] rest])
 ::
 ++  distinct-values
-  ::  values without repeats, the first of equal values kept
+  ::  Values without repeats, the first of equal values kept
   |=  values=(list dime)
   ^-  (list dime)
   =/  seen  *(set @)
@@ -1781,7 +1805,7 @@
   [i.values $(values t.values, seen (~(put in seen) key))]
 ::
 ++  aggregate-aura
-  ::  the aura of aggregate function fn of values of aura arg
+  ::  The aura of aggregate function fn of values of aura arg
   |=  [fn=aggregate-function:ast arg=@ta]
   ^-  @ta
   ?-  fn
@@ -1793,7 +1817,7 @@
   ==
 ::
 ++  aggregate-result
-  ::  aggregate a over the rows of a group; ~ when it does not exist
+  ::  Aggregate a over the rows of a group; ~ when it does not exist
   |=  [a=aggregate-spec rows=(list group-row)]
   ^-  (unit dime)
   =/  values=(list dime)
@@ -1940,7 +1964,7 @@
   (lien t.tables |=(st=set-table !=(columns.st columns.i.tables)))
 ::
 ++  cte-result-tables
-  ::  the result set-tables of a CTE, which precede its source set-tables;
+  ::  The result set-tables of a CTE, which precede its source set-tables;
   ::  ~ when rel is not a CTE
   |=  [rel=relation-id:ast =named-ctes]
   ^-  (list set-table)
@@ -1954,6 +1978,8 @@
   [i.tables $(tables t.tables)]
 ::
 ++  do-row-type-query
+  ::  A query whose rows are of several row types: rows are partitioned by
+  ::  row type and each partition selected with its absent values pruned
   |=  [q=query:ast f=from:ast =named-ctes]
   ^-  join-return
   ?~  joins.f  (cte-row-type-query q f named-ctes)
@@ -1996,7 +2022,7 @@
   (row-type-results results)
 ::
 ++  cte-row-type-query
-  ::  a query of a CTE of several row types, without joins: each row type
+  ::  A query of a CTE of several row types, without joins: each row type
   ::  runs the query against a CTE of its own rows
   |=  [q=query:ast f=from:ast =named-ctes]
   ^-  join-return
@@ -2048,7 +2074,7 @@
   [%join-return state [empty sources] map-meta.cte-fr column-metas.cte-fr]
 ::
 ++  row-type-results
-  ::  one join-return of the results of several row types
+  ::  One join-return of the results of several row types
   |=  results=(list join-return)
   ^-  join-return
   ?~  results  ~|("row-type-results can't get here" !!)
@@ -2058,7 +2084,7 @@
   i.results(set-tables (weld heads (source-set-tables set-tables.i.results)))
 ::
 ++  joined-row-shape
-  ::  the row type of a joined row: the columns of its relations
+  ::  The row type of a joined row: the columns of its relations
   |=  row=joined-row
   ^-  (set [qualified-table:ast @tas])
   %+  roll  ~(tap by data.row)
@@ -2073,7 +2099,7 @@
   (~(gas in shape) pairs)
 ::
 ++  row-type-join-return
-  ::  the join-return of the joined rows of one row type, addressed by it
+  ::  The join-return of the joined rows of one row type, addressed by it
   |=  $:  jr=join-return
           here=(set [qualified-table:ast @tas])
           rows=(list joined-row)
@@ -2155,8 +2181,13 @@
       (prune-predicate predicate present)
       (prune-selected selected present tables.prune)
 ::
-++  true-predicate   `predicate:ast`[%eq [[%ud 1] ~ ~] [[%ud 1] ~ ~]]
-++  false-predicate  `predicate:ast`[%eq [[%ud 0] ~ ~] [[%ud 1] ~ ~]]
+++  true-predicate
+  ::  A predicate always true
+  `predicate:ast`[%eq [[%ud 1] ~ ~] [[%ud 1] ~ ~]]
+::
+++  false-predicate
+  ::  A predicate always false
+  `predicate:ast`[%eq [[%ud 0] ~ ~] [[%ud 1] ~ ~]]
 ::
 ++  prune-predicate
   ::  Settle each predicate leaf over a value absent from a row type: a
@@ -2283,7 +2314,7 @@
   `[u.h u.t]
 ::
 ++  prune-selected
-  ::  drop the selected columns and scalars absent from a row type, and the
+  ::  Drop the selected columns and scalars absent from a row type, and the
   ::  <alias>.* of relations absent from it
   |=  $:  selected=(list selected-column:ast)
           present=$-(* (unit ?))
@@ -2355,6 +2386,8 @@
   ==
 ::
 ++  source-set-tables
+  ::  The set-tables from the first source set-table on, dropping the result
+  ::  set-tables that lead them
   |=  set-tables=(list set-table)
   ^-  (list set-table)
   ?~  set-tables  ~
@@ -2363,6 +2396,7 @@
   set-tables
 ::
 ++  set-query-has-union
+  ::  %.y when a set query has a UNION operation
   |=  sq=set-query:ast
   ^-  ?
   %+  lien  tail.sq
@@ -2370,6 +2404,8 @@
   =(%union op.item)
 ::
 ++  project-set-query-operand
+  ::  Project the rows of a set operation operand to its SELECT, unless they
+  ::  are already projected or need no projection
   |=  [q=query:ast =named-ctes jr=join-return]
   ^-  join-return
   ?~  from.q
@@ -2397,6 +2433,8 @@
   (mk-query-result selected named-ctes jr %.n resolved-scalars)
 ::
 ++  selected-preserves-source
+  ::  %.y when the SELECT is only * and <alias>.*, so the source rows are
+  ::  the result rows
   |=  selected=(list selected-column:ast)
   ^-  ?
   |-
@@ -2660,11 +2698,14 @@
   |=(c=column:ast (lien outer |=(d=column:ast =(name.c name.d))))
 ::
 ++  column-names
+  ::  The names of columns
   |=  cols=(list column:ast)
   ^-  (list @tas)
   (turn cols |=(c=column:ast name.c))
 ::
 ++  set-op-result-tables
+  ::  The result set-tables of set operation rows: one set-table when every
+  ::  row has the out-cols columns, else a set-table per row
   |=  $:  base=set-table
           out-cols=(list column:ast)
           rows=(list set-op-row)
@@ -2691,6 +2732,7 @@
   (set-op-result-tables-loop base rows ~)
 ::
 ++  same-set-op-columns
+  ::  %.y when every set operation row has the columns cols
   |=  [cols=(list column:ast) rows=(list set-op-row)]
   ^-  ?
   |-
@@ -2700,6 +2742,7 @@
   $(rows t.rows)
 ::
 ++  set-op-result-tables-loop
+  ::  A single-row result set-table of base per set operation row, in order
   |=  $:  base=set-table
           rows=(list set-op-row)
           out=(list set-table)
@@ -2717,6 +2760,9 @@
   $(rows t.rows, out [st out])
 ::
 ++  select-results
+  ::  The results of a SELECT: the action, result relations, server time,
+  ::  the schema and data times of each source relation not a CTE, and the
+  ::  row count
   |=  [=named-ctes =join-return]
   ^-  (list result:ast)
   =/  out  *(list (list result:ast))
@@ -2759,6 +2805,7 @@
   ==
 ::
 ++  result-relations
+  ::  The result relation of the result set-tables, those of no relation-id
   |=  set-tables=(list set-table)
   ^-  (list relation)
   =/  result-tables
@@ -2769,12 +2816,15 @@
   ~[(set-tables-relation [i.result-tables t.result-tables])]
 ::
 ++  result-row-count
+  ::  The total row count of relations
   |=  relations=(list relation)
   ^-  @ud
   ?~  relations  0
   (add (lent data-rows.i.relations) $(relations t.relations))
 ::
 ++  set-tables-relation
+  ::  One relation of set-tables, each row indexed to its set-table's column
+  ::  format, set-tables of the same columns sharing a format
   |=  set-tables=(lest set-table)
   ^-  relation
   =/  first=set-table  i.set-tables
@@ -2813,6 +2863,7 @@
   ==
 ::
 ++  relation-format-index
+  ::  The index of format in formats, ~ when absent
   |=  $:  format=(lest $%(column:ast qualified-column:ast))
           formats=(list (lest $%(column:ast qualified-column:ast)))
           ==
@@ -2907,7 +2958,7 @@
   `column(alias `alias)
 ::
 ++  hide-selected
-  ::  a SELECT column as the hidden output column alias
+  ::  A SELECT column as the hidden output column alias
   |=  [s=selected-column:ast alias=@t]
   ^-  selected-column:ast
   ?+  -.s  ~|("ORDER BY: cannot order by {<s>}" !!)
@@ -2919,6 +2970,7 @@
   ==
 ::
 ++  last-set-query
+  ::  The last query of a set query
   |=  sq=set-query:ast
   ^-  query:ast
   ?~(tail.sq head.sq query:(rear tail.sq))
@@ -2957,7 +3009,7 @@
   (project-set-query-operand -.plan named-ctes (do-query -.plan named-ctes %.n))
 ::
 ++  result-warnings
-  ::  prefix results with the warnings of a non-deterministic result
+  ::  Prefix results with the warnings of a non-deterministic result
   |=  [random=? total=? results=(list result:ast)]
   ^-  (list result:ast)
   =?  results  !total
@@ -3143,6 +3195,7 @@
   $(format t.format, counts (~(put by counts) name +(count)))
 ::
 ++  format-column-name
+  ::  The name of a format column
   |=  c=format-column
   ^-  @tas
   ?-(-.c %column name.c, %qualified-column name.c)
@@ -3188,7 +3241,7 @@
   jr(set-tables (weld tables (source-set-tables set-tables.jr)))
 ::
 ++  order-results
-  ::  sort comparator for select-results table metadata output.
+  ::  Sort comparator for select-results table metadata output.
   ::  returns %.y if p should appear before q in the results list.
   ::  priority order (highest to lowest), all within the same enclosing scope:
   ::    1. ship: reverse-aor order on biff'd ship atom
@@ -3217,6 +3270,8 @@
   (gth data-tmsp.p data-tmsp.q)
 ::
 ++  pick-from-object
+  ::  Add the schema and data times of a source set-table to sources-state;
+  ::  result set-tables are skipped
   |=  [a=set-table sources-state=(set [qualified-table:ast @da @da])]
   ^-  (set [qualified-table:ast @da @da])
   ?~  relation-id.a    sources-state
@@ -3226,7 +3281,7 @@
                            (need data-tmsp.a)
 ::
 ++  select-literals
-  ::  crud-txn of literals/scalars only, no from clause
+  ::  A crud-txn of literals and scalars only, no FROM clause
   |=  [=server columns=(list selected-column:ast) is-cte=? =resolved-scalars]
   ^-  join-return
   =/  sys-db  ~|  "At least 1 user database must exist before 'sys' database ".
@@ -3288,6 +3343,9 @@
   ~|("selected value/scalar {<-.columns>} not supported without FROM" !!)
 ::
 ++  plan-upd
+  ::  UPDATE one row when it matches filter f: apply the value and scalar
+  ::  updates, rekeying when a key column changes.  count is incremented for
+  ::  an updated row.
   |=  $:  row=indexed-row
           count=@ud
           f=(unit $-(data-row ?))
@@ -3325,7 +3383,9 @@
                            (produce-update row all-updates cols)
                        +(count)
   [(update-key row all-updates key-columns cols) +(count)]
+::
 ++  update-key
+  ::  Apply updates to row r and rebuild its key from key-columns
   |=  $:  r=indexed-row
           updates=(list [@tas @])
           key-columns=(list key-column:ast)
@@ -3340,7 +3400,9 @@
     new-key      [(~(got by upd-row) name.i.key-columns) new-key]
     key-columns  t.key-columns
   ==
+::
 ++  produce-update
+  ::  The data of row r with updates applied
   |=  [r=indexed-row updates=(list [@tas @]) cols=(list column:ast)]
   ^-  (map @tas @)
   =/  x  data.r
@@ -3352,6 +3414,8 @@
   ==
 ::
 ++  value-type-compatible
+  ::  %.y when a value of aura val-type may be stored in a column of aura
+  ::  col-type
   |=  [col-type=@ta val-type=@ta]
   ^-  ?
   ?:  =(%ta col-type)
@@ -3365,6 +3429,8 @@
   ?=(^ (sized-match col-type val-type))
 ::
 ++  aura-value-valid
+  ::  %.y when val is valid for column aura col-type: @ta and @tas must be
+  ::  sane
   |=  [col-type=@ta val=@]
   ^-  ?
   ?:  =(%ta col-type)   ((sane %ta) val)
@@ -3372,6 +3438,8 @@
   %.y
 ::
 ++  validate-aura-value
+  ::  val fitted to the width of col-type and validated for its aura; crash
+  ::  naming op and the column name when it does not fit or is invalid
   |=  [op=?(%insert %upsert %update) name=@tas col-type=@ta val=@]
   ^-  @
   =/  verb  ?-(op %insert "INSERT", %upsert "UPSERT", %update "UPDATE")
@@ -3384,7 +3452,11 @@
   ?:  =(%upsert op)
     ~|("UPSERT: value of column {<name>} does not match aura {<col-type>}" !!)
   ~|("UPDATE: value of column {<name>} does not match aura {<col-type>}" !!)
+::
 ++  mk-updates
+  ::  The UPDATE SET values of the columns of a table: literal and DEFAULT
+  ::  values validated against the column auras, and scalar names to apply
+  ::  per row
   |=  $:  =qualified-table:ast
           columns=(list qualified-column:ast)
           values=(list *)   ::(list value-or-default:ast)
@@ -3436,7 +3508,7 @@
   ~|("value type not supported: {<i.values>}" !!)
 ::
 ++  named-queries
-  ::  resolve CTEs
+  ::  Resolve CTEs
   ::  state is recycled because view cache could have been updated
   |=  [ctes=(list cte:ast) nctes=named-ctes]
   ^-  named-ctes
@@ -3567,6 +3639,7 @@
   ==
 ::
 ++  set-query-cte-relation
+  ::  The full-relation of a CTE named name whose body is a set query
   |=  [name=@tas =join-return]
   ^-  full-relation
   ?~  set-tables.join-return  ~|("set-query-cte-relation can't get here" !!)
@@ -3589,6 +3662,8 @@
       ==
 ::
 ++  cte-set-tables
+  ::  Prepend to st the result set-table of the selected columns of a CTE,
+  ::  unless st already leads with a result set-table
   |=  $:  name=@tas
           columns=(list selected-column:ast)
           st=(list set-table)
@@ -3614,6 +3689,7 @@
   [new st]
 ::
 ++  cte-columns
+  ::  The columns of a CTE produced by one selected column
   |=  $:  col-lookup=(mip:mip qualified-table:ast @tas @ta)
           rel-col-lookup=(map qualified-table:ast (list column:ast))
           =named-ctes
@@ -3652,6 +3728,8 @@
     ==
 ::
 ++  mk-cte-column-metas
+  ::  The column metas of the selected columns of a CTE, addressed in
+  ::  data-row
   |=  $:  sel-cols=(list selected-column:ast)
           cte=@tas
           =data-row
@@ -3757,6 +3835,7 @@
                 ==
 ::
 ++  cte-meta
+  ::  The column metas of columns of qualified-table, addressed in data-row
   |=  $:  columns=(list column:ast)
           =data-row
           =qualified-table:ast
@@ -3785,6 +3864,7 @@
   ==
 ::
 ++  selected-has-cte-column
+  ::  %.y when a selected column is a CTE column
   |=  selected=(list selected-column:ast)
   ^-  ?
   |-
@@ -3810,6 +3890,7 @@
   $(selected t.selected)
 ::
 ++  materialized-cte-column-metas
+  ::  The column metas of the materialized columns of CTE cte
   |=  [cte=@tas cols=(list column:ast)]
   ^-  (list column-meta)
   %+  turn
@@ -3820,6 +3901,7 @@
           addr.c
 ::
 ++  mk-query-result
+  ::  The join-return of the result set-table of the selected columns of jr
   |=  $:  selected=(list selected-column:ast)
           =named-ctes
           jr=join-return
@@ -3848,6 +3930,8 @@
       ==
 ::
 ++  mk-set-tables
+  ::  Materialize the rows of the first of set-tables to the selected
+  ::  columns, as result set-table name, followed by the source set-tables
   |=  $:  name=@tas
           selected=(list selected-column:ast)
           =named-ctes
@@ -3915,6 +3999,7 @@
   [st (source-set-tables set-tables)]
 ::
 ++  templ-cells-columns
+  ::  The output columns of a row template, in order
   |=  [name=@tas check-dups=? templ-cells=(list templ-cell)]
   ^-  (list column:ast)
   =/  cols
@@ -3924,6 +4009,7 @@
   (materialized-columns name check-dups cols)
 ::
 ++  materialized-columns
+  ::  Columns addressed in order, checked for duplicate names when check-dups
   |=  [name=@tas check-dups=? cols=(list column:ast)]
   ^-  (list column:ast)
   %-  addr-columns
@@ -3932,6 +4018,8 @@
   cols
 ::
 ++  mk-indexed-rows
+  ::  Materialize rows to the selected columns, keyed by primary index pri
+  ::  when given
   |=  $:  rows=(list data-row)
           pri=(unit index)
           column-metas=(list column-meta)
@@ -3961,6 +4049,8 @@
   ==
 ::
 ++  materialized-row-key
+  ::  The key of a materialized row: its own key for an indexed row, else
+  ::  the values of key-cols in data
   |=  [row=data-row data=(map @tas @) key-cols=(list key-column:ast)]
   ^-  (list @)
   ?-  -.row
@@ -3975,6 +4065,8 @@
   ==
 ::
 ++  materialize-cte-row
+  ::  The data of row by the cells of its template, a repeated output name
+  ::  suffixed by its count
   |=  [row=data-row templ-cells=(list templ-cell)]
   ^-  (map @tas @)
   =/  out     *(map @tas @)
@@ -3996,6 +4088,7 @@
   ==
 ::
 ++  output-cell-key
+  ::  The output name of the count-th cell named name: name, then name-1, ...
   |=  [name=@tas count=@ud]
   ^-  @tas
   ?:  =(0 count)
@@ -4008,6 +4101,7 @@
       ==
 ::
 ++  materialize-cte-pri-index
+  ::  The primary index tree of materialized rows, ~ when no primary index
   |=  [pri=(unit index) rows=(list indexed-row)]
   ^-  (tree [(list @) (map @tas @)])
   ?~  pri  ~
@@ -4021,6 +4115,7 @@
   ==
 ::
 ++  mk-col-lookup
+  ::  The aura of each column of each source set-table, by relation and name
   |=  st=(list set-table)
   ^-  (mip:mip qualified-table:ast @tas @ta)
   =/  lookup  *(mip:mip qualified-table:ast @tas @ta)
@@ -4035,6 +4130,7 @@
   $(columns.i.st t.columns.i.st)
 ::
 ++  mk-rel-col-lookup
+  ::  The columns of each source set-table, by relation
   |=  st=(list set-table)
   ^-  (map qualified-table:ast (list column:ast))
   =/  lookup  *(map qualified-table:ast (list column:ast))
@@ -4047,6 +4143,7 @@
   ==
 ::
 ++  cte-col-dups
+  ::  cols, crashing on a duplicate column name in CTE name
   |=  [name=@tas cols=(list column:ast)]
   ^-  (list column:ast)
   =/  dup  *(map @tas ~)
@@ -4063,6 +4160,7 @@
   ==
 ::
 ++  qualified-table-to-cord
+  ::  A qualified table as database.namespace.name, or ship.name when remote
   |=  =qualified-table:ast
   ^-  @t
   =/  b  %-  zing  :~  (trip database.qualified-table)
@@ -4078,7 +4176,7 @@
                           ==
 ::
 ++  upd-indices-views
-  ::  post- insert, update, delete, truncate procedure to create new view
+  ::  Post INSERT, UPDATE, DELETE, TRUNCATE procedure to create new view
   ::  and index instances for effected tables
   ::  =views passes effected sys views
   :: to do: revisit when there are views & indices
@@ -4092,6 +4190,8 @@
   state
 ::
 ++  update-file
+  ::  Set the rows and rowcount of a file from its primary index and store
+  ::  it in data at tbl-key
   |=  $:  =file
           =data
           tbl-key=[@tas @tas]
@@ -4106,6 +4206,7 @@
   data
 ::
 ++  collect-outbound-fks
+  ::  The distinct outbound FOREIGN KEYs of an outbound fk index
   |=  idx=outbound-fk-index
   ^-  (list outbound-fk-entry)
   =/  pairs=(list [@tas (list outbound-fk-entry)])  ~(tap by idx)
@@ -4116,6 +4217,8 @@
   $(pairs t.pairs)
 ::
 ++  apply-insert-constrained-values
+  ::  Add to the parent constrained values a reference by each inserted row
+  ::  for each outbound FOREIGN KEY fks
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4146,6 +4249,8 @@
   ==
 ::
 ++  apply-insert-constrained-value-fk
+  ::  Add to the parent constrained values a reference by each inserted row
+  ::  for FOREIGN KEY fk
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4181,6 +4286,9 @@
   ==
 ::
 ++  add-insert-constrained-value-reference
+  ::  Add the reference of child row child-pk to parent row parent-row-key
+  ::  in the constrained values of the parent of fk.  A self-referencing
+  ::  table edits child-file.
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4218,6 +4326,8 @@
   [acc-data child-file]
 ::
 ++  apply-update-constrained-values
+  ::  Move in the parent constrained values the reference of each updated
+  ::  row for each outbound FOREIGN KEY fks
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4248,6 +4358,8 @@
   ==
 ::
 ++  apply-update-constrained-value-fk
+  ::  Move in the parent constrained values the reference of each updated
+  ::  row for FOREIGN KEY fk, when its parent key or primary key changed
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4289,6 +4401,9 @@
   ==
 ::
 ++  move-update-constrained-value-reference
+  ::  Move a child row reference from its old to its new parent key and
+  ::  primary key in the constrained values of the parent of fk.  A
+  ::  self-referencing table edits child-file.
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4330,6 +4445,8 @@
   [acc-data child-file]
 ::
 ++  apply-delete-constrained-values
+  ::  Remove from the parent constrained values the reference of each
+  ::  deleted row for each outbound FOREIGN KEY fks
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4360,6 +4477,8 @@
   ==
 ::
 ++  apply-delete-constrained-value-fk
+  ::  Remove from the parent constrained values the reference of each
+  ::  deleted row for FOREIGN KEY fk
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4395,6 +4514,9 @@
   ==
 ::
 ++  remove-delete-constrained-value-reference
+  ::  Remove the reference of child row child-pk to parent row
+  ::  parent-row-key from the constrained values of the parent of fk.  A
+  ::  self-referencing table edits child-file.
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4432,6 +4554,8 @@
   [acc-data child-file]
 ::
 ++  clear-constrained-values-on-parent-file
+  ::  Clear the constrained values of the incoming FOREIGN KEY of child-key
+  ::  on source-cols in parent-file
   |=  $:  parent-file=file
           child-key=[@tas @tas]
           source-cols=(list @tas)
@@ -4454,6 +4578,8 @@
   parent-file
 ::
 ++  clear-all-incoming-constrained-values
+  ::  Clear the constrained values of every incoming FOREIGN KEY of
+  ::  parent-file
   |=  [parent-file=file clear-time=@da]
   ^-  file
   =.  foreign-constraints.parent-file
@@ -4465,6 +4591,8 @@
   parent-file
 ::
 ++  clear-outbound-constrained-values
+  ::  Clear in each parent of fks the constrained values of child-key, as
+  ::  when its rows are truncated
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4490,6 +4618,8 @@
   ==
 ::
 ++  clear-outbound-constrained-value
+  ::  Clear in the parent of fk the constrained values of child-key.  A
+  ::  self-referencing table edits child-file.
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           child-key=[@tas @tas]
@@ -4523,6 +4653,7 @@
   [acc-data child-file]
 ::
 ++  outbound-fks-for-columns
+  ::  The distinct outbound FOREIGN KEYs on any of cols
   |=  [idx=outbound-fk-index cols=(list @tas)]
   ^-  (list outbound-fk-entry)
   =/  out=(list outbound-fk-entry)  ~
@@ -4536,6 +4667,7 @@
   $(cols t.cols)
 ::
 ++  add-unique-outbound-entries
+  ::  Prepend to out each of entries not already in it
   |=  [entries=(list outbound-fk-entry) out=(list outbound-fk-entry)]
   ^-  (list outbound-fk-entry)
   |-
@@ -4547,6 +4679,7 @@
   ==
 ::
 ++  outbound-entry-exists
+  ::  %.y when entries has an entry of the same parent and columns as entry
   |=  [entries=(list outbound-fk-entry) entry=outbound-fk-entry]
   ^-  ?
   ?~  entries  %.n
@@ -4558,6 +4691,7 @@
   $(entries t.entries)
 ::
 ++  assert-child-fks
+  ::  Crash when a row has a FOREIGN KEY of fks with no parent row
   |=  $:  op=@tas
           tbls=tables
           content=((mop @da data) gth)
@@ -4583,6 +4717,7 @@
   $(rows t.rows)
 ::
 ++  assert-row-child-fks
+  ::  Crash when row has a FOREIGN KEY of fks with no parent row
   |=  $:  op=@tas
           tbls=tables
           content=((mop @da data) gth)
@@ -4606,6 +4741,7 @@
   $(fks t.fks)
 ::
 ++  assert-one-child-fk
+  ::  Crash when the FOREIGN KEY fk of row has no parent row
   |=  $:  op=@tas
           tbls=tables
           content=((mop @da data) gth)
@@ -4628,6 +4764,7 @@
   ~
 ::
 ++  fk-parent-not-found
+  ::  Crash with the FOREIGN KEY parent not found message of op
   |=  op=@tas
   ^-  ~
   ?:  =(%insert op)
@@ -4637,6 +4774,7 @@
   ~|("UPDATE: FOREIGN KEY parent key not found" !!)
 ::
 ++  fk-row-values
+  ::  The values of cols in row, in cols order
   |=  [row=(map @tas @) cols=(list @tas)]
   ^-  (list @)
   =/  values=(list @)  ~
@@ -4648,6 +4786,7 @@
   ==
 ::
 ++  assert-delete-restrict
+  ::  Crash when an ON DELETE RESTRICT child row references a deleted row
   |=  $:  op=tape
           content=((mop @da data) gth)
           effective-time=@da
@@ -4676,6 +4815,7 @@
   $(constraints t.constraints)
 ::
 ++  assert-delete-restrict-constraint
+  ::  Crash when a row of child-file references a deleted row on source-cols
   |=  $:  op=tape
           child-file=file
           source-cols=(list @tas)
@@ -4691,6 +4831,8 @@
   $(deleted-rows t.deleted-rows)
 ::
 ++  assert-update-restrict
+  ::  Crash when an ON UPDATE RESTRICT child row references a row whose key
+  ::  changed
   |=  $:  content=((mop @da data) gth)
           effective-time=@da
           parent-key=[@tas @tas]
@@ -4718,6 +4860,7 @@
   $(constraints t.constraints)
 ::
 ++  assert-update-restrict-constraint
+  ::  Crash when a row of child-file references a changed row on source-cols
   |=  $:  child-file=file
           source-cols=(list @tas)
           changed-rows=(list indexed-row)
@@ -4731,6 +4874,7 @@
   $(changed-rows t.changed-rows)
 ::
 ++  changed-parent-key-rows
+  ::  The old rows whose key differs from the new row in the same position
   |=  [old-rows=(list indexed-row) new-rows=(list indexed-row)]
   ^-  (list indexed-row)
   =/  changed=(list indexed-row)  ~
@@ -4748,6 +4892,7 @@
   ==
 ::
 ++  changed-parent-key-pairs
+  ::  The old and new row pairs, by position, whose key changed
   |=  [old-rows=(list indexed-row) new-rows=(list indexed-row)]
   ^-  (list [old=indexed-row new=indexed-row])
   =/  changed=(list [old=indexed-row new=indexed-row])  ~
@@ -4765,6 +4910,7 @@
   ==
 ::
 ++  changed-row-pairs
+  ::  The old and new row pairs, by position, that differ
   |=  [old-rows=(list indexed-row) new-rows=(list indexed-row)]
   ^-  (list [old=indexed-row new=indexed-row])
   =/  changed=(list [old=indexed-row new=indexed-row])  ~
@@ -4782,6 +4928,7 @@
   ==
 ::
 ++  child-has-fk-reference
+  ::  %.y when a child row references parent-row-key on source-cols
   |=  $:  child-rows=(list indexed-row)
           source-cols=(list @tas)
           parent-row-key=(list @)
@@ -4793,6 +4940,8 @@
   $(child-rows t.child-rows)
 ::
 ++  apply-update-cascades
+  ::  Apply each ON UPDATE CASCADE constraint of a parent to its changed
+  ::  keys
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -4827,6 +4976,9 @@
   ==
 ::
 ++  apply-update-cascade-constraint
+  ::  Set the FOREIGN KEY of each child row of constraint referencing a
+  ::  changed parent key to its new key, maintaining the constrained values
+  ::  of the child's parents and its primary index
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -4894,6 +5046,8 @@
   [cur-data parent-file]
 ::
 ++  update-cascade-row-updates
+  ::  The updates of a child row whose FOREIGN KEY matches the old key of a
+  ::  changed pair: source-cols set to the new key, else ~
   |=  $:  child-row=indexed-row
           source-cols=(list @tas)
           changed-pairs=(list [old=indexed-row new=indexed-row])
@@ -4908,6 +5062,7 @@
   $(changed-pairs t.changed-pairs)
 ::
 ++  pair-cols-values
+  ::  Pair each of cols with the value in the same position
   |=  [cols=(list @tas) values=(list @)]
   ^-  (list [@tas @])
   =/  out=(list [@tas @])  ~
@@ -4921,6 +5076,8 @@
   ==
 ::
 ++  apply-update-set-defaults
+  ::  Apply each ON UPDATE SET DEFAULT constraint of a parent to its changed
+  ::  keys
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -4955,6 +5112,10 @@
   ==
 ::
 ++  apply-update-set-default-constraint
+  ::  Set to default the FOREIGN KEY of each child row of constraint
+  ::  referencing a changed parent key, maintaining the constrained values of
+  ::  the child's parents and its primary index.  The default key must be a
+  ::  parent row.
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -5026,6 +5187,7 @@
   [cur-data parent-file]
 ::
 ++  child-row-matches-changed
+  ::  %.y when a child row references the old key of a changed pair
   |=  $:  child-row=indexed-row
           source-cols=(list @tas)
           changed-pairs=(list [old=indexed-row new=indexed-row])
@@ -5039,6 +5201,7 @@
   $(changed-pairs t.changed-pairs)
 ::
 ++  assert-update-set-default-parent
+  ::  Crash when default-key is not a parent row
   |=  [parent-table=table parent-file=file default-key=(list @)]
   ^-  ~
   =/  parent-primary-key  (pri-key key.pri-indx.parent-table)
@@ -5047,6 +5210,7 @@
   ~
 ::
 ++  apply-truncate-cascades
+  ::  Apply each ON DELETE CASCADE constraint of a truncated parent
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -5078,6 +5242,8 @@
   ==
 ::
 ++  apply-truncate-cascade-constraint
+  ::  Truncate the child table of constraint, clearing its references in the
+  ::  constrained values of its parents
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -5128,6 +5294,8 @@
   [cur-data parent-file]
 ::
 ++  apply-delete-cascades
+  ::  Apply each ON DELETE CASCADE constraint of a parent to its deleted
+  ::  rows
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -5162,6 +5330,8 @@
   ==
 ::
 ++  apply-delete-cascade-constraint
+  ::  Delete each child row of constraint referencing a deleted row,
+  ::  maintaining the constrained values of the child's parents
   |=  $:  tbls=tables
           content=((mop @da data) gth)
           effective-time=@da
@@ -5237,6 +5407,8 @@
   [cur-data parent-file]
 ::
 ++  apply-delete-set-defaults
+  ::  Apply each ON DELETE SET DEFAULT constraint of a parent to its deleted
+  ::  rows
   |=  $:  op=tape
           tbls=tables
           content=((mop @da data) gth)
@@ -5273,6 +5445,9 @@
   ==
 ::
 ++  apply-delete-set-default-constraint
+  ::  Set to default the FOREIGN KEY of each child row of constraint
+  ::  referencing a deleted row, maintaining the constrained values of the
+  ::  child's parents.  The default key must be a parent row not deleted.
   |=  $:  op=tape
           tbls=tables
           content=((mop @da data) gth)
@@ -5362,6 +5537,7 @@
   [cur-data parent-file]
 ::
 ++  default-updates
+  ::  The updates setting source-cols to their column defaults
   |=  [source-cols=(list @tas) cols=(list column:ast)]
   ^-  (list [@tas @])
   =/  cmap=(map @tas column:ast)  (malt (turn cols |=(c=column:ast [name.c c])))
@@ -5375,12 +5551,14 @@
   ==
 ::
 ++  default-column-value
+  ::  The default value of a column, the bunt of its aura
   |=  col=column:ast
   ^-  @
   ?:  =(%da type.col)  *@da
   0
 ::
 ++  assert-delete-set-default-parent
+  ::  Crash when default-key is not a parent row or is a deleted row
   |=  $:  op=tape
           parent-table=table
           parent-file=file
@@ -5398,6 +5576,7 @@
   ~
 ::
 ++  deleted-row-key-exists
+  ::  %.y when a deleted row has key row-key
   |=  [deleted-rows=(list indexed-row) row-key=(list @)]
   ^-  ?
   ?~  deleted-rows  %.n
@@ -5405,6 +5584,7 @@
   $(deleted-rows t.deleted-rows)
 ::
 ++  child-row-matches-deleted
+  ::  %.y when a child row references a deleted row on source-cols
   |=  $:  child-row=indexed-row
           source-cols=(list @tas)
           deleted-rows=(list indexed-row)
@@ -5418,6 +5598,7 @@
   $(deleted-rows t.deleted-rows)
 ::
 ++  rebuild-primary-index
+  ::  Rebuild the primary index of f from its rows
   |=  [tbl=table f=file]
   ^-  file
   =/  primary-key  (pri-key key.pri-indx.tbl)
@@ -5456,6 +5637,8 @@
   ==
 ::
 ++  row-cell
+  ::  The cell of an INSERT or UPSERT value or DEFAULT for column q, its
+  ::  value validated against the column aura
   |=  [op=?(%insert %upsert) p=value-or-default:ast q=column:ast]
   ^-  [@tas @]
   ?:  ?=(dime p)
@@ -5475,11 +5658,13 @@
   ~|("row cell {<p>} not supported" !!)
 ::
 ++  make-key-pick
+  ::  The column name key paired with its value in column-lookup
   |=  [key=@tas column-lookup=(map @tas [aura @])]
   ^-  [@tas @]
   [key +:(~(got by column-lookup) key)]
 ::
 ++  crud-txn-has-rand
+  ::  %.y when the scalars of a query or its CTEs use RAND
   |=  [scalars=(list scalar:ast) ctes=(list cte:ast)]
   ^-  ?
   ?|  (scalars-have-rand scalars)
@@ -5487,6 +5672,7 @@
   ==
 ::
 ++  ctes-have-rand
+  ::  %.y when a CTE uses RAND
   |=  ctes=(list cte:ast)
   ^-  ?
   %+  lien  ctes
@@ -5497,6 +5683,7 @@
   ==
 ::
 ++  set-query-has-rand
+  ::  %.y when a query of a set query uses RAND
   |=  sq=set-query:ast
   ^-  ?
   ?|  (query-has-rand head.sq)
@@ -5506,16 +5693,19 @@
   ==
 ::
 ++  query-has-rand
+  ::  %.y when the scalars of a query use RAND
   |=  q=query:ast
   ^-  ?
   (scalars-have-rand scalars.q)
 ::
 ++  scalars-have-rand
+  ::  %.y when a scalar uses RAND
   |=  scalars=(list scalar:ast)
   ^-  ?
   (lien scalars |=(s=scalar:ast (node-has-rand `scalar-node:ast`f.s)))
 ::
 ++  node-has-rand
+  ::  %.y when a scalar node, or a node within it, is RAND
   |=  sn=scalar-node:ast
   ^-  ?
   ?:  ?=([%rand *] sn)  %.y
@@ -5523,6 +5713,7 @@
   |=(n=scalar-node:ast ^$(sn n))
 ::
 ++  scalar-node-children
+  ::  The scalar nodes directly within a scalar node
   |=  sn=scalar-node:ast
   ^-  (list scalar-node:ast)
   ::  exclude dime and scalar-name (atom payloads, no children)

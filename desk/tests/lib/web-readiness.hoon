@@ -148,6 +148,7 @@
   =.  readiness.transient.state  `pending
   state
 ::
+::  beginning readiness watches the first queued request
 ++  test-begin-readiness-00
   =/  first=queued-request:web  (job 1)
   =/  actual=(quip card live-state:web)
@@ -160,6 +161,7 @@
     (expect-eq !>(expected) !>(+.actual))
   ==
 ::
+::  readiness retries, becomes ready, or gives up and moves on
 ++  test-advance-readiness-01
   =/  first=queued-request:web  (job 1)
   =/  pending=pending-readiness:web
@@ -209,6 +211,7 @@
     (expect-eq !>(next-state) !>(+.exhausted))
   ==
 ::
+::  an active request retries, then gives up when exhausted
 ++  test-retry-active-02
   =/  first=active-obelisk:web  (active 1 0 0)
   =/  retried=(quip card live-state:web)
@@ -254,6 +257,7 @@
     (expect-eq !>(next-state) !>(+.exhausted))
   ==
 ::
+::  starting the next request with an empty and a nonempty queue
 ++  test-start-next-03
   =/  empty=(quip card live-state:web)
     (start-next:controller empty-live-state:state now ~zod)
@@ -270,6 +274,7 @@
     (expect-eq !>(expected) !>(+.queued))
   ==
 ::
+::  starting work on a queued request
 ++  test-start-work-04
   =/  actual=(quip card live-state:web)
     %:  start-work:controller
@@ -294,6 +299,7 @@
     (expect-eq !>(expected) !>(+.actual))
   ==
 ::
+::  starting an active request
 ++  test-start-active-05
   =/  planned=(quip card live-state:web)
     (start-active:controller (job 1) 2 empty-live-state:state now ~zod)
@@ -315,6 +321,7 @@
     (expect-eq !>(next-state) !>(+.local))
   ==
 ::
+::  continuing an active request
 ++  test-continue-active-06
   =/  first=active-obelisk:web  (active 1 2 0)
   =/  actual=(quip card live-state:web)
@@ -339,6 +346,7 @@
     (expect-eq !>(expected) !>(+.actual))
   ==
 ::
+::  completing an active request
 ++  test-complete-active-07
   =/  first=active-obelisk:web  (active 1 2 0)
   =/  initial=live-state:web  (with-active first)

@@ -1087,8 +1087,7 @@
     !>((render-dime [~.t escaped-input]))
   ==
 ::
-::  A row type whose rows are all filtered out keeps the selected columns,
-::  not the columns of its source.
+::  a row type with every row filtered out keeps its selected columns
 ++  test-empty-row-type-selected-columns-47
   =|  run=@ud
   =/  query=tape

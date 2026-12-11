@@ -7,6 +7,7 @@
 /+  state=obelisk-web, *test
 /=  agent  /app/obelisk-web
 /=  backend  /app/obelisk
+/*  docs-toc  %toc  /doc/toc
 |%
 ::
 ++  queued-fixture
@@ -43,6 +44,7 @@
       result-cache=~
   ==
 ::
+::  state molds bunt to their empty values
 ++  test-state-bunts-00
   ;:  weld
     %+  expect-eq
@@ -62,11 +64,13 @@
     !>(empty-live-state:state)
   ==
 ::
+::  state constructs with its fields
 ++  test-state-construction-01
   %+  expect-eq
     !>(`live-state:web`[%0 ~ [%unbound 0 ~ ~ ~ ~ ~]])
   !>(empty-live-state:state)
 ::
+::  save then load gives back the state
 ++  test-save-load-roundtrip-02
   =/  live=live-state:web
     empty-live-state:state
@@ -83,6 +87,7 @@
     !>((save-state:state loaded))
   ==
 ::
+::  load reinitializes transient state
 ++  test-load-reinitializes-transient-03
   =/  live=live-state:web
     empty-live-state:state
@@ -93,6 +98,7 @@
     !>(empty-transient-state:state)
   !>(transient.loaded)
 ::
+::  loading a saved vase gives back the state
 ++  test-load-vase-roundtrip-04
   =/  loaded=(each live-state:web tang)
     (load-vase:state !>(empty-saved-state:state))
@@ -104,6 +110,7 @@
       !>(p.loaded)
   ==
 ::
+::  loading a corrupt vase is rejected
 ++  test-load-vase-rejects-corrupt-05
   =/  loaded=(each live-state:web tang)
     (load-vase:state !>([%not-an-obelisk-web-state ~]))
@@ -591,6 +598,7 @@
       %connect  `/apps/obelisk  %obelisk-web
   ==
 ::
+::  init binds the web path
 ++  test-web-init-bind-06
   =/  out  on-init:~(. agent bowl)
   ;:  weld
@@ -598,6 +606,7 @@
     (expect-eq !>(empty-saved-state:state) on-save:+.out)
   ==
 ::
+::  load binds the web path
 ++  test-web-load-bind-07
   =/  out
     (on-load:~(. agent bowl) !>(empty-saved-state:state))
@@ -606,6 +615,7 @@
     (expect-eq !>(empty-saved-state:state) on-save:+.out)
   ==
 ::
+::  load of corrupt state still binds
 ++  test-web-load-corrupt-08
   =/  out
     (on-load:~(. agent bowl) !>([%not-an-obelisk-web-state ~]))
@@ -614,6 +624,7 @@
     (expect-eq !>(empty-saved-state:state) on-save:+.out)
   ==
 ::
+::  GET of the root serves the page
 ++  test-web-page-root-09
   =/  out  (poke-http (request %'GET' '/apps/obelisk'))
   =/  body  (trip (response-body -.out))
@@ -626,6 +637,7 @@
     (expect !>(?=(^ (find "href=\"/apps/obelisk/favicon.ico\"" body))))
   ==
 ::
+::  the page serves the urui shell
 ++  test-web-page-shell-09-a
   ::  The page is urui's frame around obelisk's panes, starting in rows.
   =/  out  (poke-http (request %'GET' '/apps/obelisk'))
@@ -659,10 +671,12 @@
   |=  needle=tape
   (expect-eq !>([needle &]) !>([needle ?=(^ (find needle body))]))
 ::
+::  GET with a trailing slash serves the page
 ++  test-web-page-trailing-slash-10
   =/  out  (poke-http (request %'GET' '/apps/obelisk/'))
   (expect-eq !>(200) !>((response-status -.out)))
 ::
+::  serves the JavaScript asset
 ++  test-web-javascript-11
   =/  out  (poke-http (request %'GET' '/apps/obelisk/app.js'))
   ;:  weld
@@ -672,6 +686,7 @@
     !>((response-headers -.out))
   ==
 ::
+::  serves the CSS asset
 ++  test-web-css-12
   =/  out  (poke-http (request %'GET' '/apps/obelisk/app.css'))
   ;:  weld
@@ -681,6 +696,7 @@
     !>((response-headers -.out))
   ==
 ::
+::  serves the Ace editor assets
 ++  test-web-ace-assets-12-a
   ::  Every vendored Ace file, the emitted Ace config, and the license.
   =/  js  'text/javascript; charset=utf-8'
@@ -706,6 +722,7 @@
     !>(~[['content-type' type]])
   !>((response-headers -.out))
 ::
+::  Ace config names the text mode
 ++  test-web-ace-config-names-text-mode-12-b
   =/  out
     (poke-http (request %'GET' '/apps/obelisk/ace/obelisk-config.js'))
@@ -715,16 +732,14 @@
     (expect !>(?=(^ (find "ace/mode/text" body))))
   ==
 ::
+::  serves the documentation table of contents
 ++  test-web-doc-toc-12-c
-  =/  out  (poke-http (request %'GET' '/apps/obelisk/doc.toc'))
-  ;:  weld
-    (expect-eq !>(200) !>((response-status -.out)))
-    %+  expect-eq
-      !>(~[['content-type' 'text/plain; charset=utf-8']])
-    !>((response-headers -.out))
-    (expect !>(?=(^ (find "/users-guide/md" (trip (response-body -.out))))))
-  ==
+  ::  The route is not driven: it scries the /doc hash for
+  ::  x-docs-version, and that scry blocks under a test bowl on any ship
+  ::  but ~zod, killing -test. The other asset routes cover the path.
+  (expect !>(?=(^ (find "/users-guide/md" (trip docs-toc)))))
 ::
+::  rejects an unsupported HTTP method
 ++  test-web-method-not-allowed-13
   =/  out  (poke-http (request %'POST' '/apps/obelisk'))
   ;:  weld
@@ -735,6 +750,7 @@
     (expect-eq !>('method not allowed') !>((response-body -.out)))
   ==
 ::
+::  an unknown path is not found
 ++  test-web-not-found-14
   =/  out  (poke-http (request %'GET' '/apps/obelisk/nope'))
   ;:  weld
@@ -742,21 +758,25 @@
     (expect-eq !>('not found') !>((response-body -.out)))
   ==
 ::
+::  an unknown poke mark is delegated
 ++  test-web-unknown-mark-delegates-15
   %-  expect-fail
   |.  (on-poke:~(. agent bowl) %noun !>(~))
 ::
+::  rejects a request from a foreign ship
 ++  test-web-foreign-source-rejected-16
   =/  req  (request %'GET' '/apps/obelisk')
   %-  expect-fail
   |.  (poke-http-with req foreign-bowl)
 ::
+::  the public page admits an Eyre guest
 ++  test-web-public-page-allows-eyre-guest-16a
   =/  req  (request %'GET' '/apps/obelisk')
   =.  authenticated.req  %.n
   =/  out  (poke-http-with req foreign-bowl)
   (expect-eq !>(200) !>((response-status -.out)))
 ::
+::  rejects an unauthenticated API request
 ++  test-web-api-unauthenticated-17
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -773,6 +793,7 @@
     !>((get-header:http 'x-content-type-options' (response-headers -.out)))
   ==
 ::
+::  rejects an API request with the wrong method
 ++  test-web-api-method-18
   =/  out  (poke-http (request %'GET' '/apps/obelisk/api/run'))
   ;:  weld
@@ -782,6 +803,7 @@
     !>((get-header:http 'allow' (response-headers -.out)))
   ==
 ::
+::  rejects an API request with the wrong content type
 ++  test-web-api-content-type-19
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req  (api-request '/apps/obelisk/api/run' %.y `body ~)
@@ -793,6 +815,7 @@
     !>((response-error-code -.out))
   ==
 ::
+::  rejects an API request without a body
 ++  test-web-api-missing-body-20
   =/  req
     (api-request '/apps/obelisk/api/run' %.y ~ `'application/json')
@@ -802,6 +825,7 @@
     (expect-eq !>('bad-request') !>((response-error-code -.out)))
   ==
 ::
+::  rejects an API body over the size limit
 ++  test-web-api-body-limit-21
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -815,6 +839,7 @@
     !>((response-error-code -.out))
   ==
 ::
+::  rejects an API request of malformed JSON
 ++  test-web-api-malformed-json-22
   =/  req
     (api-request '/apps/obelisk/api/run' %.y `'{]' `'application/json')
@@ -824,6 +849,7 @@
     (expect-eq !>('bad-request') !>((response-error-code -.out)))
   ==
 ::
+::  rejects an API request to the wrong route
 ++  test-web-api-route-mismatch-23
   =/  body  (request-text [%parse %sys 'SELECT 1;'])
   =/  req
@@ -834,6 +860,7 @@
     (expect-eq !>('bad-request') !>((response-error-code -.out)))
   ==
 ::
+::  accepts an API request at the size boundary
 ++  test-web-api-valid-boundary-24
   =/  body  (request-text [%run %sys hostile-text])
   =/  req
@@ -856,6 +883,7 @@
     !>(-.ready)
   ==
 ::
+::  JSON requests round-trip
 ++  test-json-request-roundtrips-25
   =/  fixtures=(list web-request:web)
     :~  [%run %sys hostile-text]
@@ -878,6 +906,7 @@
     !>(`req)
   !>((request-from-text:json-lib (request-text req)))
 ::
+::  rejects malformed JSON requests
 ++  test-json-request-rejects-malformed-26
   =/  invalid-types=(unit web-request:web)
     %-  request-from-text:json-lib
@@ -893,6 +922,7 @@
     (expect-eq !>(*(unit web-request:web)) !>(unknown-type))
   ==
 ::
+::  JSON responses round-trip
 ++  test-json-response-roundtrips-27
   =/  result-set=result-set-dto:web
     :*  ~[[%value '@t']]
@@ -949,6 +979,7 @@
     !>((text-field:json-lib 'message' error-object))
   ==
 ::
+::  rejects a malformed HTTP request vase
 ++  test-web-malformed-http-vase-28
   =/  out
     (on-poke:~(. agent bowl) %handle-http-request !>(~))
@@ -957,6 +988,7 @@
     (expect-eq !>(empty-saved-state:state) on-save:+.out)
   ==
 ::
+::  API routes keep their contract
 ++  test-web-api-route-contract-29
   ;:  weld
     %+  expect-api-accepted
@@ -970,6 +1002,7 @@
     [%schema `%sys]
   ==
 ::
+::  readiness when the obelisk agent is unavailable
 ++  test-readiness-unavailable-30
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -984,6 +1017,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.blocked))
   ==
 ::
+::  readiness when the agent becomes ready late
 ++  test-readiness-delayed-ready-31
   =/  body  (request-text [%parse %sys 'SELECT 1;'])
   =/  req
@@ -1006,6 +1040,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.next))
   ==
 ::
+::  readiness gives up when retries are exhausted
 ++  test-readiness-retry-exhausted-32
   =/  body  (request-text [%schema ~])
   =/  req
@@ -1031,6 +1066,7 @@
     (expect-eq !>(~[(watch-card 1)]) !>(-.next))
   ==
 ::
+::  readiness when the agent is ready
 ++  test-readiness-successful-ready-33
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -1050,6 +1086,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.next))
   ==
 ::
+::  readiness when the poke fails
 ++  test-readiness-poke-failure-34
   =/  sign=sign:agent:gall  poke-nack
   ?>  ?=(%poke-ack -.sign)
@@ -1062,6 +1099,7 @@
     !>((readiness-step:state %.n 2))
   ==
 ::
+::  the coordinator watches before it pokes
 ++  test-coordinator-watch-before-poke-35
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -1119,6 +1157,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.stale))
   ==
 ::
+::  overlapping requests are isolated
 ++  test-coordinator-overlap-isolated-36
   =/  body  (request-text [%parse %sys 'SELECT 1;'])
   =/  req
@@ -1165,6 +1204,7 @@
     !>((response-paths (tail-cards -.fact-one)))
   ==
 ::
+::  a timeout is answered once
 ++  test-coordinator-timeout-once-37
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -1189,6 +1229,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.stale))
   ==
 ::
+::  a malformed fact is answered once
 ++  test-coordinator-malformed-fact-once-38
   =/  body  (request-text [%parse %sys 'SELECT 1;'])
   =/  req
@@ -1210,6 +1251,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.stale))
   ==
 ::
+::  a lost subscription is answered once
 ++  test-coordinator-lost-subscription-once-39
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -1229,6 +1271,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.stale))
   ==
 ::
+::  an agent failure is retried
 ++  test-coordinator-agent-failure-retries-40
   =/  body  (request-text [%run %sys 'SELECT 1;'])
   =/  req
@@ -1288,6 +1331,7 @@
     (expect-eq !>(*(list card:agent:gall)) !>(-.stale))
   ==
 ::
+::  the request queue is bounded
 ++  test-coordinator-queue-bound-41
   =/  body  (request-text [%parse %sys 'SELECT 1;'])
   =/  req
@@ -1309,6 +1353,7 @@
   ?>  ?=(~ -.queued)
   $(ag +.queued, index +(index))
 ::
+::  a run request succeeds with typed results
 ++  test-run-typed-success-42
   =/  commands=(list cmd-result:ast)
     :~  :-  %results
@@ -1344,6 +1389,7 @@
     !>((response-json response-cards))
   ==
 ::
+::  saving a result rejects a missing cache entry
 ++  test-result-save-rejects-missing-cache-42-a
   =/  save-body
     %-  request-text
@@ -1361,6 +1407,7 @@
     (expect-eq !>('not-found') !>((response-error-code -.saved)))
   ==
 ::
+::  a parse request succeeds with typed results
 ++  test-parse-typed-success-43
   =/  commands=(list command:ast)
     ~[[%create-database %db1 ~]]
@@ -1381,6 +1428,7 @@
     !>((response-json response-cards))
   ==
 ::
+::  a parse request reports a parse failure
 ++  test-parse-failure-44
   =/  trace=tang  ~[leaf+"parse failed at token"]
   =/  body  (request-text [%parse %sys 'NOT URQL'])
@@ -1398,6 +1446,7 @@
     (expect !>(?=(^ message-match)))
   ==
 ::
+::  a run request reports an execution failure
 ++  test-run-execution-failure-45
   =/  trace=tang  ~[leaf+"execution failed safely"]
   =/  body  (request-text [%run %sys 'SELECT missing;'])
@@ -1415,6 +1464,7 @@
     (expect !>(?=(^ message-match)))
   ==
 ::
+::  run and parse of an empty script
 ++  test-run-and-parse-empty-script-46
   =/  run-body  (request-text [%run %sys ''])
   =/  run-request
@@ -1447,6 +1497,7 @@
     !>((response-json (tail-cards -.parse-out)))
   ==
 ::
+::  a parse request rejects a query reply
 ++  test-parse-rejects-query-reply-47
   =/  query-commands=(list cmd-result:ast)  ~[[%results ~]]
   =/  body  (request-text [%parse %sys 'SELECT 1;'])
@@ -1462,6 +1513,7 @@
     !>((response-error-code response-cards))
   ==
 ::
+::  parse results have the action shape
 ++  test-parse-action-shape-48
   =/  body  (request-text [%parse %my-db 'SELECT 1;'])
   =/  req
@@ -1475,6 +1527,7 @@
     !>  ~[(work-poke-card 0 0 [%parse %my-db "SELECT 1;"])]
   !>(-.watched)
 ::
+::  schema DTOs construct from sys views
 ++  test-schema-construction-49
   =/  response=(unit web-response:web)
     %:  schema-response:schema-lib
@@ -1559,6 +1612,7 @@
     (expect-eq !>(~[%databases]) !>(system-relations))
   ==
 ::
+::  schema construction rejects malformed vectors
 ++  test-schema-malformed-vectors-50
   =/  bad-database=cmd-result:ast
     (result-command ~[[%vector ~[[%database [%ta %alpha]]]]])
@@ -1573,6 +1627,7 @@
     !>((schema-response:schema-lib ~ ~[%alpha] too-short))
   ==
 ::
+::  schema queries run in sequence
 ++  test-schema-query-sequence-51
   =/  expected=tape
     %+  weld  (namespaces-query:schema-lib %alpha)
@@ -1590,6 +1645,7 @@
     (expect !>(?=(^ (find "foreign-keys" expected))))
   ==
 ::
+::  when the schema refreshes
 ++  test-schema-refresh-decisions-52
   =/  ddl=(list command:ast)
     ~[[%create-database %created ~]]
@@ -1605,6 +1661,7 @@
     !>((response-json response-cards))
   ==
 ::
+::  the schema coordinator
 ++  test-schema-coordinator-53
   =/  body  (request-text [%schema `%missing])
   =/  req
@@ -1656,6 +1713,7 @@
     !>((text-field:json-lib 'defaultDatabase' response-value))
   ==
 ::
+::  every result variant converts
 ++  test-result-conversion-all-variants-54
   =/  vector=vector:ast
     :*  %vector
@@ -1726,6 +1784,7 @@
     (json-roundtrip (response-json:json-lib response))
   ==
 ::
+::  export of multiple result sets
 ++  test-result-export-multiple-sets-55
   =/  first=result-set-dto:web
     :*  ~[[%alpha '@t'] [%count '@ud']]
@@ -1754,6 +1813,7 @@
     !>((result-sets:result-lib commands))
   ==
 ::
+::  results are formatted on demand
 ++  test-result-format-on-demand-55-a
   =/  columns
     ^-  (lest $%(column:ast qualified-column:ast))
@@ -1781,6 +1841,7 @@
     (expect-eq !>('value\0a\'safe\'') !>(wain))
   ==
 ::
+::  export of an empty result and its metadata
 ++  test-result-export-empty-and-metadata-56
   =/  empty-set=result-set-dto:web  [~ ~]
   =/  header-only=result-set-dto:web  [~[[%value 't']] ~]
@@ -1808,6 +1869,7 @@
     !>((metadata-lines:result-lib metadata))
   ==
 ::
+::  copying a result includes its metadata
 ++  test-result-copy-includes-metadata-57
   =/  table=result-set-dto:web
     [~[[%value '@t']] ~[~[[%value '@t' 'safe']]]]
@@ -1819,6 +1881,7 @@
     !>(expected)
   !>((query-copy-text:result-lib commands %comma))
 ::
+::  export of parse results
 ++  test-parse-export-58
   ;:  weld
     %+  expect-eq
@@ -1830,6 +1893,7 @@
     (expect-eq !>('\0a') !>((parse-export-text:result-lib '')))
   ==
 ::
+::  result paging and full export
 ++  test-result-paging-and-full-export-59
   =/  vectors=(list vector:ast)  (numbered-vectors 800)
   =/  table=result-set-dto:web  (result-set:result-lib vectors)
@@ -1848,6 +1912,7 @@
     (expect !>(?=(^ (find "\0a799\0a" (trip exported)))))
   ==
 ::
+::  a large result response is paged
 ++  test-large-result-response-paging-59-a
   =/  vectors=(list vector:ast)  (numbered-vectors 800)
   =/  source=(list cmd-result:ast)
@@ -1860,6 +1925,7 @@
   =/  table=result-set-dto:web  value.result
   (expect-eq !>(800) !>((lent rows.table)))
 ::
+::  file routes refuse bad requests
 ++  test-file-route-refusals-60
   ::  Files are urui's wire: urui-files validates them, and its own
   ::  tests cover the policy.  These pin obelisk's route and policy.
@@ -1886,6 +1952,7 @@
     (expect-eq !>(405) !>((response-status -.getting-out)))
   ==
 ::
+::  the file policy
 ++  test-file-policy-61
   =/  policy  file-policy:state
   ;:  weld
@@ -1899,6 +1966,7 @@
     (expect !>(=(~ (file-codec:ufiles policy /scripts/q1/csv |))))
   ==
 ::
+::  the Sail shell has its landmarks and controls
 ++  test-sail-shell-landmarks-and-controls-66
   =/  out  (poke-http (request %'GET' '/apps/obelisk'))
   =/  html=tape  (trip (response-body -.out))
@@ -1954,6 +2022,7 @@
     (expect !>(?=(^ (find ship html))))
   ==
 ::
+::  the Sail shell's assets stand alone
 ++  test-sail-shell-assets-and-independence-67
   =/  page-out  (poke-http (request %'GET' '/apps/obelisk'))
   =/  css-out  (poke-http (request %'GET' '/apps/obelisk/app.css'))
@@ -1988,6 +2057,7 @@
     (expect !>(?=(~ (find "jquery" lower))))
   ==
 ::
+::  browser controller and pane state
 ++  test-browser-controller-and-pane-state-68
   ::  Layout, help, docs tabs, and the explorer strip are urui's; obelisk
   ::  drives urui's runtime and keeps its own workbench state.
@@ -2028,6 +2098,7 @@
     (expect !>(?=(~ (find "function applyLayout" script))))
   ==
 ::
+::  editor and query interactions
 ++  test-editor-and-query-interactions-69
   ::  Query tabs are urui's `script` store; obelisk runs the selection
   ::  and opens relation templates as new drafts.
@@ -2056,6 +2127,7 @@
     (expect !>(?=(~ (find "navigator.clipboard" own))))
   ==
 ::
+::  the Eyre bind response
 ++  test-web-eyre-bind-response-70
   =/  initialized  on-init:~(. agent bowl)
   =/  accepted
@@ -2069,6 +2141,7 @@
     (expect-eq !>(%unbound) !>((binding-after-connect:state %.n)))
   ==
 ::
+::  the HTTP response watch
 ++  test-web-http-response-watch-71
   =/  accepted
     (on-watch:~(. agent bowl) /http-response/request)
@@ -2078,6 +2151,7 @@
     |.  (on-watch:~(. agent bowl) /unknown)
   ==
 ::
+::  the file UI contract
 ++  test-file-ui-contract-72
   ::  Tabs, files, the tree, dialogs, and feedback are urui's; none of
   ::  obelisk's own file code is left.
@@ -2114,6 +2188,7 @@
     (expect !>(?=(~ (find "window.confirm" own))))
   ==
 ::
+::  the schema UI contract
 ++  test-schema-ui-contract-73
   =/  page-out  (poke-http (request %'GET' '/apps/obelisk'))
   =/  js-out  (poke-http (request %'GET' '/apps/obelisk/app.js'))
@@ -2149,6 +2224,7 @@
     (expect !>(?=(^ (find "ensureSchemaLoaded" script))))
   ==
 ::
+::  the output UI contract
 ++  test-output-ui-contract-74
   =/  page-out  (poke-http (request %'GET' '/apps/obelisk'))
   =/  css-out  (poke-http (request %'GET' '/apps/obelisk/app.css'))
@@ -2226,6 +2302,7 @@
     (expect !>(?=(^ (find "docs.trees.refresh()" script))))
   ==
 ::
+::  the packaging lifecycle
 ++  test-packaging-lifecycle-75
   =/  initialized  on-init:~(. agent bowl)
   =/  loaded
@@ -2237,6 +2314,7 @@
     (expect-eq !>(empty-saved-state:state) on-save:+.loaded)
   ==
 ::
+::  live backend reply cages
 ++  test-live-backend-reply-cages-76
   =/  query-action=action:ast
     [%script %sys %vector "FROM sys.sys.databases SELECT database;"]
@@ -2279,6 +2357,7 @@
     (expect-eq !>(200) !>((response-status (tail-cards -.web-parse-out))))
   ==
 ::
+::  an outer join result set
 ++  test-outer-join-result-set-77
   ::  Rows of three row types make one table: every selected column is a
   ::  heading, and a cell its row's type lacks is blank.

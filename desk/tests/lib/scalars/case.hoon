@@ -205,9 +205,9 @@
 ::  :::: WHEN TESTS ::::
 ::  ::::::::::::::::::::
 ::
-::
 ::  %eq tests
 ::
+::  searched CASE WHEN = over literals and qualified columns
 ++  test-qual-case-when-searched-eq
   %:  run-scalar-tests
     table-named-ctes
@@ -239,9 +239,10 @@
             literal-1
   ==
   ==
-::::
-::::  %neq tests
-::::
+::
+::  %neq tests
+::
+::  searched CASE WHEN <> over literals and qualified columns
 ++  test-qual-case-when-searched-neq
   %:  run-scalar-tests
     table-named-ctes
@@ -280,9 +281,10 @@
             literal-1
   ==
   ==
-::::
-::::  %gte tests
-::::
+::
+::  %gte tests
+::
+::  searched CASE WHEN >= over literals and qualified columns
 ++  test-qual-case-when-searched-gte
   %:  run-scalar-tests
     table-named-ctes
@@ -349,9 +351,10 @@
             literal-1
   ==
   ==
-::::
-::::  %gt tests
-::::
+::
+::  %gt tests
+::
+::  searched CASE WHEN > over literals and qualified columns
 ++  test-qual-case-when-searched-gt
   %:  run-scalar-tests
     table-named-ctes
@@ -390,9 +393,10 @@
             literal-1
   ==
   ==
-::::
-::::  %lte tests
-::::
+::
+::  %lte tests
+::
+::  searched CASE WHEN <= over literals and qualified columns
 ++  test-qual-case-when-searched-lte
   %:  run-scalar-tests
     table-named-ctes
@@ -459,9 +463,10 @@
             literal-1
   ==
   ==
-::::
-::::  %lt tests
-::::
+::
+::  %lt tests
+::
+::  searched CASE WHEN < over literals and qualified columns
 ++  test-qual-case-when-searched-lt
   %:  run-scalar-tests
     table-named-ctes
@@ -500,9 +505,10 @@
             literal-1
   ==
   ==
-::::
-::::  %in tests
-::::
+::
+::  %in tests
+::
+::  searched CASE WHEN IN over literals and qualified columns
 ++  test-qual-case-when-searched-in
   %:  run-scalar-tests
     table-named-ctes
@@ -527,9 +533,10 @@
             literal-1
   ==
   ==
-::::
-::::  %not-in tests
-::::
+::
+::  %not-in tests
+::
+::  searched CASE WHEN NOT IN over literals and qualified columns
 ++  test-qual-case-when-searched-not-in
   %:  run-scalar-tests
     table-named-ctes
@@ -554,9 +561,10 @@
             literal-1
   ==
   ==
-::::
-::::  %between tests
-::::
+::
+::  %between tests
+::
+::  searched CASE WHEN BETWEEN over literals and qualified columns
 ++  test-qual-case-when-searched-between
   =/  mk-between-pred
     |*  [val-to-test=* lower-bound=* upper-bound=*]
@@ -607,9 +615,10 @@
             literal-1
   ==
   ==
-::::
-::::  %not-between tests
-::::
+::
+::  %not-between tests
+::
+::  searched CASE WHEN NOT BETWEEN over literals and qualified columns
 ++  test-qual-case-when-searched-not-between
   =/  mk-not-between-pred
     |*  [val-to-test=* lower-bound=* upper-bound=*]
@@ -660,9 +669,10 @@
             literal-1
   ==
   ==
-::::
-::::  %and tests
-::::
+::
+::  %and tests
+::
+::  searched CASE WHEN AND over literals and qualified columns
 ++  test-qual-case-when-searched-and
   %:  run-scalar-tests
     table-named-ctes
@@ -680,9 +690,10 @@
             literal-1
   ==
   ==
-::::
-::::  %or tests
-::::
+::
+::  %or tests
+::
+::  searched CASE WHEN OR over literals and qualified columns
 ++  test-qual-case-when-searched-or
   %:  run-scalar-tests
     table-named-ctes
@@ -714,9 +725,10 @@
             literal-2
   ==
   ==
-::::
-::::  %not tests
-::::
+::
+::  %not tests
+::
+::  searched CASE WHEN NOT over literals and qualified columns
 ++  test-qual-case-when-searched-not
   %:  run-scalar-tests
     table-named-ctes
@@ -746,8 +758,9 @@
 ::::  :::: TARGET TESTS ::::
 ::::  ::::::::::::::::::::::
 ::
-::::  simple case expression tests
-::::
+::  simple case expression tests
+::
+::  simple CASE WHEN values over literals and qualified columns
 ++  test-qual-case-when-simple
   %:  run-scalar-tests
     table-named-ctes
@@ -832,13 +845,10 @@
   ==
   ==
 ::
-::::  ::::::::::::::::::::::
-::::  :::: TARGET TESTS ::::
-::::  ::::::::::::::::::::::
-::::  TODO: target is not null-checked -- add test
-::::
-::::  set up some costant context for tests
-::::
+::  TARGET TESTS
+::  TODO: target is not null-checked -- add test
+::
+::  simple CASE targets of every kind, qualified columns
 ++  test-qual-case-target
   %:  run-scalar-tests
     table-named-ctes
@@ -871,21 +881,12 @@
   ==
   ==
 ::
-::::  ::::::::::::::::::::
-::::  :::: THEN TESTS ::::
-::::  ::::::::::::::::::::
-::::  first matching when is covered by +test-case-first-match
-::::
-::::  set up some costant context for tests
-::::
-::::
-::::  tests for all possible then return types
-::::  fail scenarios to test later:
-::::    - qualified column: no table with column
-::::    - unqualified column: no table with column
-::::    - scalar alias: no scalar with alias
-::::    - embedded scalar: no scalar with alias
-::::
+::  THEN TESTS
+::  first matching WHEN is covered by +test-case-first-match
+::  fail scenarios to test later: qualified or unqualified column with no
+::  table, scalar alias or embedded scalar with no such scalar
+::
+::  THEN results of every kind, qualified columns
 ++  test-qual-case-then
   %:  run-scalar-tests
     table-named-ctes
@@ -938,18 +939,12 @@
             [~.ud 3]
   ==
   ==
-::::
-::::  ::::::::::::::::::::
-::::  :::: ELSE TESTS ::::
-::::  ::::::::::::::::::::
-::::
-::::  tests for all possible else return types
-::::  fail scenarios to test later:
-::::    - qualified column: no table with column
-::::    - unqualified column: no table with column
-::::    - scalar alias: no scalar with alias
-::::    - embedded scalar: no scalar with alias
-::::
+::
+::  ELSE TESTS
+::  fail scenarios to test later: qualified or unqualified column with no
+::  table, scalar alias or embedded scalar with no such scalar
+::
+::  ELSE results of every kind, qualified columns
 ++  test-qual-case-else
   %:  run-scalar-tests
     table-named-ctes
@@ -1490,6 +1485,7 @@
   ==
   ==
 ::
+::  CASE of scalars referenced by name, qualified columns
 ++  test-qual-embedded-by-name-case
   %:  run-scalar-tests
     table-named-ctes
@@ -1591,6 +1587,7 @@
   ==
   ==
 ::
+::  CASE of scalars referenced by name, unqualified columns
 ++  test-unqual-embedded-by-name-case
   %:  run-scalar-tests
     table-named-ctes
@@ -1609,6 +1606,7 @@
     ==
     ==
 ::
+::  CASE of embedded scalar nodes, qualified columns
 ++  test-qual-embedded-by-node-case
   %:  run-scalar-tests
     table-named-ctes
@@ -1784,6 +1782,7 @@
   ==
   ==
 ::
+::  CASE of embedded scalar nodes, unqualified columns
 ++  test-unqual-embedded-by-node-case
   %:  run-scalar-tests
     table-named-ctes
@@ -1806,6 +1805,7 @@
     ==
     ==
 ::
+::  CASE of CTE column values, qualified columns
 ++  test-qual-embedded-by-cte-column-case
   %:  run-scalar-tests
     table-named-ctes
@@ -1899,6 +1899,7 @@
   ==
   ==
 ::
+::  CASE of CTE column values, unqualified columns
 ++  test-unqual-embedded-by-cte-column-case
   %:  run-scalar-tests
     table-named-ctes
@@ -1917,6 +1918,7 @@
     ==
     ==
 ::
+::  CASE takes the first matching WHEN
 ++  test-case-first-match
   %:  run-scalar-tests
     table-named-ctes
@@ -1946,6 +1948,7 @@
   ==
   ==
 ::
+::  rejects a searched CASE without WHEN
 ++  test-fail-searched-empty-cases
   %+  expect-fail-message
     'cases can\'t be empty'
@@ -1960,6 +1963,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects a simple CASE without WHEN
 ++  test-fail-simple-empty-cases
   %+  expect-fail-message
     'cases can\'t be empty'
@@ -1974,6 +1978,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects a predicate WHEN in a simple CASE
 ++  test-fail-simple-when-predicate
   %+  expect-fail-message
     'when predicate not allowed in simple case'
@@ -1992,6 +1997,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects a value WHEN in a searched CASE
 ++  test-fail-searched-when-datum
   %+  expect-fail-message
     'when scalar not allowed in searched case'
@@ -2010,6 +2016,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects a simple CASE mixing value and predicate WHENs
 ++  test-fail-simple-mixed-when-kinds
   %+  expect-fail-message
     'when predicate not allowed in simple case'
@@ -2030,6 +2037,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  a searched CASE without ELSE fails when no WHEN matches
 ++  test-fail-searched-no-match
   =/  fn
     %:  prepare-scalar
@@ -2050,6 +2058,7 @@
     'no case matched'
     |.  (apply-scalar table-row +.fn)
 ::
+::  a simple CASE without ELSE fails when no WHEN matches
 ++  test-fail-simple-no-match
   =/  fn
     %:  prepare-scalar
@@ -2070,6 +2079,7 @@
     'no case matched'
     |.  (apply-scalar table-row +.fn)
 ::
+::  rejects THEN results of different types
 ++  test-fail-inconsistent-then-types
   %+  expect-fail-message
     %-  crip  "check-consistent-types: inconsistent types, expected ~.ud ".
@@ -2091,6 +2101,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects an unqualified column with no table
 ++  test-fail-case-no-table
   =/  empty-lookup
     ^-  qualifier-lookup
@@ -2112,6 +2123,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects an unqualified column with more than one table
 ++  test-fail-case-too-many-tables
   =/  multi-lookup
     ^-  qualifier-lookup

@@ -281,6 +281,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with <> and no whitespace
 ++  test-predicate-02
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo<>bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%neq foo bar]
@@ -310,6 +312,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with != and whitespace after
 ++  test-predicate-03
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo!= bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%neq foo bar]
@@ -339,6 +343,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with > and whitespace before
 ++  test-predicate-04
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo >bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%gt foo bar]
@@ -368,6 +374,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with < and whitespace before
 ++  test-predicate-05
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo <bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%lt foo bar]
@@ -397,6 +405,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with >= and whitespace after
 ++  test-predicate-06
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo>= bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%gte foo bar]
@@ -426,6 +436,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with !< and whitespace after
 ++  test-predicate-07
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo!< bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%gte foo bar]
@@ -455,6 +467,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with <= and whitespace around
 ++  test-predicate-08
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo <= bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%lte foo bar]
@@ -484,6 +498,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  ON with !> and whitespace around
 ++  test-predicate-09
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON foo !> bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%lte foo bar]
@@ -513,6 +529,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE with EQUIV
 ++  test-predicate-10
   =/  query  "FROM foo WHERE foobar EQUIV bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%equiv foobar bar]
@@ -578,6 +596,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE with NOT EQUIV
 ++  test-predicate-11
   =/  query  "FROM foo WHERE foobar NOT EQUIV bar SELECT *"
   =/  pred=(tree predicate-component:ast)  [%not-equiv foobar bar]
@@ -632,6 +652,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE NOT BETWEEN without AND, mixed case
 ++  test-predicate-13
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE foobar  Not  Between foo   bar ".
@@ -665,6 +687,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE BETWEEN with AND, mixed case
 ++  test-predicate-14
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE foobar  Between foo  And bar ".
@@ -698,6 +722,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE between with AND, lower case
 ++  test-predicate-15
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE foobar between foo  And bar ".
@@ -731,6 +757,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE >= ALL of a column, mixed case
 ++  test-predicate-16
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE T1.foo>=aLl bar ".
@@ -763,6 +791,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE NOT IN a column, mixed case
 ++  test-predicate-17
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE T1.foo nOt In bar ".
@@ -795,6 +825,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE NOT IN a literal list
 ++  test-predicate-18
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE T1.foo not in (1,2,3) ".
@@ -827,6 +859,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE IN a column
 ++  test-predicate-19
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE T1.foo in bar ".
@@ -859,6 +893,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE IN a literal list
 ++  test-predicate-20
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE T1.foo in (1,2,3) ".
@@ -891,6 +927,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE NOT EXISTS of a qualified column
 ++  test-predicate-21
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE NOT  EXISTS  T1.foo ".
@@ -923,6 +961,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE NOT EXISTS of an unqualified column
 ++  test-predicate-22
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE NOT  exists  foo ".
@@ -955,6 +995,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE EXISTS of a qualified column
 ++  test-predicate-23
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE EXISTS T1.foo ".
@@ -987,6 +1029,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  WHERE EXISTS of an unqualified column
 ++  test-predicate-24
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE EXISTS  foo ".
@@ -1054,7 +1098,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
 ::
-:: expected/actual match
+::  expected/actual match
 ++  test-predicate-26
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE foobar >=foo And foobar<=bar ".
@@ -1096,7 +1140,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
 ::
-:: expected/actual match
+::  expected/actual match
 ++  test-predicate-27
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE foobar >=foo And foobar<=bar ".
@@ -1132,7 +1176,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
 ::
-:: expected/actual match
+::  expected/actual match
 ++  test-predicate-28
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE foobar >=foo And foobar<=bar ".
@@ -1170,7 +1214,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
 ::
-:: expected/actual match
+::  expected/actual match
 ++  test-predicate-29
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE foobar >=foo And foobar<=bar ".
@@ -1211,7 +1255,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
 ::
-:: simple nesting
+::  simple nesting
 ++  test-predicate-30
   =/  query  "FROM adoptions AS T1 JOIN adoptions AS T2 ON T1.foo = T2.bar ".
     " WHERE (foobar > foo OR foobar < bar) ".
@@ -1345,6 +1389,7 @@
   |.  %-  parse:parse(default-database 'db1')
           "from foo where  count( foobar )  > 10 select * "
 ::
+::  rejects an aggregate in WHERE
 ++  test-fail-predicate-34
   %+  expect-fail-message
     'aggregate functions are only allowed in SELECT and HAVING'
@@ -1458,6 +1503,7 @@
 ::
 ::  NOT unary operator
 ::
+::  NOT before a comparison
 ++  test-predicate-38
   =/  query
         "FROM adoptions T1 WHERE NOT foo = bar SELECT *"
@@ -1491,6 +1537,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  NOT before a parenthesized comparison
 ++  test-predicate-39
   =/  query
         "FROM adoptions T1 WHERE NOT (foo = bar) SELECT *"
@@ -1525,6 +1573,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
 ::
+::  double NOT before a comparison
 ++  test-predicate-40
   =/  query
         "FROM adoptions T1 WHERE NOT NOT foo = bar SELECT *"
@@ -1561,6 +1610,7 @@
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
 ::
+::  double NOT before a parenthesized comparison
 ++  test-predicate-41
   =/  query
         "FROM adoptions T1 WHERE NOT NOT (foo = bar) SELECT *"
@@ -1596,6 +1646,8 @@
   %+  expect-eq
     !>  ~[expected]
     !>  (parse:parse(default-database 'db1') query)
+::
+::  NOT before NOT EXISTS
 ++  test-predicate-42
   =/  query  "FROM adoptions AS T1 ".
     " WHERE not NOT  EXISTS  T1.foo ".
@@ -2529,8 +2581,7 @@
               order-by=~
               ==
 ::
-::  the legacy Y and N alone are loobean literals, before a column of the
-::  name
+::  the legacy Y and N alone are loobean literals, before a same-named column
 ++  test-predicate-loobean-00
   =/  expected
     %-  from-foo-where
@@ -2577,7 +2628,6 @@
     !>  ~[expected]
     !>  %-  parse:parse(default-database 'db1')
             "FROM foo Y WHERE Y.foo = Y SELECT *"
-::
 ::
 ::  <column> = <date>
 ++  test-predicate-da-00
@@ -2636,16 +2686,19 @@
   |.  %-  parse:parse(default-database 'db1')
           "FROM foo WHERE foo = ~2024.00.5 SELECT *"
 ::
+::  rejects a WHERE date with day 00
 ++  test-fail-predicate-da-01
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
           "FROM foo WHERE foo = ~2024.1.00 SELECT *"
 ::
+::  rejects a WHERE date with month 13
 ++  test-fail-predicate-da-02
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
           "FROM foo WHERE foo = ~2024.13.5 SELECT *"
 ::
+::  rejects a WHERE date with a zero-padded three-digit month
 ++  test-fail-predicate-da-03
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db1')
@@ -2662,6 +2715,8 @@
       [%select top=~ columns=~[[%unqualified-column name='col1' alias=~]]]
       order-by=~
       ==
+::
+::  WHERE EXISTS of a CTE column
 ++  test-predicate-73
   =/  pred=(tree predicate-component:ast)
     [%exists [[%cte-column 'c1' 'col1'] ~ ~] ~]

@@ -9,6 +9,7 @@
 ::
 ::  Test Cases: series ending in each of effective commands
 ::
+::  sys.databases of two databases, now and AS OF
 ++  test-sys-databases-01  ::  CREATE TABLE
   =|  run=@ud
   %-  exec-4-2-ordered
@@ -144,6 +145,7 @@
               ==
       ==
 ::
+::  sys.databases after DROP TABLE FORCE
 ++  test-sys-databases-02  ::  DROP TABLE
   =|  run=@ud
   %-  exec-5-1-ordered
@@ -234,6 +236,7 @@
               ==
       ==
 ::
+::  sys.databases after DROP DATABASE FORCE, now and AS OF
 ++  test-sys-databases-03  ::  DROP DATABASE not idempotent
   =|  run=@ud
   %-  exec-5-2-68-ordered
@@ -355,6 +358,7 @@
               ==
       ==
 ::
+::  sys.databases after TRUNCATE TABLE in the first database
 ++  test-sys-databases-04  ::  TRUNCATE TABLE (data present)
   =|  run=@ud
   %-  exec-5-1-ordered
@@ -445,6 +449,7 @@
               ==
       ==
 ::
+::  sys.databases after TRUNCATE TABLE in the second database
 ++  test-sys-databases-05  ::  TRUNCATE TABLE (no data present)
   =|  run=@ud
   %-  exec-5-1-ordered
@@ -527,6 +532,7 @@
               ==
       ==
 ::
+::  sys.databases of a single user database
 ++  test-sys-databases-06  ::  INSERT
   =|  run=@ud
   %-  exec-2-1-ordered
@@ -589,6 +595,7 @@
 ::
 ::  Test Cases: CREATE or DROP NAMESPACE
 ::
+::  sys.namespaces now and AS OF before CREATE NAMESPACE
 ++  test-sys-namespaces-01
   =|  run=@ud
   %-  exec-1-2-ordered
@@ -648,7 +655,7 @@
               ==
       ==
 ::
-::  sys-namespaces not default DB
+::  sys.namespaces of another database
 ++  test-sys-namespaces-02
   =|  run=@ud
   %-  exec-2-1-ordered
@@ -693,6 +700,7 @@
 ::              INSERT, DELETE
 ::              TRUNCATE TABLE (data present/not present)
 ::
+::  sys.tables and sys.table-keys, now and AS OF
 ++  test-sys-tables-and-keys-01  ::  CREATE TABLE
   =|  run=@ud
   %-  exec-6-4-ordered
@@ -956,6 +964,7 @@
               ==
       ==
 ::
+::  sys.tables and sys.table-keys after DROP TABLE, now and AS OF
 ++  test-sys-tables-and-keys-02  ::  INSERT and DROP TABLE
   =|  run=@ud
   %-  exec-7-6-ordered
@@ -1268,6 +1277,7 @@
           ==
   ==
 ::
+::  sys.tables and sys.table-keys after TRUNCATE TABLE
 ++  test-sys-tables-and-keys-03  ::  TRUNCATE TABLE  (data present)
   =|  run=@ud
   %-  exec-7-2-ordered
@@ -1430,6 +1440,7 @@
               ==
       ==
 ::
+::  sys.tables and sys.table-keys after TRUNCATE TABLE of an empty table
 ++  test-sys-tables-and-keys-04  ::  TRUNCATE TABLE  (data not present)
   =|  run=@ud
   %-  exec-6-2-ordered
@@ -1587,6 +1598,7 @@
               ==
       ==
 ::
+::  sys.columns now and AS OF
 ++  test-sys-columns-01 ::  CREATE TABLE
   =|  run=@ud
   %-  exec-4-2-ordered
@@ -1775,6 +1787,7 @@
               ==
       ==
 ::
+::  sys.columns now and AS OF a date
 ++  test-sys-columns-02 ::  DROP TABLE
   =|  run=@ud
   =/  cmd  :^  %drop-table
@@ -1983,6 +1996,7 @@
               ==
       ==
 ::
+::  sys.sys-log now and AS OF
 ++  test-sys-log-01    ::  CREATE TABLE
   =|  run=@ud
   %-  exec-5-2-ordered
@@ -2181,6 +2195,7 @@
               ==
       ==
 ::
+::  sys.sys-log after DROP TABLE, now and AS OF
 ++  test-sys-log-02    ::  DROP TABLE
   =|  run=@ud
   %-  exec-6-2-ordered
@@ -2401,6 +2416,7 @@
               ==
       ==
 ::
+::  sys.sys-log of CREATE and DROP TABLE, now and AS OF
 ++  test-sys-log-03    ::  complete event view
   =|  run=@ud
   %-  exec-2-2-ordered
@@ -2531,6 +2547,7 @@
               ==
       ==
 ::
+::  sys.sys-log records ALTER TABLE RENAME
 ++  test-sys-log-04    ::  ALTER TABLE RENAME
   =|  run=@ud
   %-  exec-2-1-ordered
@@ -2573,6 +2590,7 @@
               ==
       ==
 ::
+::  sys.sys-log records ALTER TABLE COLUMNS
 ++  test-sys-log-05    ::  ALTER TABLE clause message
   =|  run=@ud
   %-  exec-2-1-ordered
@@ -2626,6 +2644,7 @@
               ==
       ==
 ::
+::  sys.data-log of inserts across namespaces, now and AS OF
 ++  test-sys-data-log-01   ::  INSERT
   =|  run=@ud
   %-  exec-9-2-ordered
@@ -2839,6 +2858,7 @@
               ==
       ==
 ::
+::  sys.data-log of inserts into several tables, now and AS OF
 ++  test-sys-data-log-02   ::  CREATE TABLE
   =|  run=@ud
   %-  exec-8-2-ordered
@@ -3031,6 +3051,7 @@
               ==
       ==
 ::
+::  sys.data-log after DROP TABLE FORCE, now and AS OF
 ++  test-sys-data-log-03   ::  DROP TABLE FORCE
   =|  run=@ud
   %-  exec-9-2-ordered
@@ -3234,6 +3255,8 @@
           [%vector-count 8]
           ==
   ==
+::
+::  sys.data-log after TRUNCATE TABLE, now and AS OF
 ++  test-sys-data-log-04   ::  TRUNCATE TABLE
   =|  run=@ud
   %-  exec-9-2-ordered

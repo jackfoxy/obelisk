@@ -115,4 +115,27 @@ const reserved = [
   'Ctrl-8', 'Ctrl-T', 'Ctrl-N', 'Ctrl-W', 'F11'
 ];
 
-module.exports = {table, claims, reserved, readJson, webLibrary};
+//  The text a registration could be written in: the web library, plus
+//  any file it pulls in with `/*`.
+//
+//  Most consumers keep their client javascript inside the library as a
+//  cord, but one imports it -- `/*  client  %js  /web/quiz/js` -- and
+//  grepping only the library would miss every command it registers.
+function sources(root) {
+  const file = webLibrary(root);
+  const text = fs.readFileSync(file, 'utf8');
+  const found = [text];
+  const imported = /^\/\*\s+\S+\s+%(\w+)\s+(\/[\w/-]+)\s*$/gm;
+  for (const match of text.matchAll(imported)) {
+    const [, mark, clay] = match;
+    //  `/web/quiz/js` is desk/web/quiz.js: the mark is the extension
+    const parts = clay.split('/').filter(Boolean);
+    if (parts.pop() !== mark) continue;
+    const relative = `desk/${parts.join('/')}.${mark}`;
+    const resolved = path.join(root, relative);
+    if (fs.existsSync(resolved)) found.push(fs.readFileSync(resolved, 'utf8'));
+  }
+  return found.join('\n');
+}
+
+module.exports = {table, claims, reserved, readJson, webLibrary, sources};

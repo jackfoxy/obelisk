@@ -113,8 +113,7 @@
           ==
   ==
 ::
-::  a bare testnet address beginning with a lower case letter is a literal,
-::  not a column; IN mixes the bare and 0c forms
+::  bare lowercase-led testnet address is a literal; IN mixes bare and 0c
 ++  test-uc-where-00
   =|  run=@ud
   %^  uc-test  run
@@ -180,6 +179,7 @@
       [%vector ~[[%id [~.ud 2]] [%owner [~.t 'testnet']]]]
   ==
 ::
+::  UPDATE SET a bare @uc address
 ++  test-uc-update-00
   =|  run=@ud
   %-  exec-1-1
@@ -206,12 +206,14 @@
           ==
       ==
 ::
+::  rejects an @uc foreign key value with no parent row
 ++  test-fail-uc-foreign-key-00
   =|  run=@ud
   %^  uc-fail  run
     "INSERT INTO payment VALUES (3, 1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2)"
   'INSERT: FOREIGN KEY parent key not found'
 ::
+::  rejects a duplicate @uc primary key
 ++  test-fail-uc-primary-key-00
   =|  run=@ud
   %^  uc-fail  run
@@ -219,6 +221,7 @@
     "DEFAULT)"
   'cannot add duplicate key'
 ::
+::  rejects a bit width on an @uc column
 ++  test-fail-uc-sized-00
   =|  run=@ud
   %-  failon-1
@@ -235,6 +238,7 @@
     "FROM wallet SELECT addr + 1"
   'number system conflict: ~.uc %lus ~.ud'
 ::
+::  rejects ABS of an @uc column
 ++  test-fail-uc-abs-00
   =|  run=@ud
   %^  uc-fail  run
@@ -243,6 +247,7 @@
 ::
 ::  parsing
 ::
+::  parses 0c and bare mainnet and testnet P2PKH and P2SH addresses
 ++  test-uc-parse-00
   %+  expect-eq
     !>  :~  :~  [~.uc 0c1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa]
@@ -269,6 +274,7 @@
     !>  ~[~[[~.uc 0x62e9.07b1.5cbf.27d5.4253.99eb.f6f0.fb50.ebb8.8f18]]]
     !>  (values-of "INSERT INTO t VALUES (1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa)")
 ::
+::  rejects a 0c address with a bad checksum
 ++  test-fail-uc-parse-checksum-00
   %+  expect-fail-message
     'invalid @uc address: 0c1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb'
@@ -280,6 +286,7 @@
   %-  expect-fail
   |.  (parse-db1 "INSERT INTO t VALUES (1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb)")
 ::
+::  rejects a bare address with a bad checksum in WHERE
 ++  test-fail-uc-parse-checksum-02
   %-  expect-fail
   |.  %-  parse-db1
@@ -292,6 +299,7 @@
   |.  %-  parse-db1
       "INSERT INTO t VALUES (0c1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfN0)"
 ::
+::  rejects an empty 0c address
 ++  test-fail-uc-parse-empty-00
   %+  expect-fail-message
     'invalid @uc address: 0c'
@@ -304,6 +312,7 @@
   |.  %-  parse-db1
       "INSERT INTO t VALUES (0cLKKHMBjCU89fyFNgSRprDoD8Jb25N8uWvd)"
 ::
+::  rejects a bare address with an unknown version byte
 ++  test-fail-uc-parse-version-01
   %-  expect-fail
   |.  (parse-db1 "INSERT INTO t VALUES (LKKHMBjCU89fyFNgSRprDoD8Jb25N8uWvd)")
@@ -315,18 +324,21 @@
   |.  %-  parse-db1
       "INSERT INTO t VALUES (0c1QXEx2ZQ9mEdvMSaVKHznFv6iZpz5jcRkb)"
 ::
+::  rejects a 0c bech32 address
 ++  test-fail-uc-parse-bech32-00
   %+  expect-fail-message
     'bech32 address is not @uc: bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq'
   |.  %-  parse-db1
       "INSERT INTO t VALUES (0cbc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq)"
 ::
+::  rejects a bare bech32 address in INSERT
 ++  test-fail-uc-parse-bech32-01
   %+  expect-fail-message
     'bech32 address is not @uc: bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq'
   |.  %-  parse-db1
       "INSERT INTO t VALUES (bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq)"
 ::
+::  rejects a bare testnet bech32 address in WHERE
 ++  test-fail-uc-parse-bech32-02
   %+  expect-fail-message
     'bech32 address is not @uc: tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx'
@@ -335,16 +347,19 @@
 ::
 ::  display
 ::
+::  renders a mainnet P2PKH address
 ++  test-uc-render-00
   %+  expect-eq
     !>  "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"
     !>  (render-dime [~.uc 0c1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa])
 ::
+::  renders an address with leading zero bytes
 ++  test-uc-render-01
   %+  expect-eq
     !>  "113QnJ3yHfvBu6HCS8EyUu2f5mmDQqM9v"
     !>  (render-dime [~.uc 0c113QnJ3yHfvBu6HCS8EyUu2f5mmDQqM9v])
 ::
+::  renders a testnet P2SH address
 ++  test-uc-render-02
   %+  expect-eq
     !>  "2MzQwSSnBHWHqSAqtTVQ6v47XtaisrJa1Vc"

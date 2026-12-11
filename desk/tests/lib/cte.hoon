@@ -678,8 +678,7 @@
                               ==
             ==
 ::
-::  joined CTE selecting same column multiple times with different aliases,
-::  outer SELECT reads both aliased columns from CTE
+::  joined CTE aliases one column twice; outer SELECT reads both aliases
 ++  test-cte-13
   =|  run=@ud
   =/  expected-rows
@@ -734,8 +733,7 @@
                               ==
             ==
 ::
-::  joined CTE selecting same column multiple times with different aliases,
-::  outer SELECT * is in canonical order
+::  joined CTE aliases one column twice; outer SELECT * in canonical order
 ++  test-cte-14
   =|  run=@ud
   =/  expected-rows
@@ -790,8 +788,7 @@
                               ==
             ==
 ::
-::  single-table CTE with aliased literal, outer SELECT reuses one table column
-::  and the literal column
+::  single-table CTE with an aliased literal; outer SELECT reads both
 ++  test-cte-15
   =|  run=@ud
   =/  expected-rows
@@ -836,8 +833,7 @@
                               ==
             ==
 ::
-::  cte-04 riff: outer WHERE predicate on materialized join-CTE
-::  regression guard — materialized joined-row CTE with predicate filter
+::  outer WHERE on a materialized joined CTE
 ++  test-cte-16
   =|  run=@ud
   =/  expected-rows
@@ -884,8 +880,7 @@
                               ==
             ==
 ::
-::  cte-04 riff: outer SELECT specific columns (not SELECT *)
-::  regression guard — column projection from materialized join-CTE
+::  outer SELECT of specific columns from a materialized joined CTE
 ++  test-cte-17
   =|  run=@ud
   =/  expected-rows
@@ -1011,8 +1006,7 @@
                     'SELECT: column %year not found'
                     ==
 ::
-::  fail: duplicate column from T1.* and T2.* with shared PK,
-::        no WHERE (variant without predicate)
+::  rejects T1.* and T2.* sharing a key column, without WHERE
 ++  test-fail-cte-03
   =|  run=@ud
   %-  failon-1  :*  run

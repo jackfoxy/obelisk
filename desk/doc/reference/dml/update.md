@@ -56,7 +56,7 @@ WHERE my-cte.col1 = my-cte.col3;
 The target of the `UPDATE` operation.
 
 **`<scalar-node>`**
-`<scalar-node>` is a valid expression within the statement context, including a scalar function invoked inline, e.g. `SET col1 = col1 + 1, col2 = UPPER(col2)`. See [inline scalar functions](../scalars.md#inline-scalar-functions).
+`<scalar-node>` is a valid expression within the statement context, including a scalar function invoked inline, e.g. `SET col1 = col1 + 1, col2 = UPPER(col2)`. See [inline scalar functions](/docs/d/obelisk/reference/scalars#inline-scalar-functions).
 
 **`<predicate>`**
 Any valid `<predicate>`, including predicates on CTEs, scalar names, and inline scalar functions.

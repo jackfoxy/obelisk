@@ -316,8 +316,7 @@
             ==
       ==
 ::
-::  a view not cacheable: its query reads a relative AS OF, here one day
-::  before the time of the query reading the view
+::  a view reading a relative AS OF is not cacheable
 ++  test-create-view-13
   =|  run=@ud
   %-  exec-2-1
@@ -437,6 +436,7 @@
 ::
 ::  ALTER VIEW
 ::
+::  ALTER VIEW replaces the view's query
 ++  test-alter-view-00
   =|  run=@ud
   %-  exec-2-1
@@ -563,6 +563,7 @@
       'DROP VIEW: %big-orders used in view %dbo.%ann-big, use FORCE to DROP'
       ==
 ::
+::  rejects DROP VIEW of a missing view
 ++  test-fail-drop-view-02
   =|  run=@ud
   %-  failon-1
@@ -572,6 +573,7 @@
       'DROP VIEW: %nope does not exist in %dbo'
       ==
 ::
+::  rejects DROP VIEW of a system view
 ++  test-fail-drop-view-03
   =|  run=@ud
   %-  failon-1
@@ -583,6 +585,7 @@
 ::
 ::  failures
 ::
+::  rejects CREATE VIEW of an existing name
 ++  test-fail-create-view-00
   =|  run=@ud
   %-  failon-2
@@ -593,6 +596,7 @@
       'CREATE VIEW: %big-orders exists in %dbo'
       ==
 ::
+::  rejects CREATE VIEW in namespace sys
 ++  test-fail-create-view-01
   =|  run=@ud
   %-  failon-1
@@ -602,6 +606,7 @@
       'CREATE VIEW: views cannot be created in namespace %sys'
       ==
 ::
+::  rejects CREATE VIEW reading a missing table
 ++  test-fail-create-view-02
   =|  run=@ud
   %-  failon-1
@@ -611,6 +616,7 @@
       'CREATE VIEW: %dbo.%nothing does not exist'
       ==
 ::
+::  rejects CREATE VIEW reading another database
 ++  test-fail-create-view-03
   =|  run=@ud
   %-  failon-1
@@ -620,6 +626,7 @@
       'CREATE VIEW: view references another database %db2'
       ==
 ::
+::  rejects CREATE VIEW selecting duplicate column names
 ++  test-fail-create-view-04
   =|  run=@ud
   %-  failon-1
@@ -632,6 +639,7 @@
       'duplicate column names'
       ==
 ::
+::  rejects CREATE VIEW in a missing namespace
 ++  test-fail-create-view-05
   =|  run=@ud
   %-  failon-1
@@ -641,6 +649,7 @@
       'CREATE VIEW: namespace %ns9 does not exist'
       ==
 ::
+::  rejects CREATE VIEW in a missing database
 ++  test-fail-create-view-06
   =|  run=@ud
   %-  failon-1
@@ -663,6 +672,7 @@
       "%dbo.%big-orders"
       ==
 ::
+::  rejects CREATE VIEW AS OF before the schema time
 ++  test-fail-create-view-08
   =|  run=@ud
   %-  failon-2
@@ -675,6 +685,7 @@
       'CREATE VIEW: %v2 as-of schema time out of order'
       ==
 ::
+::  rejects CREATE VIEW after a query in the same script
 ++  test-fail-create-view-09
   =|  run=@ud
   %-  failon-1
@@ -686,6 +697,7 @@
       'CREATE VIEW: state change after query in script'
       ==
 ::
+::  rejects ALTER VIEW of a missing view
 ++  test-fail-alter-view-00
   =|  run=@ud
   %-  failon-1
@@ -776,6 +788,7 @@
               ==
       ==
 ::
+::  reading a view whose table was dropped fails
 ++  test-fail-drop-table-view-01
   =|  run=@ud
   %-  failon-4
@@ -841,6 +854,7 @@
       'ALTER NAMESPACE: view %dbo.%big-orders used in view %dbo.%ann-big'
       ==
 ::
+::  rejects TRANSFER VIEW to a namespace holding that view
 ++  test-fail-transfer-view-02
   =|  run=@ud
   %-  failon-3
@@ -852,6 +866,7 @@
       'ALTER NAMESPACE: view %ns2.%big-orders already exists'
       ==
 ::
+::  rejects TRANSFER VIEW to another database
 ++  test-fail-transfer-view-03
   =|  run=@ud
   %-  failon-2
@@ -960,8 +975,7 @@
   ?.  &(=(%dbo ns.k) =(rel rel.k))  ~
   `[time.k ?=(^ content.c)]
 ::
-::  a change to its table evicts the content of the earlier cache entries
-::  of a view; time travel populates an evicted entry again
+::  a table change evicts a view's cache; time travel refills it
 ++  test-view-cache-00
   =|  run=@ud
   =/  ag  (exec-agent agent run ~2012.4.30 %db1 setup)
@@ -1060,8 +1074,7 @@
             ==
       ==
 ::
-::  GETUTCDATE, RAND, and reading a view that is not cacheable make a view
-::  not cacheable
+::  GETUTCDATE, RAND or a non-cacheable view make a view not cacheable
 ++  test-view-cache-04
   =|  run=@ud
   =/  row

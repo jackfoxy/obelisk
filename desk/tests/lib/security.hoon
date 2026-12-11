@@ -3,9 +3,9 @@
 ::
 |%
 ::
-:: grant permission
+::  grant permission
 ::
-:: tests 1, 2, 3, 5, extra whitespace characters, ship-database, parent-database
+::  tests 1, 2, 3, 5, whitespace; ship and parent grants on a database
 ++  test-grant-01
   =/  expected1  %:  grant:ast  %grant
                                 permission=%adminread
@@ -25,9 +25,7 @@
             "grant  adminread\0a tO \0d ~sampel-palnet /foo on\0a ".
             "database  db;Grant adminRead to paRent on dataBase db"
 ::
-::  * leading and trailing whitespace characters
-::  * end delimiter not required
-::  * ship-qualified-ns
+::  leading and trailing whitespace, no ;, ship grant on a qualified namespace
 ++  test-grant-02
   %+  expect-eq
     !>  :~  %:  grant:ast  %grant
@@ -41,7 +39,7 @@
             "   \09Grant Readwrite   to ~sampel-palnet /foo/bar ".
             "on namespace db.ns "
 ::
-:: ship unqualified ns
+::  ship unqualified ns
 ++  test-grant-03
   %+  expect-eq
     !>  :~  %:  grant:ast  %grant
@@ -54,7 +52,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Grant Readwrite to ~sampel-palnet on namespace ns"
 ::
-:: siblings qualified ns
+::  siblings qualified ns
 ++  test-grant-04
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -67,7 +65,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant readonly to SIBLINGS on namespace db.ns"
 ::
-:: moons unqualified ns
+::  moons unqualified ns
 ++  test-grant-05
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -80,7 +78,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Grant Readwrite to moonS on namespace ns"
 ::
-:: ship db.ns.table
+::  ship db.ns.table
 ++  test-grant-06
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -101,7 +99,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Grant Readwrite to ~sampel-palnet on db.ns.table"
 ::
-:: parent db.ns.table
+::  parent db.ns.table
 ++  test-grant-07
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -122,7 +120,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant adminread to parent on db.ns.table"
 ::
-:: ship db..table
+::  ship db..table
 ++  test-grant-08
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -143,7 +141,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Grant Readwrite to ~sampel-palnet on db..table"
 ::
-:: parent on db..table
+::  parent on db..table
 ++  test-grant-09
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -164,7 +162,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant adminread to parent on db..table"
 ::
-:: ship table
+::  ship table
 ++  test-grant-10
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -185,7 +183,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Grant Readwrite to ~sampel-palnet on table"
 ::
-:: ship list table
+::  ship list table
 ++  test-grant-11
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -210,7 +208,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant Readwrite to ~zod,~bus,~nec,~sampel-palnet on table"
 ::
-:: ship list on db..table
+::  ship list on db..table
 ++  test-grant-12
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -235,7 +233,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant adminread to ~zod,~bus,~nec,~sampel-palnet on db..table"
 ::
-:: ship list spaced, table
+::  ship list spaced, table
 ++  test-grant-13
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -260,7 +258,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant Readwrite to  ~zod,\0a~bus ,~nec , ~sampel-palnet on table"
 ::
-:: ship list spaced, on db..table
+::  ship list spaced, on db..table
 ++  test-grant-14
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -285,7 +283,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant adminread to ~zod , ~bus, ~nec ,~sampel-palnet on db..table"
 ::
-:: parent table
+::  parent table
 ++  test-grant-15
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -306,7 +304,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant adminread to parent on table"
 ::
-:: our table
+::  our table
 ++  test-grant-16
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -327,7 +325,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "grant adminread to our on table"
 ::
-:: all grantees with path, all grant-objects
+::  all grantees with path, all grant-objects
 ++  test-grant-17
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -383,6 +381,8 @@
                        duration=`[p=[%dr ~d4.h2] q=[~ [%da ~2024.11.11]]]
                        ==
      ==
+::
+::  GRANT to our, a ship, parent, siblings and moons, each with a path
 ++  test-grant-18
   %+  expect-eq
     !>  for-dr-da
@@ -392,7 +392,7 @@
             "on table, database db1, namespace db2.ns, /db3/dbo/table1/column1".
             " FoR ~d4.h2 STaRTING ~2024.11.11"
 ::
-:: all grantees with path, all grant-objects, FOR @dr @da
+::  all grantees with path, all grant-objects, FOR @dr @da
 ++  test-grant-19
   %+  expect-eq
     !>  for-dr-da
@@ -404,7 +404,7 @@
 
 ::to do: test SERVER
 ::
-:: all SERVER grantee, all grant-objects, FOR @dr @da
+::  all SERVER grantee, all grant-objects, FOR @dr @da
 ++  test-grant-20
   %+  expect-eq
     !>  :~  %:  grant:ast    %grant
@@ -426,8 +426,7 @@
             "on SERVEr".
             " FoR ~d4.h2 ~2024.11.11"
 ::
-:: FOR @dr STARTING @da, FOR @dr @da, FOR @da TO @da,
-:: leading zeros and no leading zeros
+::  FOR @dr STARTING @da, FOR @dr @da, FOR @da TO @da, with and without zeros
 ++  test-grant-da-00
   =/  mk
     |=  dur=sec-time:ast
@@ -453,44 +452,45 @@
             "grant adminread to parent on database db ".
             "for ~2024.1.5 to ~2024.2.6"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-grant-01
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db2')
           "grant adminread to parent on Db.ns.table"
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-grant-02
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db2')
           "grant adminread to parent on db.Ns.table"
 ::
-:: fail when table name is not a term
+::  fail when table name is not a term
 ++  test-fail-grant-03
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
           "grant adminread to parent on Table"
 ::
-:: fail when table name is qualified with ship
+::  fail when table name is qualified with ship
 ++  test-fail-grant-04
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
           "grant adminread to parent ~zod.db.ns.name"
 ::
-:: fail when permission is not correct
+::  fail when permission is not correct
 ++  test-fail-grant-05
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
           "grant admin-read to parent db.ns.table"
 
 ::
-:: fail when duration is not correct
+::  fail when duration is not correct
 ++  test-fail-grant-06
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
           "grant admin-read to parent db.ns.table ".
           "FOR ~d4h2 STARTING ~d2h4"
-:: fail when SERVER is in list of grantees
+::
+::  fail when SERVER is in list of grantees
 ++  test-fail-grant-07
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
@@ -498,9 +498,9 @@
           "FOR ~d4h2 STARTING ~d2h4"
 
 ::
-:: revoke permission
+::  revoke permission
 ::
-:: tests 1, 2, 3, 5, extra whitespace characters, ship-database, parent-database
+::  tests 1, 2, 3, 5, whitespace; ship and parent revokes on a database
 ++  test-revoke-01
   =/  expected1  %:  revoke:ast  %revoke
                                  %adminread
@@ -520,8 +520,7 @@
             "revoke  adminread\0a From \0d ~sampel-palnet on\0a database  db;".
             "Revoke adminRead fRom paRent on dataBase db"
 ::
-:: leading and trailing whitespace characters, end delimiter not required 
-:: on single, ship-qualified-ns
+::  leading and trailing whitespace, no ;, ship revoke on qualified namespace
 ++  test-revoke-02
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -534,7 +533,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "   \09ReVoke Readwrite   From ~sampel-palnet on namespace db.ns "
 ::
-:: ship unqualified ns
+::  ship unqualified ns
 ++  test-revoke-03
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -547,7 +546,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Revoke Readwrite from ~sampel-palnet on namespace ns"
 ::
-:: siblings qualified ns
+::  siblings qualified ns
 ++  test-revoke-04
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -560,7 +559,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "revoke readonly from SIBLINGS on namespace db.ns"
 ::
-:: moons unqualified ns
+::  moons unqualified ns
 ++  test-revoke-05
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -573,7 +572,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Revoke Readwrite from moonS on namespace ns"
 ::
-:: ship db.ns.table
+::  ship db.ns.table
 ++  test-revoke-06
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -594,7 +593,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Revoke Readwrite from ~sampel-palnet on db.ns.table"
 ::
-:: all from all db.ns.table
+::  all from all db.ns.table
 ++  test-revoke-07
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -615,7 +614,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "revoke all from all on db.ns.table"
 ::
-:: ship db..table
+::  ship db..table
 ++  test-revoke-08
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -636,7 +635,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Revoke Readwrite from ~sampel-palnet on db..table"
 ::
-:: parent on db..table
+::  parent on db..table
 ++  test-revoke-09
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -657,7 +656,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "revoke adminread from parent on db..table"
 ::
-:: single ship table
+::  single ship table
 ++  test-revoke-10
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -678,7 +677,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "Revoke Readwrite from ~sampel-palnet on table"
 ::
-:: ship list table
+::  ship list table
 ++  test-revoke-11
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -705,7 +704,7 @@
             "Revoke Readwrite from ~zod,~sampel-palnet-sampel-palnet,~nec,".
             "~sampel-palnet on table"
 ::
-:: ship list on db..table
+::  ship list on db..table
 ++  test-revoke-12
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -730,7 +729,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "revoke adminread from ~zod,~bus,~nec,~sampel-palnet on db..table"
 ::
-:: ship list spaced, table
+::  ship list spaced, table
 ++  test-revoke-13
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -756,7 +755,7 @@
             "Revoke Readwrite from  ~zod,\0a~bus ,~nec ,".
             " ~sampel-palnet on table"
 ::
-:: ship list spaced, on db..table
+::  ship list spaced, on db..table
 ++  test-revoke-14
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -782,7 +781,7 @@
             "revoke adminread from ~zod , ~bus, ~nec ,".
             "~sampel-palnet on db..table"
 ::
-:: parent table
+::  parent table
 ++  test-revoke-15
   %+  expect-eq
     !>  :~  %:  revoke:ast  %revoke
@@ -803,7 +802,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "revoke adminread from parent on table"
 ::
-:: our table
+::  our table
 ++  test-revoke-16
   %+  expect-eq
     !>  :~  %:  revoke:ast    %revoke
@@ -824,7 +823,7 @@
     !>  %-  parse:parse(default-database 'db2')
             "revoke adminread from our on table"
 ::
-:: all revokees with path, all grant-objects
+::  all revokees with path, all grant-objects
 ++  test-revoke-17
   %+  expect-eq
     !>  :~  %:  revoke:ast    %revoke
@@ -880,6 +879,8 @@
                        duration=`[p=[%dr ~d4.h2] q=[~ [%da ~2024.11.11]]]
                        ==
      ==
+::
+::  REVOKE from our, a ship, parent, siblings and moons, each with a path
 ++  test-revoke-18
   %+  expect-eq
     !>  revoke-for-dr-da
@@ -889,7 +890,7 @@
             "on table, database db1, namespace db2.ns, /db3/dbo/table1/column1".
             " FoR ~d4.h2 STaRTING ~2024.11.11"
 ::
-:: all revokeees with path, all revoke-objects, FOR @dr @da
+::  all revokeees with path, all revoke-objects, FOR @dr @da
 ++  test-revoke-19
   %+  expect-eq
     !>  revoke-for-dr-da
@@ -899,8 +900,7 @@
             "on table, database db1, namespace db2.ns, /db3/dbo/table1/column1".
             " FoR ~d4.h2 ~2024.11.11"
 ::
-:: FOR @dr STARTING @da, FOR @dr @da, FOR @da TO @da,
-:: leading zeros and no leading zeros
+::  FOR @dr STARTING @da, FOR @dr @da, FOR @da TO @da, with and without zeros
 ++  test-revoke-da-00
   =/  mk
     |=  dur=sec-time:ast
@@ -926,25 +926,25 @@
             "revoke adminread from parent on database db ".
             "for ~2024.1.5 to ~2024.2.6"
 ::
-:: fail when database qualifier is not a term
+::  fail when database qualifier is not a term
 ++  test-fail-revoke-01
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db2')
           "revoke adminread from parent on Db.ns.table"
 ::
-:: fail when namespace qualifier is not a term
+::  fail when namespace qualifier is not a term
 ++  test-fail-revoke-02
   %-  expect-fail
   |.  %-  parse:parse(default-database 'db2')
           "revoke adminread from parent on db.Ns.table"
 ::
-:: fail when table name is not a term
+::  fail when table name is not a term
 ++  test-fail-revoke-03
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')
           "revoke adminread from parent on Table"
 ::
-:: fail when table name is qualified with ship
+::  fail when table name is qualified with ship
 ++  test-fail-revoke-04
   %-  expect-fail
   |.  %-  parse:parse(default-database 'other-db')

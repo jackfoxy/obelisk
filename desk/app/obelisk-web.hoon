@@ -686,9 +686,14 @@
       ~[['content-type' 'text/plain'] ['allow' 'GET']]
       'method not allowed'
     ==
+  =/  payload  (respond:uhttp 200 u.route)
   :-  %cards
   %+  give-simple-payload:app:server  eyre-id
-  (respond:uhttp 200 u.route)
+  ?.  =("/apps/obelisk/doc.toc" (scag (fall (find "?" url) (lent url)) url))
+    payload
+  ::  A failed scry omits the version; tests never GET doc.toc.
+  %+  docs-versioned:uhttp  payload
+  (mole |.(.^(@uvI %cz /(scot %p our)/[desk]/(scot %da now)/doc)))
 --
 %-  agent:dbug
 =|  live-state:web

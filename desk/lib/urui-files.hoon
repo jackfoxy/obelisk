@@ -19,7 +19,9 @@
   ::
   ::  %mime goes through the mark's own mime conversion on the file's
   ::  desk; %view is read-only, its text from the policy's `view` gate.
-  ?(%wain %cord %json %mime %view)
+  ::  %text reads a stored cord or wain alike, with no mark, and writes
+  ::  as %mime does: for a mark whose noun differs between desks.
+  ?(%wain %cord %json %mime %view %text)
 ::
 +$  location
   ::  Where a wire path lives in clay, and whether it may be written.
@@ -36,6 +38,11 @@
   ::  whose stored noun its codec cannot read, as read-only text.
   ::  `edit-snapshots` permits editing loaded copies of old text files;
   ::  save and delete still enforce the location's write permission.
+  ::  `markdown` answers the %markdown op with `render`, under a `limit`
+  ::  CPU bound (+render:urui-markdown); ~ refuses it as an unknown op.
+  ::  `admit` may refuse a file by its path and text: a load after it is
+  ::  read, a browser save before it is written.  Build the policy per
+  ::  request to let it close over app state.
   $:  root=path
       roots=(list root:urui)
       codecs=(list [mark=@tas =codec])
@@ -47,6 +54,8 @@
       locate=(unit $-([bowl:gall path] (each location failure)))
       view=(unit $-([@tas *] @t))
       edit-snapshots=?
+      markdown=(unit [limit=@dr render=$-(@t (unit @t))])
+      admit=(unit $-([rel=path text=@t] (unit failure)))
   ==
 ::
 +$  pending
@@ -66,6 +75,7 @@
       [%load rel=path =codec]
       [%save rel=path =codec text=@t base=(unit @t) overwrite=?]
       [%delete rel=path =codec base=(unit @t)]
+      [%markdown text=@t]
   ==
 ::
 +$  failure
@@ -84,13 +94,13 @@
 ::
 ++  stock-codecs
   ::  md is a wain on %base but a cord where %docs serves it, so it
-  ::  converts through the mark on the file's own desk.
+  ::  reads either way and saves through the mark on its own desk.
   ::
   ^-  (list [mark=@tas =codec])
   :~  [%txt %wain]
       [%csv %wain]
       [%tab %wain]
-      [%md %mime]
+      [%md %text]
       [%html %cord]
       [%svg %cord]
       [%json %json]
@@ -99,6 +109,10 @@
 ++  default-timeout  ~s10
 ::
 ++  default-max-bytes  1.048.576
+::
+++  markdown-limit
+  ::  Source bytes a Markdown preview renders; the client checks it too.
+  65.536
 ::
 ++  busy
   ^-  failure
@@ -115,6 +129,10 @@
 ++  read-only
   ^-  failure
   [%read-only 403 'file is read-only' | ~]
+::
+++  unknown-op
+  ^-  failure
+  [%bad-request 400 'unknown op' | ~]
 ::
 ::  +|  Public API
 ::
@@ -135,7 +153,7 @@
       (skip roots.store |=(item=root:urui ?=(^ (find ~[item] kept))))
     (weld kept fresh)
   :*  root  roots  stock-codecs  strict  &  default-timeout
-      default-max-bytes  ~  ~  ~  |
+      default-max-bytes  ~  ~  ~  |  ~  ~
   ==
 ::
 ++  handle
@@ -192,6 +210,8 @@
       (fail-with %internal 500 'clay load failed' p.held)
     ?~  p.held  (refuse eyre-id missing)
     =/  text=@t  text.u.p.held
+    =/  refusal=(unit failure)  (admits policy rel.op text)
+    ?^  refusal  (refuse eyre-id u.refusal)
     %+  reply  eyre-id
     =/  fields=(list [@t json])
       ~[['text' s+text] ['hash' s+(text-hash text)]]
@@ -199,6 +219,8 @@
     (ok-json fields)
   ::
       %save
+    =/  refusal=(unit failure)  (admits policy rel.op text.op)
+    ?^  refusal  [(refuse eyre-id u.refusal) current]
     %:  save
       policy  bowl  eyre-id  rel.op  codec.op
       text.op  base.op  overwrite.op  current
@@ -206,6 +228,19 @@
   ::
       %delete
     (remove policy bowl eyre-id rel.op codec.op base.op current)
+  ::
+      %markdown
+    ::  parse-request admits the op only with a renderer; a crash or a
+    ::  refusal answers this request alone
+    ?~  markdown.policy  [(refuse eyre-id unknown-op) current]
+    =/  limit=@dr  limit.u.markdown.policy
+    =/  made=(each (unit @t) tang)
+      ~>(%jinx.limit (mule |.((render.u.markdown.policy text.op))))
+    =/  html=(unit @t)  ?:(?=(%| -.made) ~ p.made)
+    :_  current
+    ?^  html  (reply eyre-id (ok-json ~[['html' s+u.html]]))
+    %+  refuse  eyre-id
+    (fail %unprocessable 422 'Markdown could not be rendered')
   ==
 ::
 ++  write
@@ -475,7 +510,7 @@
   =/  bad=failure  (fail %bad-request 400 'missing or ill-typed field')
   =/  invalid=failure  (fail %invalid-path 400 'invalid file path')
   =/  op=(unit @t)  (text-field fields 'op')
-  ?+  op  [%| (fail %bad-request 400 'unknown op')]
+  ?+  op  [%| unknown-op]
       [~ %browse]
     =/  scope=(unit (unit path))  (path-field policy fields 'scope')
     ?~  scope  [%| bad]
@@ -521,6 +556,15 @@
     =/  found=(unit codec)  (file-codec policy u.u.rel |)
     ?~  found  [%| invalid]
     [%& %delete u.u.rel u.found u.base]
+  ::
+      [~ %markdown]
+    ::  an app that renders no Markdown never offered the op
+    ?~  markdown.policy  [%| unknown-op]
+    =/  text=(unit @t)  (text-field fields 'text')
+    ?~  text  [%| bad]
+    ?:  (gth (met 3 u.text) markdown-limit)
+      [%| (fail %payload-too-large 413 'Markdown preview limit is 64 KiB')]
+    [%& %markdown u.text]
   ==
 ::
 ++  json-type
@@ -605,6 +649,13 @@
     (skim codecs.policy |=([name=@tas =codec] =(name mark)))
   ?~(found fallback.policy `codec.i.found)
 ::
+++  admits
+  ::  Why the policy's `admit` refuses `rel` holding `text`, or ~.
+  |=  [=policy rel=path text=@t]
+  ^-  (unit failure)
+  ?~  admit.policy  ~
+  (u.admit.policy rel text)
+::
 ++  resolve
   ::  Where the wire path `rel` lives in clay: the policy's `locate`, or
   ::  under `root` on our desk at now.
@@ -660,7 +711,7 @@
     %wain  [mark !>((storage-wain text))]
     %cord  [mark !>(text)]
     %json  [mark !>((need (de:json:html text)))]
-    %mime  [%mime !>(`mime`[/text/plain (as-octs:mimes:html text)])]
+    ?(%mime %text)  [%mime !>(`mime`[/text/plain (as-octs:mimes:html text)])]
     %view  ~|(%view-is-read-only !!)
   ==
 ::
@@ -677,6 +728,7 @@
       %wain  (of-wain:format ;;(wain stored))
       %cord  ;;(@t stored)
       %json  (en:json:html ;;(json stored))
+      %text  ?@(stored ;;(@t stored) (of-wain:format ;;(wain stored)))
     ==
   ?:(?=(%| -.decoded) ~ `p.decoded)
 ::
@@ -684,12 +736,13 @@
   ::  `text` as the cage clay will store at `location`, and the text it
   ::  will read back as; a tang when the mark refuses it.
   ::
-  ::  Only %mime scries: it converts through the mark on the file's own
-  ::  desk, so what it expects back is that mark's canonical text.
+  ::  Only %mime and %text scry: they convert through the mark on the
+  ::  file's own desk, so what they expect back is that mark's canonical
+  ::  text, which %text reads as a load would.
   |=  [=bowl:gall =location =codec text=@t]
   ^-  (each [=cage expect=@t] tang)
   =/  mark=@tas  (rear rel.location)
-  ?.  ?=(%mime codec)
+  ?.  ?=(?(%mime %text) codec)
     =/  encoded=(each cage tang)  (to-cage mark codec text)
     ?:  ?=(%| -.encoded)  [%| p.encoded]
     =/  back=(unit @t)  (from-stored codec q.q.p.encoded)
@@ -702,7 +755,8 @@
     ~|("no %{(trip mark)} mark on %{(trip desk)}" !!)
   =/  into=tube:clay  .^(tube:clay %cc (tube-path bowl desk %mime mark))
   =/  =vase  (into !>(`mime`[/text/plain (as-octs:mimes:html text)]))
-  [[mark vase] (mime-text bowl desk mark vase)]
+  =/  read=(unit @t)  ?:(?=(%text codec) (from-stored %text q.vase) ~)
+  [[mark vase] ?^(read u.read (mime-text bowl desk mark vase))]
 ::
 ++  storage-wain
   ::  Lines for a wain mark.  +to-wain drops the empty line after a

@@ -184,6 +184,7 @@
 ::
 ::  %eq tests
 ::
+::  IF predicates of = over literals and qualified columns
 ++  test-qual-if-predicate-eq
   %:  run-scalar-tests
     table-named-ctes
@@ -665,20 +666,10 @@
             [~.ud 1]
   ==
   ==
-::::
-::::  ::::::::::::::::::::
-::::  :::: THEN TESTS ::::
-::::  ::::::::::::::::::::
-::::
-::::  set up some costant context for tests
-::::
-::::  tests for all possible then return types
-::::  fail scenarios to test later:
-::::    - qualified column: no table with column
-::::    - unqualified column: no table with column
-::::    - scalar alias: no scalar with alias
-::::    - embedded scalar: no scalar with alias
-::::
+::
+::  THEN TESTS
+::
+::  IF THEN results of every kind, qualified columns
 ++  test-qual-if-then
   %:  run-scalar-tests
     table-named-ctes
@@ -698,20 +689,10 @@
             [~.ud 3]
   ==
   ==
-::::
-::::  ::::::::::::::::::::
-::::  :::: ELSE TESTS ::::
-::::  ::::::::::::::::::::
-::::
-::::  set up some costant context for tests
-::::
-::::  tests for all possible else return types
-::::  fail scenarios to test later:
-::::    - qualified column: no table with column
-::::    - unqualified column: no table with column
-::::    - scalar alias: no scalar with alias
-::::    - embedded scalar: no scalar with alias
-::::
+::
+::  ELSE TESTS
+::
+::  IF ELSE results of every kind, qualified columns
 ++  test-qual-if-else
   %:  run-scalar-tests
     table-named-ctes
@@ -1067,6 +1048,7 @@
   ==
   ==
 ::
+::  IF ELSE results of every kind, unqualified columns
 ++  test-unqual-if-else
   %:  run-scalar-tests
     table-named-ctes
@@ -1081,6 +1063,7 @@
   ==
   ==
 ::
+::  IF of scalars referenced by name
 ++  test-embedded-by-name-if
   %:  run-scalar-tests
     table-named-ctes
@@ -1099,6 +1082,8 @@
             [~.ud 3]
   ==
   ==
+::
+::  IF of embedded scalar nodes
 ++  test-embedded-by-node-if
   %:  run-scalar-tests
     table-named-ctes
@@ -1168,6 +1153,7 @@
   ==
   ==
 ::
+::  IF of CTE column values
 ++  test-embedded-by-cte-column-if
   %:  run-scalar-tests
     table-named-ctes
@@ -1187,6 +1173,7 @@
   ==
   ==
 ::
+::  rejects an unqualified column with no table
 ++  test-fail-no-table
   =/  empty-lookup
     ^-  qualifier-lookup
@@ -1204,6 +1191,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects an unqualified column with more than one table
 ++  test-fail-too-many-tables
   =/  multi-lookup
     ^-  qualifier-lookup
@@ -1221,6 +1209,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects THEN of an unknown scalar name
 ++  test-fail-if-then-missing-scalar-alias
   %+  expect-fail-message
     'scalar %missing not found'
@@ -1235,6 +1224,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ELSE of an unknown scalar name
 ++  test-fail-if-else-missing-scalar-alias
   %+  expect-fail-message
     'scalar %missing not found'
@@ -1249,6 +1239,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects THEN of an embedded unknown scalar name
 ++  test-fail-if-then-missing-embedded-scalar-alias
   %+  expect-fail-message
     'scalar %missing not found'
@@ -1263,6 +1254,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ELSE of an embedded unknown scalar name
 ++  test-fail-if-else-missing-embedded-scalar-alias
   %+  expect-fail-message
     'scalar %missing not found'

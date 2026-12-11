@@ -25,6 +25,7 @@
     columns  [[%public table 1 %id %ud] columns]
   ==
 ::
+::  schema DTO indexes 256 rows of tables, keys and columns
 ++  test-schema-index-scale-00
   =/  rows  (scale-schema-rows 256)
   =/  database=database-dto:web
@@ -52,6 +53,7 @@
     (expect !>(valid))
   ==
 ::
+::  schema DTO attaches a foreign key to its tables
 ++  test-schema-foreign-key-index-01
   =/  foreign-key=foreign-key-row:schema-lib
     :*  %public

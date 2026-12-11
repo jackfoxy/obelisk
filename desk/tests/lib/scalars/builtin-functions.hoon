@@ -2141,13 +2141,13 @@
     else=[~.sd --5]
   ==
 ::
-::
 ::  :::::::::::::::::::::::::::
 ::  :::: BUILTIN FNS TESTS ::::
 ::  :::::::::::::::::::::::::::
 ::
 ::  %abs tests
 ::
+::  ABS of literals and qualified columns
 ++  test-abs-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -2198,6 +2198,7 @@
   ==
   ==
 ::
+::  ABS of literals and unqualified columns
 ++  test-abs-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -2231,6 +2232,7 @@
 ::
 ::  %sign tests
 ::
+::  SIGN of literals and qualified columns
 ++  test-sign-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -2294,6 +2296,7 @@
     ==
   ==
 ::
+::  SIGN of literals and unqualified columns
 ++  test-sign-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -2333,6 +2336,7 @@
 ::
 ::  %sqrt tests
 ::
+::  SQRT of literals and qualified columns
 ++  test-sqrt-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -2406,6 +2410,7 @@
     ==
   ==
 ::
+::  SQRT of literals and unqualified columns
 ++  test-sqrt-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -2449,6 +2454,7 @@
 ::
 ::  %floor tests
 ::
+::  FLOOR of literals and qualified columns
 ++  test-floor-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -2518,6 +2524,7 @@
     ==
   ==
 ::
+::  FLOOR of literals and unqualified columns
 ++  test-floor-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -2560,6 +2567,7 @@
 ::
 ::  %ceiling tests
 ::
+::  CEILING of literals and qualified columns
 ++  test-ceiling-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -2629,6 +2637,7 @@
     ==
   ==
 ::
+::  CEILING of literals and unqualified columns
 ++  test-ceiling-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -2671,6 +2680,7 @@
 ::
 ::  %round tests
 ::
+::  ROUND of literals and qualified columns
 ++  test-round-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -2856,6 +2866,7 @@
     ==
   ==
 ::
+::  ROUND of literals and unqualified columns
 ++  test-round-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -2954,6 +2965,7 @@
 ::
 ::  constant tests
 ::
+::  E, PHI, PI and TAU constants
 ++  test-constants
   %:  run-scalar-tests
     table-named-ctes
@@ -2979,6 +2991,7 @@
 ::
 ::  %max tests
 ::
+::  MAX of literals and qualified columns
 ++  test-max-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -3092,6 +3105,7 @@
   ==
   ==
 ::
+::  MAX of literals and unqualified columns
 ++  test-max-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -3153,6 +3167,7 @@
 ::
 ::  %min tests
 ::
+::  MIN of literals and qualified columns
 ++  test-min-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -3266,6 +3281,7 @@
   ==
   ==
 ::
+::  MIN of literals and unqualified columns
 ++  test-min-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -3327,6 +3343,7 @@
 ::
 ::  %log tests
 ::
+::  LOG of literals and qualified columns
 ++  test-log-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -3432,6 +3449,7 @@
   ==
   ==
 ::
+::  LOG of literals and unqualified columns
 ++  test-log-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -3482,6 +3500,7 @@
   ==
   ==
 ::
+::  SIN of literals and qualified columns
 ++  test-sin-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -3579,6 +3598,7 @@
   ==
   ==
 ::
+::  SIN of literals and unqualified columns
 ++  test-sin-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -3629,6 +3649,7 @@
   ==
   ==
 ::
+::  COS of literals and qualified columns
 ++  test-cos-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -3726,6 +3747,7 @@
   ==
   ==
 ::
+::  COS of literals and unqualified columns
 ++  test-cos-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -3776,6 +3798,7 @@
   ==
   ==
 ::
+::  TAN of literals and qualified columns
 ++  test-tan-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -3865,6 +3888,7 @@
   ==
   ==
 ::
+::  TAN of literals and unqualified columns
 ++  test-tan-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -3915,6 +3939,7 @@
   ==
   ==
 ::
+::  ASIN of literals and qualified columns
 ++  test-asin-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -3996,6 +4021,7 @@
   ==
   ==
 ::
+::  ASIN of literals and unqualified columns
 ++  test-asin-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4042,6 +4068,7 @@
   ==
   ==
 ::
+::  ACOS of literals and qualified columns
 ++  test-acos-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4123,6 +4150,7 @@
   ==
   ==
 ::
+::  ACOS of literals and unqualified columns
 ++  test-acos-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4169,6 +4197,7 @@
   ==
   ==
 ::
+::  ATAN of literals and qualified columns
 ++  test-atan-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4258,6 +4287,7 @@
   ==
   ==
 ::
+::  ATAN of literals and unqualified columns
 ++  test-atan-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4310,6 +4340,7 @@
 ::
 ::  %atan2 tests
 ::
+::  ATAN2 of literals and qualified columns
 ++  test-atan2-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4434,6 +4465,7 @@
   ==
   ==
 ::
+::  ATAN2 of literals and unqualified columns
 ++  test-atan2-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4482,6 +4514,7 @@
   ==
   ==
 ::
+::  DEGREES of literals and qualified columns
 ++  test-degrees-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4627,6 +4660,7 @@
   ==
   ==
 ::
+::  DEGREES of literals and unqualified columns
 ++  test-degrees-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4753,6 +4787,7 @@
 ::
 ::  %getutcdate
 ::
+::  GETUTCDATE gives the bowl time
 ++  test-getutcdate
   %:  run-scalar-tests
     table-named-ctes
@@ -4770,6 +4805,7 @@
 ::
 ::  %year: only @da supported
 ::
+::  YEAR of literals and qualified columns
 ++  test-year-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4789,6 +4825,7 @@
     ==
   ==
 ::
+::  YEAR of literals and unqualified columns
 ++  test-year-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4806,6 +4843,7 @@
 ::
 ::  %month: only @da supported
 ::
+::  MONTH of literals and qualified columns
 ++  test-month-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4825,6 +4863,7 @@
     ==
   ==
 ::
+::  MONTH of literals and unqualified columns
 ++  test-month-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4842,6 +4881,7 @@
 ::
 ::  %day: @da yields day-of-month; @dr yields whole days in duration
 ::
+::  DAY of literals and qualified columns
 ++  test-day-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4869,6 +4909,7 @@
     ==
   ==
 ::
+::  DAY of literals and unqualified columns
 ++  test-day-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4890,6 +4931,7 @@
 ::
 ::  %hour: @da yields hour-of-day; @dr yields whole hours in duration
 ::
+::  HOUR of literals and qualified columns
 ++  test-hour-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4917,6 +4959,7 @@
     ==
   ==
 ::
+::  HOUR of literals and unqualified columns
 ++  test-hour-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4938,6 +4981,7 @@
 ::
 ::  %minute: @da yields minute-of-hour; @dr yields whole minutes in duration
 ::
+::  MINUTE of literals and qualified columns
 ++  test-minute-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -4965,6 +5009,7 @@
     ==
   ==
 ::
+::  MINUTE of literals and unqualified columns
 ++  test-minute-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -4986,6 +5031,7 @@
 ::
 ::  %second: @da yields second-of-minute; @dr yields whole seconds in duration
 ::
+::  SECOND of literals and qualified columns
 ++  test-second-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5013,6 +5059,7 @@
     ==
   ==
 ::
+::  SECOND of literals and unqualified columns
 ++  test-second-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5035,6 +5082,7 @@
 ::  %add-time: expr=@da|@dr, duration=@dr
 ::  covers all 4 (lit/col × lit/col) combos for both @da+@dr and @dr+@dr
 ::
+::  ADD-TIME of literals and qualified columns
 ++  test-add-time-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5078,6 +5126,7 @@
     ==
   ==
 ::
+::  ADD-TIME of literals and unqualified columns
 ++  test-add-time-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5117,6 +5166,7 @@
 ::  covers all 4 (lit/col × lit/col) combos for both @da-@dr and @dr-@dr
 ::  note: col@dr-col@dr uses col2=~d1 for both sides, yielding zero duration
 ::
+::  SUBTRACT-TIME of literals and qualified columns
 ++  test-subtract-time-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5167,6 +5217,7 @@
 ::  %concat tests
 ::  col1='hello', col2='world', col5=@ud 3 (unused here)
 ::
+::  CONCAT of literals and qualified columns
 ++  test-concat-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5198,6 +5249,7 @@
   ==
   ==
 ::
+::  CONCAT of literals and unqualified columns
 ++  test-concat-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5225,6 +5277,7 @@
 ::  LEFT(str, n) returns the left n characters
 ::  col1='hello' col5=@ud 3
 ::
+::  LEFT of literals and qualified columns
 ++  test-left-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5252,6 +5305,7 @@
   ==
   ==
 ::
+::  LEFT of literals and unqualified columns
 ++  test-left-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5279,6 +5333,7 @@
 ::  LEN(str) returns number of characters as @ud
 ::  col1='hello' (len 5)
 ::
+::  LEN of literals and qualified columns
 ++  test-len-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5302,6 +5357,7 @@
   ==
   ==
 ::
+::  LEN of literals and unqualified columns
 ++  test-len-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5321,6 +5377,7 @@
 ::  LOWER(str) converts uppercase to lowercase
 ::  col4='HELLO'
 ::
+::  LOWER of literals and qualified columns
 ++  test-lower-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5344,6 +5401,7 @@
   ==
   ==
 ::
+::  LOWER of literals and unqualified columns
 ++  test-lower-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5365,6 +5423,7 @@
 ::  str-qual: col1='hello', col3='  hello  '
 ::  str-trim: col1='xxhelloxx', col2='x'
 ::
+::  LTRIM of literals and qualified columns
 ++  test-ltrim-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5392,6 +5451,7 @@
   ==
   ==
 ::
+::  LTRIM with trim characters from qualified columns
 ++  test-ltrim-qual-pattern-col
   %:  run-scalar-tests
     table-named-ctes
@@ -5415,6 +5475,7 @@
   ==
   ==
 ::
+::  LTRIM of literals and unqualified columns
 ++  test-ltrim-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5434,6 +5495,7 @@
   ==
   ==
 ::
+::  LTRIM with trim characters from unqualified columns
 ++  test-ltrim-unqual-pattern-col
   %:  run-scalar-tests
     table-named-ctes
@@ -5457,11 +5519,11 @@
   ==
   ==
 ::
-::
 ::  %patindex tests
 ::  PATINDEX(str, pattern) returns 1-based position, 0 if not found
 ::  col1='hello', col2='world'
 ::
+::  PATINDEX of literals and qualified columns
 ++  test-patindex-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5493,6 +5555,7 @@
   ==
   ==
 ::
+::  PATINDEX of literals and unqualified columns
 ++  test-patindex-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5520,6 +5583,7 @@
 ::  default wraps in '[' ']'; optional pair (unit [datum datum]) = open + close
 ::  col1='hello'
 ::
+::  QUOTESTRING of literals and qualified columns
 ++  test-quotestring-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5555,6 +5619,7 @@
   ==
   ==
 ::
+::  QUOTESTRING of literals and unqualified columns
 ++  test-quotestring-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5582,6 +5647,7 @@
 ::  REPLACE(str, pattern, replacement) replaces all occurrences
 ::  col1='hello', col2='world'
 ::
+::  REPLACE of literals and qualified columns
 ++  test-replace-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5610,6 +5676,7 @@
   ==
   ==
 ::
+::  REPLACE of literals and unqualified columns
 ++  test-replace-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5637,6 +5704,7 @@
 ::  REPLICATE(str, n) repeats str n times
 ::  col1='hello', col5=@ud 3
 ::
+::  REPLICATE of literals and qualified columns
 ++  test-replicate-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5672,6 +5740,7 @@
   ==
   ==
 ::
+::  REPLICATE of literals and unqualified columns
 ++  test-replicate-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5699,6 +5768,7 @@
 ::  REVERSE(str) returns string in reverse order
 ::  col1='hello'
 ::
+::  REVERSE of literals and qualified columns
 ++  test-reverse-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5722,6 +5792,7 @@
   ==
   ==
 ::
+::  REVERSE of literals and unqualified columns
 ++  test-reverse-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5741,6 +5812,7 @@
 ::  RIGHT(str, n) returns the right n characters
 ::  col1='hello', col5=@ud 3
 ::
+::  RIGHT of literals and qualified columns
 ++  test-right-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5768,6 +5840,7 @@
   ==
   ==
 ::
+::  RIGHT of literals and unqualified columns
 ++  test-right-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5791,10 +5864,10 @@
   ==
   ==
 ::
-::
 ::  %rtrim tests
 ::  mirror of ltrim: removes trailing occurrences
 ::
+::  RTRIM of literals and qualified columns
 ++  test-rtrim-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5822,6 +5895,7 @@
   ==
   ==
 ::
+::  RTRIM with trim characters from qualified columns
 ++  test-rtrim-qual-pattern-col
   %:  run-scalar-tests
     table-named-ctes
@@ -5845,6 +5919,7 @@
   ==
   ==
 ::
+::  RTRIM of literals and unqualified columns
 ++  test-rtrim-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5864,6 +5939,7 @@
   ==
   ==
 ::
+::  RTRIM with trim characters from unqualified columns
 ++  test-rtrim-unqual-pattern-col
   %:  run-scalar-tests
     table-named-ctes
@@ -5892,6 +5968,7 @@
 ::  @ud 42 → '42', @sd --42 → '--42', @sd -42 → '-42'
 ::  @rd .~42.42 → '.~42.42', @rd .~-24.24 → '.~-24.24'
 ::
+::  STRING of literals and qualified columns
 ++  test-string-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -5943,6 +6020,7 @@
   ==
   ==
 ::
+::  STRING of literals and unqualified columns
 ++  test-string-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -5978,6 +6056,7 @@
 ::  STRING-CONCAT(args..., delimiter): joins args with delimiter between each
 ::  col1='hello', col2='world', col5=@ud 3 (unused)
 ::
+::  STRING-CONCAT of literals and qualified columns
 ++  test-string-concat-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -6009,6 +6088,7 @@
   ==
   ==
 ::
+::  STRING-CONCAT of literals and unqualified columns
 ++  test-string-concat-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -6033,10 +6113,11 @@
   ==
 ::
 ::  %stuff tests
-::  STUFF(str, start, length, replace): 
+::  STUFF(str, start, length, replace):
 ::      deletes length chars at start, inserts replace
 ::  col1='hello', col2='world', col5=@ud 3
 ::
+::  STUFF of literals and qualified columns
 ++  test-stuff-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -6069,6 +6150,7 @@
   ==
   ==
 ::
+::  STUFF of literals and unqualified columns
 ++  test-stuff-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -6092,6 +6174,7 @@
 ::  SUBSTRING(str, start, [length]): 1-based index
 ::  col1='hello', col5=@ud 3
 ::
+::  SUBSTRING of literals and qualified columns
 ++  test-substring-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -6123,6 +6206,7 @@
   ==
   ==
 ::
+::  SUBSTRING of literals and unqualified columns
 ++  test-substring-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -6147,9 +6231,10 @@
   ==
 ::
 ::  %trim tests
-::  TRIM removes leading and trailing whitespace (default) 
+::  TRIM removes leading and trailing whitespace (default)
 ::       or pattern chars (2-param)
 ::
+::  TRIM of literals and qualified columns
 ++  test-trim-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -6177,6 +6262,7 @@
   ==
   ==
 ::
+::  TRIM with trim characters from qualified columns
 ++  test-trim-qual-pattern-col
   %:  run-scalar-tests
     table-named-ctes
@@ -6200,6 +6286,7 @@
   ==
   ==
 ::
+::  TRIM of literals and unqualified columns
 ++  test-trim-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -6219,6 +6306,7 @@
   ==
   ==
 ::
+::  TRIM with trim characters from unqualified columns
 ++  test-trim-unqual-pattern-col
   %:  run-scalar-tests
     table-named-ctes
@@ -6246,6 +6334,7 @@
 ::  UPPER(str) converts lowercase to uppercase
 ::  col1='hello', col4='HELLO'
 ::
+::  UPPER of literals and qualified columns
 ++  test-upper-qual
   %:  run-scalar-tests
     table-named-ctes
@@ -6269,6 +6358,7 @@
   ==
   ==
 ::
+::  UPPER of literals and unqualified columns
 ++  test-upper-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -6284,6 +6374,7 @@
   ==
   ==
 ::
+::  SUBTRACT-TIME of literals and unqualified columns
 ++  test-subtract-time-unqual
   %:  run-scalar-tests
     table-named-ctes
@@ -6319,6 +6410,7 @@
     ==
   ==
 ::
+::  builtin functions of scalars referenced by name
 ++  test-embedded-by-name-builtin-functions
   %:  run-scalar-tests
     table-named-ctes
@@ -6351,6 +6443,7 @@
   ==
   ==
 ::
+::  builtin functions of embedded scalar nodes
 ++  test-embedded-by-node-builtin-functions
   %:  run-scalar-tests
     table-named-ctes
@@ -6383,6 +6476,7 @@
   ==
   ==
 ::
+::  builtin functions of CTE column values
 ++  test-embedded-by-cte-column-builtin-functions
   %:  run-scalar-tests
     table-named-ctes
@@ -6415,6 +6509,7 @@
   ==
   ==
 ::
+::  date and time functions of scalars referenced by name
 ++  test-embedded-by-name-builtin-functions-02
   %:  run-scalar-tests
     table-named-ctes
@@ -6477,6 +6572,7 @@
   ==
   ==
 ::
+::  FLOOR, CEILING, ROUND and others of embedded scalar nodes
 ++  test-embedded-by-node-builtin-functions-02
   %:  run-scalar-tests
     table-named-ctes
@@ -6536,6 +6632,7 @@
   ==
   ==
 ::
+::  date, time and numeric functions of CTE column values
 ++  test-embedded-by-cte-column-builtin-functions-02
   %:  run-scalar-tests
     table-named-ctes
@@ -6579,6 +6676,7 @@
 ::
 ::  end-to-end SELECT selected-scalar queries
 ::
+::  SCALARS ABS selected without FROM
 ++  test-select-scalar-01
   =|  run=@ud
   %-  exec-0-1
@@ -6597,6 +6695,7 @@
               ==
       ==
 ::
+::  SCALARS ABS selected with an alias, without FROM
 ++  test-select-scalar-02
   =|  run=@ud
   %-  exec-0-1
@@ -6615,6 +6714,7 @@
               ==
       ==
 ::
+::  SCALARS ABS selected from a table
 ++  test-select-scalar-03
   =|  run=@ud
   %-  exec-2-1
@@ -6638,6 +6738,7 @@
               ==
       ==
 ::
+::  aliased SCALARS selection in a CTE is a CTE column
 ++  test-select-scalar-04
   =|  run=@ud
   %-  exec-0-1
@@ -6666,6 +6767,7 @@
 ::
 ::  time function type errors
 ::
+::  rejects YEAR of a type other than @da
 ++  test-fail-year-unsupported-type
   %+  expect-fail-message
     '~.ud not a supported type for %year, need @da'
@@ -6680,6 +6782,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects MONTH of a type other than @da
 ++  test-fail-month-unsupported-type
   %+  expect-fail-message
     '~.ud not a supported type for %month, need @da'
@@ -6694,6 +6797,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects DAY of a type other than @da or @dr
 ++  test-fail-day-unsupported-type
   %+  expect-fail-message
     '~.ud not a supported type for %day, need @da or @dr'
@@ -6708,6 +6812,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects HOUR of a type other than @da or @dr
 ++  test-fail-hour-unsupported-type
   %+  expect-fail-message
     '~.ud not a supported type for %hour, need @da or @dr'
@@ -6722,6 +6827,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects MINUTE of a type other than @da or @dr
 ++  test-fail-minute-unsupported-type
   %+  expect-fail-message
     '~.ud not a supported type for %minute, need @da or @dr'
@@ -6736,6 +6842,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SECOND of a type other than @da or @dr
 ++  test-fail-second-unsupported-type
   %+  expect-fail-message
     '~.ud not a supported type for %second, need @da or @dr'
@@ -6750,6 +6857,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ADD-TIME of a non-date time
 ++  test-fail-add-time-bad-time-expression
   %+  expect-fail-message
     '~.ud not a supported type for %add-time time-expression, need @da or @dr'
@@ -6764,6 +6872,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ADD-TIME of a non-@dr duration
 ++  test-fail-add-time-bad-duration
   %+  expect-fail-message
     '~.ud not a supported type for %add-time duration, need @dr'
@@ -6778,6 +6887,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SUBTRACT-TIME of a non-date time
 ++  test-fail-subtract-time-bad-time-expression
   %+  expect-fail-message
     %-  crip
@@ -6795,6 +6905,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SUBTRACT-TIME of a non-@dr duration
 ++  test-fail-subtract-time-bad-duration
   %+  expect-fail-message
     '~.ud not a supported type for %subtract-time duration, need @dr'
@@ -6811,6 +6922,7 @@
 ::
 ::  unsupported number system tests (one per function, using @t literal)
 ::
+::  rejects ABS of an unsupported number system
 ++  test-fail-abs-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %abs, ".
@@ -6827,6 +6939,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of an unsupported number system
 ++  test-fail-log-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %log, ".
@@ -6843,6 +6956,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects MAX of conflicting number systems
 ++  test-fail-max-ns-conflict
   %+  expect-fail-message
     'max: type conflict: ~.rd vs ~.t'
@@ -6857,6 +6971,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects MAX of an unsupported number system
 ++  test-fail-max-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %max, ".
@@ -6873,6 +6988,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects MIN of conflicting number systems
 ++  test-fail-min-ns-conflict
   %+  expect-fail-message
     'min: type conflict: ~.rd vs ~.t'
@@ -6887,6 +7003,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects MIN of an unsupported number system
 ++  test-fail-min-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %min, ".
@@ -6903,6 +7020,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects DEGREES of an unsupported number system
 ++  test-fail-degrees-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %degrees, ".
@@ -6919,6 +7037,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SIN of an unsupported number system
 ++  test-fail-sin-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %sin, ".
@@ -6935,6 +7054,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects COS of an unsupported number system
 ++  test-fail-cos-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %cos, ".
@@ -6951,6 +7071,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects TAN of an unsupported number system
 ++  test-fail-tan-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %tan, ".
@@ -6967,6 +7088,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ASIN of an unsupported number system
 ++  test-fail-asin-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %asin, ".
@@ -6983,6 +7105,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ACOS of an unsupported number system
 ++  test-fail-acos-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %acos, ".
@@ -6999,6 +7122,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ATAN of an unsupported number system
 ++  test-fail-atan-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %atan, ".
@@ -7015,6 +7139,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ATAN2 of an unsupported number system
 ++  test-fail-atan2-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %atan2, ".
@@ -7031,6 +7156,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects FLOOR of an unsupported number system
 ++  test-fail-floor-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %floor, ".
@@ -7047,6 +7173,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects CEILING of an unsupported number system
 ++  test-fail-ceiling-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %ceiling, ".
@@ -7063,6 +7190,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ROUND of an unsupported number system
 ++  test-fail-round-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %round, ".
@@ -7079,6 +7207,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects ROUND with an @t length
 ++  test-fail-round-bad-length-type
   %+  expect-fail-message
     'round: length must be a signed or unsigned integer, got ~.t'
@@ -7093,6 +7222,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SIGN of an unsupported number system
 ++  test-fail-sign-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %sign, ".
@@ -7109,6 +7239,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SQRT of an unsupported number system
 ++  test-fail-sqrt-unsupported-ns
   %+  expect-fail-message
     %-  crip  "~.t not a supported number system for %sqrt, ".
@@ -7127,6 +7258,7 @@
 ::
 ::  log special cases
 ::
+::  rejects LOG of a zero @rd literal when prepared
 ++  test-fail-log-zero-rd-prepare
   %+  expect-fail-message
     'log(0) is not a number'
@@ -7141,6 +7273,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a zero @rd column when applied
 ++  test-fail-log-zero-rd-runtime
   =/  fn
     %:  prepare-scalar
@@ -7157,6 +7290,7 @@
     'log(0) is not a number'
     |.  (apply-scalar sqrt-qual-table-row +.fn)
 ::
+::  rejects LOG of a zero @sd literal when prepared
 ++  test-fail-log-zero-sd-prepare
   %+  expect-fail-message
     'log(0) is not a number'
@@ -7171,6 +7305,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a zero @sd column when applied
 ++  test-fail-log-zero-sd-runtime
   =/  fn
     %:  prepare-scalar
@@ -7187,6 +7322,7 @@
     'log(0) is not a number'
     |.  (apply-scalar sqrt-qual-table-row +.fn)
 ::
+::  rejects LOG of a zero @ud literal when prepared
 ++  test-fail-log-zero-ud-prepare
   %+  expect-fail-message
     'log(0) is not a number'
@@ -7201,6 +7337,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a zero @ud column when applied
 ++  test-fail-log-zero-ud-runtime
   =/  fn
     %:  prepare-scalar
@@ -7217,6 +7354,7 @@
     'log(0) is not a number'
     |.  (apply-scalar sqrt-qual-table-row +.fn)
 ::
+::  rejects LOG of a negative @rd literal when prepared
 ++  test-fail-log-negative-rd-prepare
   %+  expect-fail-message
     'log(.~-1) is not a number'
@@ -7231,6 +7369,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a negative @rd column when applied
 ++  test-fail-log-negative-rd-runtime
   =/  fn
     %:  prepare-scalar
@@ -7247,6 +7386,7 @@
     'log(.~-1) is not a number'
     |.  (apply-scalar fail-qual-table-row +.fn)
 ::
+::  rejects LOG of a negative @sd literal when prepared
 ++  test-fail-log-negative-sd-prepare
   %+  expect-fail-message
     'log(-4) is not a number'
@@ -7261,6 +7401,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects LOG of a negative @sd column when applied
 ++  test-fail-log-negative-sd-runtime
   =/  fn
     %:  prepare-scalar
@@ -7279,6 +7420,7 @@
 ::
 ::  sqrt special cases
 ::
+::  rejects SQRT of a negative @rd literal when prepared
 ++  test-fail-sqrt-negative-rd-prepare
   %+  expect-fail-message
     'sqrt(.~-1) is not a number'
@@ -7293,6 +7435,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SQRT of a negative @rd column when applied
 ++  test-fail-sqrt-negative-rd-runtime
   =/  fn
     %:  prepare-scalar
@@ -7309,6 +7452,7 @@
     'sqrt(.~-1) is not a number'
     |.  (apply-scalar fail-qual-table-row +.fn)
 ::
+::  rejects SQRT of a negative @sd literal when prepared
 ++  test-fail-sqrt-negative-sd-prepare
   %+  expect-fail-message
     'sqrt(-4) is not a number'
@@ -7323,6 +7467,7 @@
               eny:(bowl [0 ~2026.4.21])
               ==
 ::
+::  rejects SQRT of a negative @sd column when applied
 ++  test-fail-sqrt-negative-sd-runtime
   =/  fn
     %:  prepare-scalar
@@ -7413,6 +7558,7 @@
 ::
 ::  rand from a single table, 10 rows
 ::
+::  RAND over 10 rows of one table
 ++  test-rand-single-table
   =|  run=@ud
   %-  exec-rand-0-1
@@ -7448,6 +7594,7 @@
 ::
 ::  rand from a natural join, 10 rows
 ::
+::  RAND over 10 rows of a natural join
 ++  test-rand-natural-join
   =|  run=@ud
   %-  exec-rand-0-1
@@ -7588,6 +7735,7 @@
                           [%col2 2]
                           ==
 ::
+::  RAND fails at runtime when @ud high is not greater than low
 ++  test-fail-rand-ud-runtime
   =/  fn
     %:  prepare-scalar
@@ -7620,6 +7768,7 @@
                           [%col2 --2]
                           ==
 ::
+::  RAND fails at runtime when @sd high is not greater than low
 ++  test-fail-rand-sd-runtime
   =/  fn
     %:  prepare-scalar
@@ -7652,6 +7801,7 @@
                           [%col2 .~2]
                           ==
 ::
+::  RAND fails at runtime when @rd high is not greater than low
 ++  test-fail-rand-rd-runtime
   =/  fn
     %:  prepare-scalar

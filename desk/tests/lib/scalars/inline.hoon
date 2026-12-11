@@ -70,6 +70,7 @@
               ==
       ==
 ::
+::  an aliased inline scalar takes its alias, lower case
 ++  test-inline-select-alias
   =|  run=@ud
   %-  exec-0-1
@@ -85,6 +86,7 @@
               ==
       ==
 ::
+::  inline function of a SCALARS name
 ++  test-inline-select-with-scalars
   =|  run=@ud
   %-  exec-0-1
@@ -101,6 +103,7 @@
               ==
       ==
 ::
+::  nested inline functions
 ++  test-inline-select-nested
   =|  run=@ud
   %-  exec-0-1
@@ -116,6 +119,7 @@
               ==
       ==
 ::
+::  arithmetic on an inline function result
 ++  test-inline-select-fn-arithmetic
   =|  run=@ud
   %-  exec-0-1
@@ -131,6 +135,7 @@
               ==
       ==
 ::
+::  arithmetic on an inline IF result
 ++  test-inline-select-if-arithmetic
   =|  run=@ud
   %-  exec-0-1
@@ -146,6 +151,7 @@
               ==
       ==
 ::
+::  a bare constant name without parentheses in arithmetic
 ++  test-inline-select-bare-constant
   =|  run=@ud
   %-  exec-0-1
@@ -162,8 +168,7 @@
               ==
       ==
 ::
-::  in arithmetic a column named like a constant takes precedence; with
-::  no such column the constant applies
+::  in arithmetic a column named like a constant wins over the constant
 ++  test-inline-column-named-constant
   =|  run=@ud
   %-  exec-0-1
@@ -227,6 +232,7 @@
       ~[[%scalar-0 %ud 1 10] [%scalar-1 %sd -5 -2]]
       ==
 ::
+::  RAND inline in SELECT with columns
 ++  test-inline-select-col-rand
   =|  run=@ud
   %-  exec-rand-0-1
@@ -240,6 +246,7 @@
       ~[[%scalar-1 %ud 1 10]]
       ==
 ::
+::  RAND inline in WHERE
 ++  test-inline-where-rand
   =|  run=@ud
   %-  exec-0-1
@@ -259,6 +266,7 @@
               ==
       ==
 ::
+::  inline arithmetic in WHERE without whitespace
 ++  test-inline-where-no-whitespace
   =|  run=@ud
   %-  exec-0-1
@@ -274,6 +282,7 @@
               ==
       ==
 ::
+::  inline scalars on both sides of WHERE and in SELECT
 ++  test-inline-where-both-sides
   =|  run=@ud
   %-  exec-0-1
@@ -291,6 +300,7 @@
               ==
       ==
 ::
+::  inline scalars in parenthesized OR within AND
 ++  test-inline-where-grouping
   =|  run=@ud
   %-  exec-0-1
@@ -308,6 +318,7 @@
               ==
       ==
 ::
+::  inline scalar on the left of IN
 ++  test-inline-where-in
   =|  run=@ud
   %-  exec-0-1
@@ -323,6 +334,7 @@
               ==
       ==
 ::
+::  inline scalars as BETWEEN bounds
 ++  test-inline-where-between
   =|  run=@ud
   %-  exec-0-1
@@ -340,6 +352,7 @@
               ==
       ==
 ::
+::  inline scalar after NOT
 ++  test-inline-where-not
   =|  run=@ud
   %-  exec-0-1
@@ -355,6 +368,7 @@
               ==
       ==
 ::
+::  IF of an inline function in WHERE
 ++  test-inline-where-nested-if
   =|  run=@ud
   %-  exec-0-1
@@ -373,6 +387,7 @@
               ==
       ==
 ::
+::  inline function of a SCALARS name in WHERE
 ++  test-inline-where-references-scalar
   =|  run=@ud
   %-  exec-0-1
@@ -390,6 +405,7 @@
               ==
       ==
 ::
+::  inline function inside a SCALARS IF
 ++  test-inline-in-scalars-if
   =|  run=@ud
   %-  exec-0-1
@@ -411,6 +427,7 @@
               ==
       ==
 ::
+::  inline function inside a SCALARS CASE
 ++  test-inline-in-scalars-case
   =|  run=@ud
   %-  exec-0-1
@@ -453,6 +470,7 @@
               ==
       ==
 ::
+::  inline scalars in WHERE and SELECT of a join
 ++  test-inline-join
   =|  run=@ud
   %-  exec-0-1
@@ -479,6 +497,7 @@
               ==
       ==
 ::
+::  inline scalars in UPDATE SET and WHERE
 ++  test-inline-update
   =|  run=@ud
   %-  exec-0-2
@@ -518,6 +537,7 @@
               ==
       ==
 ::
+::  inline scalar in DELETE WHERE
 ++  test-inline-delete
   =|  run=@ud
   %-  exec-0-1
@@ -567,6 +587,7 @@
 ::  generated: each function in SELECT with literal arguments, in SELECT
 ::  with column arguments and in WHERE with column arguments
 ::
+::  ABS inline in SELECT without FROM
 ++  test-inline-select-abs
   =|  run=@ud
   %-  exec-0-1
@@ -588,6 +609,7 @@
               ==
       ==
 ::
+::  ABS of a column inline in SELECT
 ++  test-inline-select-col-abs
   =|  run=@ud
   %-  exec-0-1
@@ -614,6 +636,7 @@
               ==
       ==
 ::
+::  ABS inline in WHERE
 ++  test-inline-where-abs
   =|  run=@ud
   %-  exec-0-1
@@ -638,6 +661,7 @@
               ==
       ==
 ::
+::  SIGN inline in SELECT without FROM
 ++  test-inline-select-sign
   =|  run=@ud
   %-  exec-0-1
@@ -659,6 +683,7 @@
               ==
       ==
 ::
+::  SIGN of a column inline in SELECT
 ++  test-inline-select-col-sign
   =|  run=@ud
   %-  exec-0-1
@@ -685,6 +710,7 @@
               ==
       ==
 ::
+::  SIGN inline in WHERE
 ++  test-inline-where-sign
   =|  run=@ud
   %-  exec-0-1
@@ -709,6 +735,7 @@
               ==
       ==
 ::
+::  SQRT inline in SELECT without FROM
 ++  test-inline-select-sqrt
   =|  run=@ud
   %-  exec-0-1
@@ -730,6 +757,7 @@
               ==
       ==
 ::
+::  SQRT of a column inline in SELECT
 ++  test-inline-select-col-sqrt
   =|  run=@ud
   %-  exec-0-1
@@ -756,6 +784,7 @@
               ==
       ==
 ::
+::  SQRT inline in WHERE
 ++  test-inline-where-sqrt
   =|  run=@ud
   %-  exec-0-1
@@ -780,6 +809,7 @@
               ==
       ==
 ::
+::  FLOOR inline in SELECT without FROM
 ++  test-inline-select-floor
   =|  run=@ud
   %-  exec-0-1
@@ -801,6 +831,7 @@
               ==
       ==
 ::
+::  FLOOR of a column inline in SELECT
 ++  test-inline-select-col-floor
   =|  run=@ud
   %-  exec-0-1
@@ -827,6 +858,7 @@
               ==
       ==
 ::
+::  FLOOR inline in WHERE
 ++  test-inline-where-floor
   =|  run=@ud
   %-  exec-0-1
@@ -851,6 +883,7 @@
               ==
       ==
 ::
+::  CEILING inline in SELECT without FROM
 ++  test-inline-select-ceiling
   =|  run=@ud
   %-  exec-0-1
@@ -872,6 +905,7 @@
               ==
       ==
 ::
+::  CEILING of a column inline in SELECT
 ++  test-inline-select-col-ceiling
   =|  run=@ud
   %-  exec-0-1
@@ -898,6 +932,7 @@
               ==
       ==
 ::
+::  CEILING inline in WHERE
 ++  test-inline-where-ceiling
   =|  run=@ud
   %-  exec-0-1
@@ -922,6 +957,7 @@
               ==
       ==
 ::
+::  ROUND inline in SELECT without FROM
 ++  test-inline-select-round
   =|  run=@ud
   %-  exec-0-1
@@ -943,6 +979,7 @@
               ==
       ==
 ::
+::  ROUND of a column inline in SELECT
 ++  test-inline-select-col-round
   =|  run=@ud
   %-  exec-0-1
@@ -969,6 +1006,7 @@
               ==
       ==
 ::
+::  ROUND inline in WHERE
 ++  test-inline-where-round
   =|  run=@ud
   %-  exec-0-1
@@ -993,6 +1031,7 @@
               ==
       ==
 ::
+::  MAX inline in SELECT without FROM
 ++  test-inline-select-max
   =|  run=@ud
   %-  exec-0-1
@@ -1014,6 +1053,7 @@
               ==
       ==
 ::
+::  MAX of a column inline in SELECT
 ++  test-inline-select-col-max
   =|  run=@ud
   %-  exec-0-1
@@ -1040,6 +1080,7 @@
               ==
       ==
 ::
+::  MAX inline in WHERE
 ++  test-inline-where-max
   =|  run=@ud
   %-  exec-0-1
@@ -1064,6 +1105,7 @@
               ==
       ==
 ::
+::  MIN inline in SELECT without FROM
 ++  test-inline-select-min
   =|  run=@ud
   %-  exec-0-1
@@ -1085,6 +1127,7 @@
               ==
       ==
 ::
+::  MIN of a column inline in SELECT
 ++  test-inline-select-col-min
   =|  run=@ud
   %-  exec-0-1
@@ -1111,6 +1154,7 @@
               ==
       ==
 ::
+::  MIN inline in WHERE
 ++  test-inline-where-min
   =|  run=@ud
   %-  exec-0-1
@@ -1135,6 +1179,7 @@
               ==
       ==
 ::
+::  LOG inline in SELECT without FROM
 ++  test-inline-select-log
   =|  run=@ud
   %-  exec-0-1
@@ -1156,6 +1201,7 @@
               ==
       ==
 ::
+::  LOG of a column inline in SELECT
 ++  test-inline-select-col-log
   =|  run=@ud
   %-  exec-0-1
@@ -1182,6 +1228,7 @@
               ==
       ==
 ::
+::  LOG inline in WHERE
 ++  test-inline-where-log
   =|  run=@ud
   %-  exec-0-1
@@ -1206,6 +1253,7 @@
               ==
       ==
 ::
+::  SIN inline in SELECT without FROM
 ++  test-inline-select-sin
   =|  run=@ud
   %-  exec-0-1
@@ -1227,6 +1275,7 @@
               ==
       ==
 ::
+::  SIN of a column inline in SELECT
 ++  test-inline-select-col-sin
   =|  run=@ud
   %-  exec-0-1
@@ -1253,6 +1302,7 @@
               ==
       ==
 ::
+::  SIN inline in WHERE
 ++  test-inline-where-sin
   =|  run=@ud
   %-  exec-0-1
@@ -1277,6 +1327,7 @@
               ==
       ==
 ::
+::  COS inline in SELECT without FROM
 ++  test-inline-select-cos
   =|  run=@ud
   %-  exec-0-1
@@ -1298,6 +1349,7 @@
               ==
       ==
 ::
+::  COS of a column inline in SELECT
 ++  test-inline-select-col-cos
   =|  run=@ud
   %-  exec-0-1
@@ -1324,6 +1376,7 @@
               ==
       ==
 ::
+::  COS inline in WHERE
 ++  test-inline-where-cos
   =|  run=@ud
   %-  exec-0-1
@@ -1348,6 +1401,7 @@
               ==
       ==
 ::
+::  TAN inline in SELECT without FROM
 ++  test-inline-select-tan
   =|  run=@ud
   %-  exec-0-1
@@ -1369,6 +1423,7 @@
               ==
       ==
 ::
+::  TAN of a column inline in SELECT
 ++  test-inline-select-col-tan
   =|  run=@ud
   %-  exec-0-1
@@ -1395,6 +1450,7 @@
               ==
       ==
 ::
+::  TAN inline in WHERE
 ++  test-inline-where-tan
   =|  run=@ud
   %-  exec-0-1
@@ -1419,6 +1475,7 @@
               ==
       ==
 ::
+::  ASIN inline in SELECT without FROM
 ++  test-inline-select-asin
   =|  run=@ud
   %-  exec-0-1
@@ -1440,6 +1497,7 @@
               ==
       ==
 ::
+::  ASIN of a column inline in SELECT
 ++  test-inline-select-col-asin
   =|  run=@ud
   %-  exec-0-1
@@ -1466,6 +1524,7 @@
               ==
       ==
 ::
+::  ASIN inline in WHERE
 ++  test-inline-where-asin
   =|  run=@ud
   %-  exec-0-1
@@ -1490,6 +1549,7 @@
               ==
       ==
 ::
+::  ACOS inline in SELECT without FROM
 ++  test-inline-select-acos
   =|  run=@ud
   %-  exec-0-1
@@ -1511,6 +1571,7 @@
               ==
       ==
 ::
+::  ACOS of a column inline in SELECT
 ++  test-inline-select-col-acos
   =|  run=@ud
   %-  exec-0-1
@@ -1537,6 +1598,7 @@
               ==
       ==
 ::
+::  ACOS inline in WHERE
 ++  test-inline-where-acos
   =|  run=@ud
   %-  exec-0-1
@@ -1561,6 +1623,7 @@
               ==
       ==
 ::
+::  ATAN inline in SELECT without FROM
 ++  test-inline-select-atan
   =|  run=@ud
   %-  exec-0-1
@@ -1582,6 +1645,7 @@
               ==
       ==
 ::
+::  ATAN of a column inline in SELECT
 ++  test-inline-select-col-atan
   =|  run=@ud
   %-  exec-0-1
@@ -1608,6 +1672,7 @@
               ==
       ==
 ::
+::  ATAN inline in WHERE
 ++  test-inline-where-atan
   =|  run=@ud
   %-  exec-0-1
@@ -1632,6 +1697,7 @@
               ==
       ==
 ::
+::  ATAN2 inline in SELECT without FROM
 ++  test-inline-select-atan2
   =|  run=@ud
   %-  exec-0-1
@@ -1653,6 +1719,7 @@
               ==
       ==
 ::
+::  ATAN2 of a column inline in SELECT
 ++  test-inline-select-col-atan2
   =|  run=@ud
   %-  exec-0-1
@@ -1679,6 +1746,7 @@
               ==
       ==
 ::
+::  ATAN2 inline in WHERE
 ++  test-inline-where-atan2
   =|  run=@ud
   %-  exec-0-1
@@ -1703,6 +1771,7 @@
               ==
       ==
 ::
+::  DEGREES inline in SELECT without FROM
 ++  test-inline-select-degrees
   =|  run=@ud
   %-  exec-0-1
@@ -1724,6 +1793,7 @@
               ==
       ==
 ::
+::  DEGREES of a column inline in SELECT
 ++  test-inline-select-col-degrees
   =|  run=@ud
   %-  exec-0-1
@@ -1750,6 +1820,7 @@
               ==
       ==
 ::
+::  DEGREES inline in WHERE
 ++  test-inline-where-degrees
   =|  run=@ud
   %-  exec-0-1
@@ -1774,6 +1845,7 @@
               ==
       ==
 ::
+::  E inline in SELECT without FROM
 ++  test-inline-select-e
   =|  run=@ud
   %-  exec-0-1
@@ -1795,6 +1867,7 @@
               ==
       ==
 ::
+::  E of a column inline in SELECT
 ++  test-inline-select-col-e
   =|  run=@ud
   %-  exec-0-1
@@ -1821,6 +1894,7 @@
               ==
       ==
 ::
+::  E inline in WHERE
 ++  test-inline-where-e
   =|  run=@ud
   %-  exec-0-1
@@ -1845,6 +1919,7 @@
               ==
       ==
 ::
+::  PHI inline in SELECT without FROM
 ++  test-inline-select-phi
   =|  run=@ud
   %-  exec-0-1
@@ -1866,6 +1941,7 @@
               ==
       ==
 ::
+::  PHI of a column inline in SELECT
 ++  test-inline-select-col-phi
   =|  run=@ud
   %-  exec-0-1
@@ -1892,6 +1968,7 @@
               ==
       ==
 ::
+::  PHI inline in WHERE
 ++  test-inline-where-phi
   =|  run=@ud
   %-  exec-0-1
@@ -1916,6 +1993,7 @@
               ==
       ==
 ::
+::  PI inline in SELECT without FROM
 ++  test-inline-select-pi
   =|  run=@ud
   %-  exec-0-1
@@ -1937,6 +2015,7 @@
               ==
       ==
 ::
+::  PI of a column inline in SELECT
 ++  test-inline-select-col-pi
   =|  run=@ud
   %-  exec-0-1
@@ -1963,6 +2042,7 @@
               ==
       ==
 ::
+::  PI inline in WHERE
 ++  test-inline-where-pi
   =|  run=@ud
   %-  exec-0-1
@@ -1987,6 +2067,7 @@
               ==
       ==
 ::
+::  TAU inline in SELECT without FROM
 ++  test-inline-select-tau
   =|  run=@ud
   %-  exec-0-1
@@ -2008,6 +2089,7 @@
               ==
       ==
 ::
+::  TAU of a column inline in SELECT
 ++  test-inline-select-col-tau
   =|  run=@ud
   %-  exec-0-1
@@ -2034,6 +2116,7 @@
               ==
       ==
 ::
+::  TAU inline in WHERE
 ++  test-inline-where-tau
   =|  run=@ud
   %-  exec-0-1
@@ -2059,6 +2142,7 @@
               ==
       ==
 ::
+::  GETUTCDATE inline in SELECT without FROM
 ++  test-inline-select-getutcdate
   =|  run=@ud
   %-  exec-0-1
@@ -2080,6 +2164,7 @@
               ==
       ==
 ::
+::  GETUTCDATE of a column inline in SELECT
 ++  test-inline-select-col-getutcdate
   =|  run=@ud
   %-  exec-0-1
@@ -2106,6 +2191,7 @@
               ==
       ==
 ::
+::  GETUTCDATE inline in WHERE
 ++  test-inline-where-getutcdate
   =|  run=@ud
   %-  exec-0-1
@@ -2130,6 +2216,7 @@
               ==
       ==
 ::
+::  YEAR inline in SELECT without FROM
 ++  test-inline-select-year
   =|  run=@ud
   %-  exec-0-1
@@ -2151,6 +2238,7 @@
               ==
       ==
 ::
+::  YEAR of a column inline in SELECT
 ++  test-inline-select-col-year
   =|  run=@ud
   %-  exec-0-1
@@ -2177,6 +2265,7 @@
               ==
       ==
 ::
+::  YEAR inline in WHERE
 ++  test-inline-where-year
   =|  run=@ud
   %-  exec-0-1
@@ -2201,6 +2290,7 @@
               ==
       ==
 ::
+::  MONTH inline in SELECT without FROM
 ++  test-inline-select-month
   =|  run=@ud
   %-  exec-0-1
@@ -2222,6 +2312,7 @@
               ==
       ==
 ::
+::  MONTH of a column inline in SELECT
 ++  test-inline-select-col-month
   =|  run=@ud
   %-  exec-0-1
@@ -2248,6 +2339,7 @@
               ==
       ==
 ::
+::  MONTH inline in WHERE
 ++  test-inline-where-month
   =|  run=@ud
   %-  exec-0-1
@@ -2272,6 +2364,7 @@
               ==
       ==
 ::
+::  DAY inline in SELECT without FROM
 ++  test-inline-select-day
   =|  run=@ud
   %-  exec-0-1
@@ -2293,6 +2386,7 @@
               ==
       ==
 ::
+::  DAY of a column inline in SELECT
 ++  test-inline-select-col-day
   =|  run=@ud
   %-  exec-0-1
@@ -2319,6 +2413,7 @@
               ==
       ==
 ::
+::  DAY inline in WHERE
 ++  test-inline-where-day
   =|  run=@ud
   %-  exec-0-1
@@ -2343,6 +2438,7 @@
               ==
       ==
 ::
+::  HOUR inline in SELECT without FROM
 ++  test-inline-select-hour
   =|  run=@ud
   %-  exec-0-1
@@ -2364,6 +2460,7 @@
               ==
       ==
 ::
+::  HOUR of a column inline in SELECT
 ++  test-inline-select-col-hour
   =|  run=@ud
   %-  exec-0-1
@@ -2390,6 +2487,7 @@
               ==
       ==
 ::
+::  HOUR inline in WHERE
 ++  test-inline-where-hour
   =|  run=@ud
   %-  exec-0-1
@@ -2414,6 +2512,7 @@
               ==
       ==
 ::
+::  MINUTE inline in SELECT without FROM
 ++  test-inline-select-minute
   =|  run=@ud
   %-  exec-0-1
@@ -2435,6 +2534,7 @@
               ==
       ==
 ::
+::  MINUTE of a column inline in SELECT
 ++  test-inline-select-col-minute
   =|  run=@ud
   %-  exec-0-1
@@ -2461,6 +2561,7 @@
               ==
       ==
 ::
+::  MINUTE inline in WHERE
 ++  test-inline-where-minute
   =|  run=@ud
   %-  exec-0-1
@@ -2485,6 +2586,7 @@
               ==
       ==
 ::
+::  SECOND inline in SELECT without FROM
 ++  test-inline-select-second
   =|  run=@ud
   %-  exec-0-1
@@ -2506,6 +2608,7 @@
               ==
       ==
 ::
+::  SECOND of a column inline in SELECT
 ++  test-inline-select-col-second
   =|  run=@ud
   %-  exec-0-1
@@ -2532,6 +2635,7 @@
               ==
       ==
 ::
+::  SECOND inline in WHERE
 ++  test-inline-where-second
   =|  run=@ud
   %-  exec-0-1
@@ -2556,6 +2660,7 @@
               ==
       ==
 ::
+::  ADD-TIME inline in SELECT without FROM
 ++  test-inline-select-add-time
   =|  run=@ud
   %-  exec-0-1
@@ -2577,6 +2682,7 @@
               ==
       ==
 ::
+::  ADD-TIME of a column inline in SELECT
 ++  test-inline-select-col-add-time
   =|  run=@ud
   %-  exec-0-1
@@ -2603,6 +2709,7 @@
               ==
       ==
 ::
+::  ADD-TIME inline in WHERE
 ++  test-inline-where-add-time
   =|  run=@ud
   %-  exec-0-1
@@ -2627,6 +2734,7 @@
               ==
       ==
 ::
+::  SUBTRACT-TIME inline in SELECT without FROM
 ++  test-inline-select-subtract-time
   =|  run=@ud
   %-  exec-0-1
@@ -2648,6 +2756,7 @@
               ==
       ==
 ::
+::  SUBTRACT-TIME of a column inline in SELECT
 ++  test-inline-select-col-subtract-time
   =|  run=@ud
   %-  exec-0-1
@@ -2674,6 +2783,7 @@
               ==
       ==
 ::
+::  SUBTRACT-TIME inline in WHERE
 ++  test-inline-where-subtract-time
   =|  run=@ud
   %-  exec-0-1
@@ -2699,6 +2809,7 @@
               ==
       ==
 ::
+::  CONCAT inline in SELECT without FROM
 ++  test-inline-select-concat
   =|  run=@ud
   %-  exec-0-1
@@ -2720,6 +2831,7 @@
               ==
       ==
 ::
+::  CONCAT of a column inline in SELECT
 ++  test-inline-select-col-concat
   =|  run=@ud
   %-  exec-0-1
@@ -2746,6 +2858,7 @@
               ==
       ==
 ::
+::  CONCAT inline in WHERE
 ++  test-inline-where-concat
   =|  run=@ud
   %-  exec-0-1
@@ -2770,6 +2883,7 @@
               ==
       ==
 ::
+::  LEFT inline in SELECT without FROM
 ++  test-inline-select-left
   =|  run=@ud
   %-  exec-0-1
@@ -2791,6 +2905,7 @@
               ==
       ==
 ::
+::  LEFT of a column inline in SELECT
 ++  test-inline-select-col-left
   =|  run=@ud
   %-  exec-0-1
@@ -2817,6 +2932,7 @@
               ==
       ==
 ::
+::  LEFT inline in WHERE
 ++  test-inline-where-left
   =|  run=@ud
   %-  exec-0-1
@@ -2841,6 +2957,7 @@
               ==
       ==
 ::
+::  LEN inline in SELECT without FROM
 ++  test-inline-select-len
   =|  run=@ud
   %-  exec-0-1
@@ -2862,6 +2979,7 @@
               ==
       ==
 ::
+::  LEN of a column inline in SELECT
 ++  test-inline-select-col-len
   =|  run=@ud
   %-  exec-0-1
@@ -2888,6 +3006,7 @@
               ==
       ==
 ::
+::  LEN inline in WHERE
 ++  test-inline-where-len
   =|  run=@ud
   %-  exec-0-1
@@ -2912,6 +3031,7 @@
               ==
       ==
 ::
+::  LOWER inline in SELECT without FROM
 ++  test-inline-select-lower
   =|  run=@ud
   %-  exec-0-1
@@ -2933,6 +3053,7 @@
               ==
       ==
 ::
+::  LOWER of a column inline in SELECT
 ++  test-inline-select-col-lower
   =|  run=@ud
   %-  exec-0-1
@@ -2959,6 +3080,7 @@
               ==
       ==
 ::
+::  LOWER inline in WHERE
 ++  test-inline-where-lower
   =|  run=@ud
   %-  exec-0-1
@@ -2983,6 +3105,7 @@
               ==
       ==
 ::
+::  LTRIM inline in SELECT without FROM
 ++  test-inline-select-ltrim
   =|  run=@ud
   %-  exec-0-1
@@ -3004,6 +3127,7 @@
               ==
       ==
 ::
+::  LTRIM of a column inline in SELECT
 ++  test-inline-select-col-ltrim
   =|  run=@ud
   %-  exec-0-1
@@ -3030,6 +3154,7 @@
               ==
       ==
 ::
+::  LTRIM inline in WHERE
 ++  test-inline-where-ltrim
   =|  run=@ud
   %-  exec-0-1
@@ -3054,6 +3179,7 @@
               ==
       ==
 ::
+::  PATINDEX inline in SELECT without FROM
 ++  test-inline-select-patindex
   =|  run=@ud
   %-  exec-0-1
@@ -3075,6 +3201,7 @@
               ==
       ==
 ::
+::  PATINDEX of a column inline in SELECT
 ++  test-inline-select-col-patindex
   =|  run=@ud
   %-  exec-0-1
@@ -3101,6 +3228,7 @@
               ==
       ==
 ::
+::  PATINDEX inline in WHERE
 ++  test-inline-where-patindex
   =|  run=@ud
   %-  exec-0-1
@@ -3125,6 +3253,7 @@
               ==
       ==
 ::
+::  QUOTESTRING inline in SELECT without FROM
 ++  test-inline-select-quotestring
   =|  run=@ud
   %-  exec-0-1
@@ -3146,6 +3275,7 @@
               ==
       ==
 ::
+::  QUOTESTRING of a column inline in SELECT
 ++  test-inline-select-col-quotestring
   =|  run=@ud
   %-  exec-0-1
@@ -3172,6 +3302,7 @@
               ==
       ==
 ::
+::  QUOTESTRING inline in WHERE
 ++  test-inline-where-quotestring
   =|  run=@ud
   %-  exec-0-1
@@ -3196,6 +3327,7 @@
               ==
       ==
 ::
+::  REPLACE inline in SELECT without FROM
 ++  test-inline-select-replace
   =|  run=@ud
   %-  exec-0-1
@@ -3217,6 +3349,7 @@
               ==
       ==
 ::
+::  REPLACE of a column inline in SELECT
 ++  test-inline-select-col-replace
   =|  run=@ud
   %-  exec-0-1
@@ -3243,6 +3376,7 @@
               ==
       ==
 ::
+::  REPLACE inline in WHERE
 ++  test-inline-where-replace
   =|  run=@ud
   %-  exec-0-1
@@ -3267,6 +3401,7 @@
               ==
       ==
 ::
+::  REPLICATE inline in SELECT without FROM
 ++  test-inline-select-replicate
   =|  run=@ud
   %-  exec-0-1
@@ -3288,6 +3423,7 @@
               ==
       ==
 ::
+::  REPLICATE of a column inline in SELECT
 ++  test-inline-select-col-replicate
   =|  run=@ud
   %-  exec-0-1
@@ -3314,6 +3450,7 @@
               ==
       ==
 ::
+::  REPLICATE inline in WHERE
 ++  test-inline-where-replicate
   =|  run=@ud
   %-  exec-0-1
@@ -3338,6 +3475,7 @@
               ==
       ==
 ::
+::  REVERSE inline in SELECT without FROM
 ++  test-inline-select-reverse
   =|  run=@ud
   %-  exec-0-1
@@ -3359,6 +3497,7 @@
               ==
       ==
 ::
+::  REVERSE of a column inline in SELECT
 ++  test-inline-select-col-reverse
   =|  run=@ud
   %-  exec-0-1
@@ -3385,6 +3524,7 @@
               ==
       ==
 ::
+::  REVERSE inline in WHERE
 ++  test-inline-where-reverse
   =|  run=@ud
   %-  exec-0-1
@@ -3409,6 +3549,7 @@
               ==
       ==
 ::
+::  RIGHT inline in SELECT without FROM
 ++  test-inline-select-right
   =|  run=@ud
   %-  exec-0-1
@@ -3430,6 +3571,7 @@
               ==
       ==
 ::
+::  RIGHT of a column inline in SELECT
 ++  test-inline-select-col-right
   =|  run=@ud
   %-  exec-0-1
@@ -3456,6 +3598,7 @@
               ==
       ==
 ::
+::  RIGHT inline in WHERE
 ++  test-inline-where-right
   =|  run=@ud
   %-  exec-0-1
@@ -3480,6 +3623,7 @@
               ==
       ==
 ::
+::  RTRIM inline in SELECT without FROM
 ++  test-inline-select-rtrim
   =|  run=@ud
   %-  exec-0-1
@@ -3501,6 +3645,7 @@
               ==
       ==
 ::
+::  RTRIM of a column inline in SELECT
 ++  test-inline-select-col-rtrim
   =|  run=@ud
   %-  exec-0-1
@@ -3527,6 +3672,7 @@
               ==
       ==
 ::
+::  RTRIM inline in WHERE
 ++  test-inline-where-rtrim
   =|  run=@ud
   %-  exec-0-1
@@ -3551,6 +3697,7 @@
               ==
       ==
 ::
+::  STRING inline in SELECT without FROM
 ++  test-inline-select-string
   =|  run=@ud
   %-  exec-0-1
@@ -3572,6 +3719,7 @@
               ==
       ==
 ::
+::  STRING of a column inline in SELECT
 ++  test-inline-select-col-string
   =|  run=@ud
   %-  exec-0-1
@@ -3598,6 +3746,7 @@
               ==
       ==
 ::
+::  STRING inline in WHERE
 ++  test-inline-where-string
   =|  run=@ud
   %-  exec-0-1
@@ -3622,6 +3771,7 @@
               ==
       ==
 ::
+::  STRING-CONCAT inline in SELECT without FROM
 ++  test-inline-select-string-concat
   =|  run=@ud
   %-  exec-0-1
@@ -3643,6 +3793,7 @@
               ==
       ==
 ::
+::  STRING-CONCAT of a column inline in SELECT
 ++  test-inline-select-col-string-concat
   =|  run=@ud
   %-  exec-0-1
@@ -3669,6 +3820,7 @@
               ==
       ==
 ::
+::  STRING-CONCAT inline in WHERE
 ++  test-inline-where-string-concat
   =|  run=@ud
   %-  exec-0-1
@@ -3694,6 +3846,7 @@
               ==
       ==
 ::
+::  STUFF inline in SELECT without FROM
 ++  test-inline-select-stuff
   =|  run=@ud
   %-  exec-0-1
@@ -3715,6 +3868,7 @@
               ==
       ==
 ::
+::  STUFF of a column inline in SELECT
 ++  test-inline-select-col-stuff
   =|  run=@ud
   %-  exec-0-1
@@ -3741,6 +3895,7 @@
               ==
       ==
 ::
+::  STUFF inline in WHERE
 ++  test-inline-where-stuff
   =|  run=@ud
   %-  exec-0-1
@@ -3765,6 +3920,7 @@
               ==
       ==
 ::
+::  SUBSTRING inline in SELECT without FROM
 ++  test-inline-select-substring
   =|  run=@ud
   %-  exec-0-1
@@ -3786,6 +3942,7 @@
               ==
       ==
 ::
+::  SUBSTRING of a column inline in SELECT
 ++  test-inline-select-col-substring
   =|  run=@ud
   %-  exec-0-1
@@ -3812,6 +3969,7 @@
               ==
       ==
 ::
+::  SUBSTRING inline in WHERE
 ++  test-inline-where-substring
   =|  run=@ud
   %-  exec-0-1
@@ -3836,6 +3994,7 @@
               ==
       ==
 ::
+::  TRIM inline in SELECT without FROM
 ++  test-inline-select-trim
   =|  run=@ud
   %-  exec-0-1
@@ -3857,6 +4016,7 @@
               ==
       ==
 ::
+::  TRIM of a column inline in SELECT
 ++  test-inline-select-col-trim
   =|  run=@ud
   %-  exec-0-1
@@ -3883,6 +4043,7 @@
               ==
       ==
 ::
+::  TRIM inline in WHERE
 ++  test-inline-where-trim
   =|  run=@ud
   %-  exec-0-1
@@ -3907,6 +4068,7 @@
               ==
       ==
 ::
+::  UPPER inline in SELECT without FROM
 ++  test-inline-select-upper
   =|  run=@ud
   %-  exec-0-1
@@ -3928,6 +4090,7 @@
               ==
       ==
 ::
+::  UPPER of a column inline in SELECT
 ++  test-inline-select-col-upper
   =|  run=@ud
   %-  exec-0-1
@@ -3954,6 +4117,7 @@
               ==
       ==
 ::
+::  UPPER inline in WHERE
 ++  test-inline-where-upper
   =|  run=@ud
   %-  exec-0-1
@@ -3978,6 +4142,7 @@
               ==
       ==
 ::
+::  COALESCE inline in SELECT without FROM
 ++  test-inline-select-coalesce
   =|  run=@ud
   %-  exec-0-1
@@ -3999,6 +4164,7 @@
               ==
       ==
 ::
+::  COALESCE of a column inline in SELECT
 ++  test-inline-select-col-coalesce
   =|  run=@ud
   %-  exec-0-1
@@ -4025,6 +4191,7 @@
               ==
       ==
 ::
+::  COALESCE inline in WHERE
 ++  test-inline-where-coalesce
   =|  run=@ud
   %-  exec-0-1
@@ -4049,6 +4216,7 @@
               ==
       ==
 ::
+::  IF inline in SELECT without FROM
 ++  test-inline-select-if
   =|  run=@ud
   %-  exec-0-1
@@ -4070,6 +4238,7 @@
               ==
       ==
 ::
+::  IF of a column inline in SELECT
 ++  test-inline-select-col-if
   =|  run=@ud
   %-  exec-0-1
@@ -4097,6 +4266,7 @@
               ==
       ==
 ::
+::  IF inline in WHERE
 ++  test-inline-where-if
   =|  run=@ud
   %-  exec-0-1
@@ -4122,6 +4292,7 @@
               ==
       ==
 ::
+::  simple CASE inline in SELECT without FROM
 ++  test-inline-select-case-simple
   =|  run=@ud
   %-  exec-0-1
@@ -4143,6 +4314,7 @@
               ==
       ==
 ::
+::  simple CASE of a column inline in SELECT
 ++  test-inline-select-col-case-simple
   =|  run=@ud
   %-  exec-0-1
@@ -4170,6 +4342,7 @@
               ==
       ==
 ::
+::  simple CASE inline in WHERE
 ++  test-inline-where-case-simple
   =|  run=@ud
   %-  exec-0-1
@@ -4195,6 +4368,7 @@
               ==
       ==
 ::
+::  searched CASE inline in SELECT without FROM
 ++  test-inline-select-case-searched
   =|  run=@ud
   %-  exec-0-1
@@ -4216,6 +4390,7 @@
               ==
       ==
 ::
+::  searched CASE of a column inline in SELECT
 ++  test-inline-select-col-case-searched
   =|  run=@ud
   %-  exec-0-1
@@ -4243,6 +4418,7 @@
               ==
       ==
 ::
+::  searched CASE inline in WHERE
 ++  test-inline-where-case-searched
   =|  run=@ud
   %-  exec-0-1
@@ -4268,6 +4444,7 @@
               ==
       ==
 ::
+::  arithmetic inline in SELECT without FROM
 ++  test-inline-select-arithmetic
   =|  run=@ud
   %-  exec-0-1
@@ -4289,6 +4466,7 @@
               ==
       ==
 ::
+::  parenthesized arithmetic of a column inline in SELECT
 ++  test-inline-select-col-arithmetic
   =|  run=@ud
   %-  exec-0-1
@@ -4315,6 +4493,7 @@
               ==
       ==
 ::
+::  parenthesized arithmetic inline in WHERE
 ++  test-inline-where-arithmetic
   =|  run=@ud
   %-  exec-0-1
@@ -4344,6 +4523,7 @@
 ::
 ++  version-dime  [~.t obelisk-version:scalars]
 ::
+::  VERSION has the expected format
 ++  test-version-format
   ::  <major>.<minor>.<patch>
   =/  parts=(list tape)
@@ -4352,6 +4532,7 @@
     !>  3
     !>  (lent parts)
 ::
+::  VERSION inline in SELECT, unaliased and aliased
 ++  test-inline-select-version
   =|  run=@ud
   %-  exec-0-1
@@ -4368,6 +4549,7 @@
               ==
       ==
 ::
+::  VERSION in SCALARS
 ++  test-scalars-version
   =|  run=@ud
   %-  exec-0-1
@@ -4383,6 +4565,7 @@
               ==
       ==
 ::
+::  VERSION nested in CONCAT
 ++  test-inline-select-nested-version
   =|  run=@ud
   %-  exec-0-1
@@ -4400,6 +4583,7 @@
               ==
       ==
 ::
+::  VERSION inline in WHERE
 ++  test-inline-where-version
   =|  run=@ud
   %-  exec-0-1

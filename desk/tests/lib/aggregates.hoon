@@ -76,8 +76,7 @@
           ==
   ==
 ::
-::  AVG computes in @rd; DISTINCT counts and sums each value once; SUM of
-::  a signed column is signed
+::  AVG in @rd; DISTINCT COUNT and SUM count a value once; signed SUM
 ++  test-group-by-01
   =|  run=@ud
   %^  agg-test  run
@@ -124,8 +123,7 @@
           ==
   ==
 ::
-::  a loobean aggregate compared with a %.y literal in HAVING; unaliased,
-::  named bool-or-<n>
+::  loobean aggregate compared with %.y in HAVING; unaliased name
 ++  test-bool-having
   =|  run=@ud
   %^  agg-test  run
@@ -135,8 +133,7 @@
   :~  [%vector ~[[%dept [~.t 'ops']] [%bool-or-1 [~.f %.y]]]]
   ==
 ::
-::  rows lacking the argument are skipped; with none, the aggregate does
-::  not exist
+::  rows lacking the argument are skipped; with none, no aggregate
 ++  test-bool-missing
   =|  run=@ud
   %^  agg-test  run
@@ -160,6 +157,7 @@
       [%vector ~[[%dept [~.t 'ops']] [%big [~.f %.n]]]]
   ==
 ::
+::  rejects BOOL-OR of a numeric column
 ++  test-fail-bool-number
   =|  run=@ud
   %^  agg-fail  run
@@ -214,8 +212,7 @@
           ==
   ==
 ::
-::  HAVING filters groups by an aggregate not selected; arithmetic of
-::  aggregates, and an aggregate the argument of a scalar function
+::  HAVING on an unselected aggregate; aggregate arithmetic and scalars
 ++  test-having-00
   =|  run=@ud
   %^  agg-test  run
@@ -336,42 +333,49 @@
     "FROM c WHERE staff > 3 SELECT dept, staff"
   (emp-results ~[[%vector ~[[%dept [~.t 'eng']] [%staff [~.ud 4]]]]])
 ::
+::  rejects a selected column not in GROUP BY or an aggregate
 ++  test-fail-ungrouped-column
   =|  run=@ud
   %^  agg-fail  run
     "FROM emp GROUP BY dept SELECT dept, pay"
   'column %pay must be in GROUP BY or in an aggregate function'
 ::
+::  rejects a bare column beside an aggregate without GROUP BY
 ++  test-fail-ungrouped-aggregate-query
   =|  run=@ud
   %^  agg-fail  run
     "FROM emp SELECT dept, COUNT(*)"
   'column %dept must be in GROUP BY or in an aggregate function'
 ::
+::  rejects SELECT * with GROUP BY
 ++  test-fail-select-all
   =|  run=@ud
   %^  agg-fail  run
     "FROM emp GROUP BY dept SELECT *"
   'SELECT * is not allowed with GROUP BY or aggregates'
 ::
+::  rejects SUM of a text column
 ++  test-fail-sum-text
   =|  run=@ud
   %^  agg-fail  run
     "FROM emp SELECT SUM(dept)"
   'SUM: requires a numeric argument, not @t'
 ::
+::  rejects an aggregate without FROM
 ++  test-fail-no-from
   =|  run=@ud
   %^  agg-fail  run
     "SELECT COUNT(*)"
   'GROUP BY, HAVING, and aggregate functions require FROM'
 ::
+::  rejects a GROUP BY ordinal beyond the selected columns
 ++  test-fail-group-by-ordinal
   =|  run=@ud
   %^  agg-fail  run
     "FROM emp GROUP BY 9 SELECT dept"
   'GROUP BY: column ordinal 9 exceeds the selected columns'
 ::
+::  rejects GROUP BY on an aggregate alias
 ++  test-fail-group-by-aggregate
   =|  run=@ud
   %^  agg-fail  run
